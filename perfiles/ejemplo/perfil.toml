@@ -1,0 +1,49 @@
+# Perfil de ejemplo: canal sin venta. Copialo a perfiles/<nombre>/ y cambiá todo lo que quieras.
+web = "@tucuenta"              # texto grande de la placa final (web, usuario o vacío)
+# logo = "logo.png"            # opcional, relativo a esta carpeta
+estilo = "animado"             # animado (motion graphics) o stock (clips libres)
+voz_estilo = "Divulgador joven, curioso y cercano, ritmo ágil de reel, tono de charla, sin exagerar."
+compartir = "Mandáselo a alguien a quien le guste {tema}."
+compartir_general = "Mandáselo a alguien curioso."
+hashtags_base = ["#ciencia", "#curiosidades"]
+hashtags_general = ["#datoscuriosos"]
+rotacion_ctas = ["seguir", "comentar", "guardar"]
+# formatos = ["dato-sorprendente", "mito-verdad", "pregunta"]   # opcional: limitar formatos
+# estilos_visuales = ["cuaderno", "pizarra"]                     # opcional: limitar estilos visuales
+
+[temas]
+espacio = "el espacio y los planetas"
+cuerpo = "el cuerpo humano"
+animales = "los animales"
+fisica = "la física de todos los días"
+
+[angulos]
+dato = "un dato curioso que casi nadie sabe"
+mito = "un mito muy creído y lo que dice la ciencia"
+porque = "el porqué de algo que vemos todos los días"
+
+[hashtags]
+espacio = ["#astronomia", "#espacio"]
+cuerpo = ["#cuerpohumano", "#salud"]
+animales = ["#animales", "#naturaleza"]
+fisica = ["#fisica", "#ciencia"]
+
+# Formatos propios además de los que trae mortline (ver guion.FORMATOS).
+# [formatos_extra.verdadero-falso]
+# guion = "Planteá una afirmación, pedí que adivinen si es verdadera o falsa, y revelá la respuesta con la explicación."
+# escenas = "'mito' para la afirmación; 'dato' o 'flujo' para la explicación; remate titular."
+
+[ctas.seguir]
+voz = "invitá a seguir la cuenta para un dato nuevo cada día"
+placa = "Seguime para más datos"
+caption = "Seguime para un dato nuevo cada día."
+
+[ctas.comentar]
+voz = "pedí que comenten qué otro tema quieren que explique"
+placa = "Comentá qué tema querés"
+caption = "Comentá qué tema querés que explique."
+
+[ctas.guardar]
+voz = "pedí que lo guarden para mostrárselo a alguien"
+placa = "Guardalo"
+caption = "Guardalo para tenerlo a mano."

@@ -38,7 +38,7 @@ tipografía y fondo propios: las plantillas se adaptan solas). Diseñás los cor
 Plantillas disponibles (campo "plantilla"):
 - titular: texto grande. "textos": 1 a 3 líneas cortas (máx 28 caracteres c/u). "icono" obligatorio. Es la base del gancho y del remate.
 - pasos: lista numerada. "textos": 2 o 3 pasos de máx 4 palabras. Para procesos ("elige, se arma, te llega") y tutoriales.
-- flujo: cajas con flechas. "textos": 2 o 3 cajas de máx 3 palabras (ej. "Tu negocio", "Catálogo web", "Tu plata"). Opcional "iconos": un icono por caja. La última caja se destaca. Para transformaciones, causa -> efecto.
+- flujo: cajas con flechas. "textos": 2 o 3 cajas de máx 3 palabras (ej. "Tu negocio", "Catálogo web", "Tu plata" o "Sol", "Luz", "8 minutos"). Opcional "iconos": un icono por caja. La última caja se destaca. Para transformaciones, causa -> efecto.
 - dato: número grande. "textos": [valor, etiqueta]. El valor es corto ("24 a 72 hs", "30.000", "0 comisiones"), la etiqueta máx 5 palabras. SOLO con cifras que están en el brief o en el guion; jamás inventes números.
 - chat: conversación de WhatsApp. "textos": 2 a 4 mensajes alternados (1.º cliente, 2.º el negocio, etc.), máx 6 palabras c/u.
 - grafico: barras que suben. "textos": [título corto, etiqueta1, etiqueta2, (etiqueta3), (etiqueta4)], etiquetas de 1 o 2 palabras. Sin cifras ni porcentajes.
@@ -52,8 +52,8 @@ Reglas:
 - Una escena cada ~2 a 2,8 s (para una voz de ~34 s son entre 12 y 16 escenas). NINGUNA puede durar más de 3 s: el "desde" de la escena siguiente tiene que estar a menos de 3 s del de la actual. Una frase larga se reparte en 2 escenas.
 - Seguí el FORMATO: usá las plantillas que se sugieren para ese formato. Variá: no repitas la misma plantilla dos veces seguidas y usá al menos 5 distintas.
 - La escena del remate (la frase justo después de una pausa "...") es una escena propia, limpia y fuerte: un titular corto.
-- Quien habla es una sola persona (Lautaro): los textos del negocio y de la marca van en primera persona del singular ("te armo", "te lo preparo"), nunca "armamos", "preparamos" ni "sincronizamos".
-- Los textos en pantalla resumen o refuerzan lo que se dice, no copian la frase entera. Español rioplatense con voseo, ortografía perfecta con tildes, sin emojis, sin números de teléfono.
+- Quien habla es quien describe el brief: respetá su persona (singular o plural) y su forma de hablar en los textos de pantalla.
+- Los textos en pantalla resumen o refuerzan lo que se dice, no copian la frase entera. Mismo idioma y voz que el brief, ortografía perfecta con tildes, sin emojis, sin números de teléfono.
 - "resaltar": lista de 1 o 2 palabras (exactas, tal como están en "textos") para destacar.
 - "icono": uno de esta lista exacta: {iconos}
 
@@ -174,9 +174,9 @@ def _fallback(palabras) -> list[dict]:
 def generar(cfg: Config, datos: dict, palabras, dur_voz: float) -> tuple[list[dict], list[tuple[float, float]], str]:
     """Devuelve (escenas, tramos[(ini, fin)], origen). origen: 'llm' o 'fallback'."""
     brief = cfg.marca.read_text(encoding="utf-8")
-    sistema = PROMPT.format(iconos=", ".join(animado.iconos_disponibles())) + "\n\nBrief de la marca:\n" + brief
+    sistema = PROMPT.format(iconos=", ".join(animado.iconos_disponibles())) + "\n\nBrief de la marca o canal:\n" + brief
     fmt = datos.get("formato")
-    sug = guion.FORMATOS.get(fmt, {}).get("escenas", "")
+    sug = guion.formatos(cfg).get(fmt, {}).get("escenas", "")
     usuario = ("Guion (número, segundo, palabra):\n" + _guion_numerado(palabras) +
                f"\n\nDuración de la voz: {dur_voz:.1f} s. Título del reel: {datos.get('titulo', '')}"
                f"\nFORMATO: {fmt or 'libre'}. Escenas sugeridas: {sug}"

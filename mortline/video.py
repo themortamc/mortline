@@ -104,10 +104,10 @@ def cuando_placa(tramos, dur_voz: float) -> float:
     return max(tramos[-1][0] + 0.6, dur_voz - 1.1)
 
 
-def _placa(assets: Path, dur: float, llamado: str, web: str, trabajo: Path, destino: Path, precio: str = "") -> None:
+def _placa(assets: Path, dur: float, llamado: str, web: str, trabajo: Path, destino: Path, precio: str = "",
+           logo: Path | None = None) -> None:
     """Placa final: fondo liso de marca, logo recortado, llamado en botón y web en blanco grande.
     Todo entra escalonado (logo, botón, web, aviso) dentro de la zona segura de Instagram/TikTok."""
-    logo = assets / "logo.jpg"
     fuerte = assets / "fonts" / "HankenGrotesk-ExtraBold.ttf"
     media = assets / "fonts" / "HankenGrotesk-SemiBold.ttf"
     textos = {"t1.txt": llamado, "t2.txt": web, "t3.txt": "Link en el perfil", "t4.txt": precio or " "}
@@ -139,13 +139,16 @@ def _placa(assets: Path, dur: float, llamado: str, web: str, trabajo: Path, dest
            f"x=(w-tw)/2:y='{sube(960, 0.15)}':alpha='{entra(0.15)}'," if precio else "")
         + f"fps={FPS},setsar=1,format=yuv420p[v]"
     )
-    _ff(["-loop", "1", "-t", f"{dur:.3f}", "-i", str(logo), "-filter_complex", filtro, "-map", "[v]",
+    # Sin logo: un cuadro negro, que el colorkey vuelve transparente.
+    entrada = ["-loop", "1", "-t", f"{dur:.3f}", "-i", str(logo)] if logo else [
+        "-f", "lavfi", "-i", f"color=c=black:s=640x640:d={dur:.3f}"]
+    _ff([*entrada, "-filter_complex", filtro, "-map", "[v]",
          "-t", f"{dur:.3f}", *X264, str(destino)])
 
 
 def armar(*, tramos: list[tuple[float, float]], materiales: list[list[Material]], voz: Path,
           dur_voz: float, ass: Path, musica: Path | None, assets: Path, llamado: str, web: str, precio: str = "",
-          trabajo: Path, salida: Path) -> float:
+          trabajo: Path, salida: Path, logo: Path | None = None) -> float:
     """Devuelve la duración final. `tramos[-1]` es la escena del llamado: ahí entra la placa."""
     if not shutil.which("ffmpeg"):
         raise VideoError("No encuentro ffmpeg instalado.")
@@ -170,7 +173,7 @@ def armar(*, tramos: list[tuple[float, float]], materiales: list[list[Material]]
             partes.append(destino)
             n += 1
     placa = trabajo / "placa.mp4"
-    _placa(assets, total - inicio_placa, llamado, web, trabajo, placa, precio)
+    _placa(assets, total - inicio_placa, llamado, web, trabajo, placa, precio, logo)
     partes.append(placa)
 
     lista = trabajo / "lista.txt"

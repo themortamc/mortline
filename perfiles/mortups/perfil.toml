@@ -1,0 +1,76 @@
+# Perfil de mortups. Para hacer el tuyo: copiá perfiles/ejemplo/ a perfiles/<nombre>/ y editalo.
+web = "mortups.com.ar"
+logo = "logo.jpg"              # relativo a esta carpeta; si no hay, la placa sale sin logo
+estilo = "animado"             # animado (motion graphics) o stock (clips libres)
+voz_estilo = """Locutor joven de Mendoza, cercano y seguro, español rioplatense natural con voseo. \
+Ritmo ágil de reel de Instagram, conversacional, como si le hablara a un comerciante conocido. \
+Gancho con intriga en la primera frase, énfasis natural en lo concreto, cierre firme y amable. \
+Nada de locutor de radio antiguo ni tono de publicidad exagerado."""
+# Frase final del caption para que lo compartan; {tema} = el texto del tema (hasta el primer " y ").
+compartir = "Mandáselo a alguien que tenga {tema}."
+compartir_general = "Mandáselo a alguien que tenga un negocio."
+hashtags_base = ["#emprendedoresargentinos", "#pymesargentinas", "#mendoza"]
+hashtags_general = ["#comercio", "#negocios"]
+rotacion_ctas = ["whatsapp", "comentario", "whatsapp", "guardar"]
+# formatos = ["mito-verdad", "pregunta"]        # opcional: limitar formatos narrativos
+# estilos_visuales = ["cuaderno", "neon"]      # opcional: limitar estilos visuales
+
+# Temas: a quién o de qué trata cada reel (se combinan con un ángulo y rotan sin repetir).
+[temas]
+ferreterias = "ferreterías"
+repuestos = "casas de repuestos de autos y motos"
+gastronomia = "restaurantes, rotiserías y bares"
+indumentaria = "locales de ropa e indumentaria"
+barberias = "barberías y peluquerías"
+kioscos = "kioscos y almacenes"
+talleres = "talleres mecánicos"
+gimnasios = "gimnasios"
+clinicas = "consultorios y clínicas"
+distribuidoras = "distribuidoras y mayoristas"
+
+# Ángulos: qué se muestra o se cuenta en el reel.
+[angulos]
+catalogo = "catálogo web con pedidos que llegan armados al WhatsApp"
+menu-qr = "menú digital con QR"
+pos = "sistema de registro de ventas y panel de ventas"
+anuncios = "campañas de anuncios en Instagram, Facebook, Google y TikTok"
+planillas = "planillas digitales hechas para el rubro"
+demo = "la demo gratis con sus propios productos en 24 a 72 horas"
+
+# Ángulos que solo tienen sentido con ciertos temas.
+[solo_en]
+menu-qr = ["gastronomia"]
+
+# Hashtags curados por tema (máximo 5 por reel en total).
+[hashtags]
+ferreterias = ["#ferreteria", "#ferreterias"]
+repuestos = ["#repuestos", "#repuestosautomotor"]
+gastronomia = ["#gastronomia", "#restaurantes"]
+restaurantes = ["#gastronomia", "#restaurantes"]
+indumentaria = ["#indumentaria", "#tiendaderopa"]
+barberias = ["#barberia", "#barberos"]
+kioscos = ["#kiosco", "#almacen"]
+talleres = ["#tallermecanico", "#mecanica"]
+talleres-mecanicos = ["#tallermecanico", "#mecanica"]
+gimnasios = ["#gimnasio", "#fitness"]
+clinicas = ["#consultorio", "#salud"]
+distribuidoras = ["#distribuidora", "#mayorista"]
+empresas = ["#pymes", "#empresas"]
+general = ["#comercio", "#negocios"]
+
+# Llamados finales: uno por reel, en el orden de rotacion_ctas.
+# voz = instrucción para el guion; placa = texto del botón final; caption = cierre del caption.
+[ctas.whatsapp]
+voz = "invitá a escribir por WhatsApp para pedir la demo gratis (el link está en el perfil)"
+placa = "Pedí tu demo gratis por WhatsApp"
+caption = "Pedí tu demo gratis por WhatsApp: el link está en el perfil."
+
+[ctas.comentario]
+voz = "pedí que comenten la palabra DEMO y que Lautaro le escribe para armarle la suya"
+placa = "Comentá DEMO y te escribo"
+caption = "Comentá DEMO y te escribo para armarte la tuya."
+
+[ctas.guardar]
+voz = "pedí que lo guarden para tenerlo a mano y que sigan la cuenta para más consejos así"
+placa = "Guardalo y seguime"
+caption = "Guardalo para tenerlo a mano y seguime para más ideas así."

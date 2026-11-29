@@ -49,6 +49,10 @@ Nada de palabras inventadas. Si una expresión no la diría un comerciante de Me
   diez veces), nunca frases genéricas que valgan para cualquier negocio.
 
 ## Voz
+- Que suene como lo diría un mendocino de 25 años, no leído.
+- La demo es "en 24 a 72 horas" (nunca otro plazo). Nunca digas precios en el guion.
+- El caption también va con voseo.
+- Si el reel es de tienda online, podés nombrar a "Todo y Más"; si no, no nombres a "Todo y Más" ni a "Repuestos San Isidro".
 - Siempre primera persona del singular: "te armo la demo", "te la dejo andando", "escribime". Nunca "sincronizamos",
   "armamos", "trabajamos" ni "nosotros": lo hago yo, Lautaro, solo.
 - Español rioplatense con voseo ("tenés", "mirá", "escribime"). Cercano, directo, concreto.

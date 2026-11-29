@@ -781,6 +781,22 @@
       "formato": "pregunta",
       "carpeta": "/home/mortamc/Downloads/job/reels/Stock de repuestos claro",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-11-28_0218_repuestosyagenciademotos"
+    },
+    {
+      "fecha": "2026-11-29T03:06:10",
+      "combo": "kioscos/catalogo/problema-solucion",
+      "tema": "kioscos_y_almacenes",
+      "gancho": "El cliente pregunta si tenés la marca de pastas que quiere.",
+      "titulo": "Pedidos listos para vender",
+      "cta": "guardar",
+      "voz": "",
+      "clips": [],
+      "duracion": 36.11,
+      "estilo": "animado",
+      "estilo_visual": "pizarra",
+      "formato": "problema-solucion",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Pedidos listos para vender",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-11-29_0304_kioscos-y-almacenes"
     }
   ]
 }

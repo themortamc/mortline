@@ -8,9 +8,9 @@ from pathlib import Path
 
 
 class Historial:
-    def __init__(self, carpeta: Path):
+    def __init__(self, carpeta: Path, perfil: str = "mortups"):
         carpeta.mkdir(parents=True, exist_ok=True)
-        self.path = carpeta / "historial.json"
+        self.path = carpeta / ("historial.json" if perfil == "mortups" else f"historial-{perfil}.json")
         self.reels: list[dict] = []
         if self.path.exists():
             self.reels = json.loads(self.path.read_text(encoding="utf-8")).get("reels", [])

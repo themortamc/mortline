@@ -3,7 +3,8 @@
 # mortline
 
 **Un comando, un reel.** Pipeline que escribe, locuta, ilustra y edita reels verticales para
-[mortups](https://mortups.com.ar), 100% con herramientas gratis.
+cualquier marca o temática, 100% con herramientas gratis. Con una sola clave de Google AI Studio.
+Nació para [mortups](https://mortups.com.ar) (su perfil viene incluido como ejemplo real).
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![ffmpeg](https://img.shields.io/badge/ffmpeg-libass-007808?logo=ffmpeg&logoColor=white)
@@ -45,8 +46,8 @@ flowchart LR
 | Paso | Herramienta | Costo |
 |---|---|---|
 | Elegir un tema que nunca se hizo | `historial.json`: 10 rubros × 6 servicios × 7 formatos | $0 |
-| Guion + segunda pasada de "editor" | [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) (router de modelos gratis) | $0 |
-| Locución natural en rioplatense | [GGNarrator](https://github.com/themortamc/GGNarrator) (Gemini TTS) | $0 |
+| Guion + segunda pasada de "editor" | Gemini con tu clave gratis de [Google AI Studio](https://aistudio.google.com/apikey), o tu [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) | $0 |
+| Locución natural | Gemini TTS con la misma clave (o tu deploy de [GGNarrator](https://github.com/themortamc/GGNarrator)) | $0 |
 | Subtítulos sincronizados palabra por palabra | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) local, alineado al guion | $0 |
 | Clips de stock | Pixabay / Pexels (videos) u Openverse (fotos CC0) | $0 |
 | Música de fondo | Tus mp3, o loops lofi CC0 bajados solos | $0 |
@@ -68,13 +69,21 @@ Cada decisión de edición sale de cómo rankean hoy Reels, TikTok y Shorts: **w
 
 ## Instalación
 
-Requisitos: Linux/macOS, [uv](https://docs.astral.sh/uv/), `ffmpeg` con libass, FreeLLMAPI corriendo y un deploy de GGNarrator.
+Requisitos: [uv](https://docs.astral.sh/uv/), `ffmpeg` (con libass) y **una** de estas claves:
+
+- **Google AI Studio** (lo más simple, gratis): sacá la clave en <https://aistudio.google.com/apikey>. Sirve para el guion y para la voz.
+- **FreeLLMAPI** (tu propia instancia y clave) para el guion; la voz sale igual de Gemini TTS (o de tu GGNarrator).
 
 ```bash
 git clone https://github.com/themortamc/mortline.git && cd mortline
 uv sync
-cp .env.example .env   # completá GGNARRATOR_URL y, si tenés, PIXABAY_API_KEY
+uv run playwright install chromium   # navegador para dibujar el estilo animado
+cp .env.example .env                 # poné tu GEMINI_API_KEY (o FREELLMAPI_KEY)
+uv run mortline --perfil ejemplo     # tu primer reel
 ```
+
+Los reels quedan en `reels/` dentro del repo (cambialo con `MORTLINE_SALIDA`). Nada depende de rutas de una PC en particular.
+Probado en Linux; en macOS debería andar igual. En Windows usá `uv run mortline` (sin el atajo de abajo); no está probado.
 
 Atajo para usarlo desde cualquier carpeta:
 
@@ -89,18 +98,19 @@ chmod +x ~/.local/bin/mortline
 ## Uso
 
 ```bash
-mortline                         # elige solo un tema nuevo y hace el reel
-mortline --rubro ferreterias     # tema nuevo de ese rubro
+mortline                         # elige solo un tema nuevo y hace el reel (perfil por defecto: MORTLINE_PERFIL)
+mortline --perfil ejemplo        # usa otro perfil (otra marca, canal o temática)
+mortline --rubro ferreterias     # tema nuevo de ese [temas] del perfil
 mortline "cómo dejar de pasar precios por audio"   # tema libre
 mortline --cantidad 5            # tanda de 5 reels distintos
-mortline --voz Kore              # otra voz (Puck, Fenrir, Charon, Kore, Zephyr)
+mortline --voz Kore              # otra voz de Gemini (Puck, Kore, Charon, Fenrir, Zephyr, Leda, Aoede…)
 mortline --estilo stock          # clips de stock en vez de motion graphics (el default es animado)
 mortline --estilo-visual neon --formato mito-verdad   # elegir estilo y formato (si no, rotan solos)
 mortline --rehacer "Título del reel"   # rehace imágenes y video con la misma voz y guion (título o carpeta)
 mortline historial               # lo que ya se hizo
 ```
 
-Cada reel queda en `~/Downloads/job/reels/<Título>/` (se cambia con `MORTLINE_SALIDA`; si el título existe, `<Título> (2)`):
+Cada reel queda en `reels/<Título>/` (otros perfiles: `reels/<perfil>/<Título>/`; se cambia con `MORTLINE_SALIDA`; si el título existe, `<Título> (2)`):
 
 ```
 <Título>.mp4   el video con el nombre de su título · 1080×1920 · H.264 + AAC · listo para subir
@@ -146,19 +156,34 @@ Primera vez: `uv run playwright install chromium`.
 
 | Qué | Dónde |
 |---|---|
-| Código, marca, música CC0 | este repo |
-| Historial (para no repetir temas, ganchos ni clips) | `data/historial.json`, se sube solo a GitHub después de cada reel |
-| Reels terminados | `MORTLINE_SALIDA` (por defecto `~/Downloads/job/reels`), una carpeta por título |
+| Código, perfiles, música CC0 | este repo |
+| Historial (para no repetir temas, ganchos ni clips) | `data/historial.json` (mortups) o `data/historial-<perfil>.json`; con `MORTLINE_GIT_PUSH=1` se sube solo a GitHub |
+| Reels terminados | `MORTLINE_SALIDA` (por defecto `reels/` en el repo), una carpeta por título |
 | Guion, voz y créditos de cada reel | `data/trabajo/` (fuera de git; lo usa `--rehacer`) |
 | Modelo de Whisper | `modelos/` (fuera de git, se baja solo la primera vez) |
 | Claves | `.env` (fuera de git; copiá `.env.example`) |
 
 Los clips descargados no se guardan: se borran al terminar cada reel.
 
-## Personalizar
+## Tu propia marca o temática (perfiles)
 
-- **La marca** vive en [`marca/mortups.md`](marca/mortups.md): qué se vende, qué se puede decir, qué está prohibido y cómo habla. Cambiás ese archivo y cambian todos los guiones.
-- **Temas**: rubros, servicios y formatos están en [`mortline/guion.py`](mortline/guion.py).
+Todo lo que cambia de un canal a otro vive en `perfiles/<nombre>/`:
+
+```bash
+cp -r perfiles/ejemplo perfiles/recetas   # y editá los dos archivos
+mortline --perfil recetas                 # o MORTLINE_PERFIL=recetas en el .env
+```
+
+- **`brief.md`**: quién habla, a quién, qué se puede decir y qué no, idioma y tono. Lo respetan el guion, el editor y las escenas.
+- **`perfil.toml`**: `[temas]` y `[angulos]` (se combinan y rotan sin repetir), `[ctas.*]` (llamado final: voz, botón de la placa
+  y cierre del caption), `web`, `logo`, `voz_estilo` (cómo actúa la voz), `estilo` (animado o stock), hashtags, y opcionales
+  `formatos` / `estilos_visuales` para limitar y `[formatos_extra.*]` para inventar formatos narrativos propios.
+- Cada perfil tiene su propio historial (`data/historial-<perfil>.json`) y su carpeta de reels.
+
+[`perfiles/ejemplo`](perfiles/ejemplo) es un canal de curiosidades de ciencia (sin venta); [`perfiles/mortups`](perfiles/mortups) es una marca real que vende.
+
+## Personalizar el pipeline
+
 - **Música**: tirá tus mp3 en `music/` y usa esos en lugar de los CC0.
 - **Ritmo**: `TOMA` y `COLA` en [`mortline/video.py`](mortline/video.py); `MAX_SEG` en [`mortline/escenas.py`](mortline/escenas.py).
 - **Plantillas nuevas**: agregá una función en `PLANTILLAS` de `escena.html` y su nombre en `escenas.PLANTILLAS`.

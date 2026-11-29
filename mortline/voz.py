@@ -1,49 +1,83 @@
-"""Locución con GGNarrator (Gemini TTS, rioplatense)."""
+"""Locución: GGNarrator (si hay GGNARRATOR_URL) o Gemini TTS directo con la clave de Google AI Studio."""
 
 from __future__ import annotations
 
 import base64
 import time
+import wave
 from pathlib import Path
 
 import requests
 
 from .config import Config
 
-ESTILO = (
-    "Locutor joven de Mendoza, cercano y seguro, español rioplatense natural con voseo. "
-    "Ritmo ágil de reel de Instagram, conversacional, como si le hablara a un comerciante conocido. "
-    "Gancho con intriga en la primera frase, énfasis natural en lo concreto, cierre firme y amable. "
-    "Nada de locutor de radio antiguo ni tono de publicidad exagerado."
-)
-
 
 class VozError(RuntimeError):
     pass
 
 
+def _ggnarrator(cfg: Config, texto: str, estilo: str, voz: str) -> tuple[bytes, float]:
+    r = requests.post(f"{cfg.ggnarrator_url}/api/tts/generate",
+                      json={"text": texto, "style": estilo, "voiceName": voz, "autoProsody": True}, timeout=240)
+    if r.status_code != 200:
+        return r.status_code, r.text
+    datos = r.json()
+    return base64.b64decode(datos["audioBase64"]), float(datos.get("durationSeconds") or 0)
+
+
+def _gemini(cfg: Config, texto: str, estilo: str, voz: str):
+    r = requests.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{cfg.tts_modelo}:generateContent",
+        headers={"x-goog-api-key": cfg.gemini_key},
+        json={"contents": [{"parts": [{"text": f"{estilo}\nLeé este texto tal cual, sin agregar nada:\n\n{texto}"}]}],
+              "generationConfig": {"responseModalities": ["AUDIO"],
+                                   "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}}}},
+        timeout=240)
+    if r.status_code != 200:
+        return r.status_code, r.text
+    pcm = base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+    return pcm, 0.0
+
+
+def _a_wav(pcm: bytes, destino: Path) -> float:
+    """Gemini devuelve PCM 16 bits mono a 24 kHz sin cabecera."""
+    with wave.open(str(destino), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(24000)
+        w.writeframes(pcm)
+    return len(pcm) / 48000
+
+
 def generar(cfg: Config, texto: str, destino: Path, voz: str | None = None) -> float:
-    if not cfg.ggnarrator_url:
-        raise VozError("Falta GGNARRATOR_URL en el .env.")
+    if not cfg.ggnarrator_url and not cfg.gemini_key:
+        raise VozError("Falta con qué grabar la voz: poné GEMINI_API_KEY (Google AI Studio) o GGNARRATOR_URL en el .env.")
+    estilo = cfg.perfil.get("voz_estilo", "Narrador natural y cercano, ritmo ágil de reel, nada de locutor de radio.")
+    usa_gg = bool(cfg.ggnarrator_url)
+    nombre = "GGNarrator" if usa_gg else "Gemini TTS"
     ultimo = ""
     for intento in range(6):
         try:
-            r = requests.post(
-                f"{cfg.ggnarrator_url}/api/tts/generate",
-                json={"text": texto, "style": ESTILO, "voiceName": voz or cfg.voz, "autoProsody": True},
-                timeout=240,
-            )
-            if r.status_code == 200:
-                datos = r.json()
-                destino.write_bytes(base64.b64decode(datos["audioBase64"]))
-                return float(datos.get("durationSeconds") or 0)
-            ultimo = f"HTTP {r.status_code}: {r.text[:300]}"
-            if r.status_code == 429:
+            res = (_ggnarrator if usa_gg else _gemini)(cfg, texto, estilo, voz or cfg.voz)
+            if isinstance(res[0], bytes):
+                if usa_gg:
+                    destino.write_bytes(res[0])
+                    return res[1]
+                return _a_wav(res[0], destino)
+            codigo, cuerpo = res
+            ultimo = f"HTTP {codigo}: {cuerpo[:300]}"
+            if codigo == 429:
                 # Límite de Gemini TTS: esperar y reintentar (20 s, 40 s, 60 s...).
-                print(f"   GGNarrator está al límite de pedidos; espero {20 * (intento + 1)} s…", flush=True)
+                print(f"   {nombre} está al límite de pedidos; espero {20 * (intento + 1)} s…", flush=True)
                 time.sleep(20 * (intento + 1))
                 continue
-        except requests.RequestException as exc:
+            if codigo in (400, 401, 403, 404):
+                break  # clave o modelo inválidos: reintentar no sirve
+        except (requests.RequestException, KeyError, IndexError, ValueError) as exc:
             ultimo = str(exc)
         time.sleep(5 * (intento + 1))
-    raise VozError(f"GGNarrator falló: {ultimo}")
+    raise VozError(f"{nombre} falló: {ultimo}")
+
+
+def proveedor(cfg: Config) -> str:
+    return "GGNarrator" if cfg.ggnarrator_url else "Gemini TTS"

@@ -2,7 +2,8 @@
 
     mortline                      elige solo un tema nuevo y hace el reel
     mortline "tema libre"         reel sobre ese tema
-    mortline --rubro ferreterias  tema nuevo, pero de ese rubro
+    mortline --rubro ferreterias  tema nuevo, pero de ese tema del perfil
+    mortline --perfil ejemplo     usa perfiles/ejemplo (brief, temas, llamados, logo)
     mortline --cantidad 3         hace 3 reels seguidos (temas distintos)
     mortline --estilo-visual neon --formato mito-verdad
     mortline --rehacer "Título del reel"
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -70,12 +72,12 @@ def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None
                voz_nombre: str | None, con_musica: bool, producto: str | None = None,
                estilo: str = "animado", estilo_visual: str | None = None, formato: str | None = None) -> Path:
     t0 = time.time()
-    ev = temas.elegir(hist, estilo_visual) if estilo == "animado" else None
-    fm = guion.elegir_formato(hist, formato)
+    ev = temas.elegir(hist, estilo_visual, permitidos=cfg.perfil.get("estilos_visuales")) if estilo == "animado" else None
+    fm = guion.elegir_formato(cfg, hist, formato)
     trabajo, previo = None, None
     try:
         for intento in range(3):  # el guion nuevo + hasta 2 reintentos si la locución no llega a 30 s
-            _paso(1, "Escribiendo el guion con FreeLLMAPI…" if not previo else
+            _paso(1, f"Escribiendo el guion con {_llm_nombre(cfg)}…" if not previo else
                   f"Reescribo el guion más largo (reintento {intento} de 2)…")
             datos = guion.escribir(cfg, hist, tema=tema, rubro=rubro, producto=producto, estilo=estilo,
                                    formato=fm, ampliar=previo)
@@ -86,7 +88,7 @@ def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None
                 trabajo = cfg.datos / "trabajo" / f"{datetime.now():%Y-%m-%d_%H%M}_{_slug(datos['tema'])}"
                 (trabajo / ".tmp").mkdir(parents=True, exist_ok=True)
             (trabajo / "guion.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
-            _paso(2, f"Grabando la voz con GGNarrator ({voz_nombre or cfg.voz})…")
+            _paso(2, f"Grabando la voz con {voz.proveedor(cfg)} ({voz_nombre or cfg.voz})…")
             voz.generar(cfg, guion.texto_locucion(datos), trabajo / ".tmp" / "voz_cruda.wav", voz_nombre)
             _recortar_silencio(trabajo / ".tmp" / "voz_cruda.wav", trabajo / "voz.wav")
             dur = video.duracion(trabajo / "voz.wav")
@@ -117,7 +119,7 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
     if audio.exists():
         _paso(2, "Reutilizo la voz que ya estaba grabada…")
     else:
-        _paso(2, f"Grabando la voz con GGNarrator ({voz_nombre or cfg.voz})…")
+        _paso(2, f"Grabando la voz con {voz.proveedor(cfg)} ({voz_nombre or cfg.voz})…")
         voz.generar(cfg, guion.texto_locucion(datos), tmp / "voz_cruda.wav", voz_nombre)
         _recortar_silencio(tmp / "voz_cruda.wav", audio)
     dur_voz = video.duracion(audio)
@@ -131,7 +133,7 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
     tramos = subtitulos.tramos_escenas(palabras, len(textos), dur_voz)
 
     if estilo == "animado":
-        _paso(4, "Diseñando las escenas animadas con FreeLLMAPI…")
+        _paso(4, f"Diseñando las escenas animadas con {_llm_nombre(cfg)}…")
         if rehacer and datos.get("visuales"):
             visuales, origen = datos["visuales"], "guardadas"
             tr_vis = escenas.tiempos(visuales, palabras, dur_voz)
@@ -194,7 +196,8 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                     break  # la placa final tapa lo que queda
                 lista.append({**v, "ini": ini, "fin": fin})
             lista[-1]["fin"] = inicio_placa
-            placa = {"ini": inicio_placa, "llamado": guion.CTAS[datos["cta"]]["placa"], "web": cfg.web,
+            placa = {"ini": inicio_placa, "llamado": _cta(cfg, datos)["placa"], "web": cfg.web,
+                     "logo": str(cfg.logo or ""),
                      "precio": _precio_txt(cfg, producto)}
             t_r = time.time()
             mudo = tmp / "mudo.mp4"
@@ -209,7 +212,7 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
             subtitulos.escribir_ass(palabras, ass, hasta=inicio_placa, titulo=datos.get("titulo", ""))
             total = video.armar(
                 tramos=tramos, materiales=materiales, voz=audio, dur_voz=dur_voz, ass=ass,
-                musica=tema_musical, assets=cfg.assets, llamado=guion.CTAS[datos['cta']]['placa'], web=cfg.web,
+                musica=tema_musical, assets=cfg.assets, llamado=_cta(cfg, datos)['placa'], web=cfg.web, logo=cfg.logo,
                 precio=_precio_txt(cfg, producto), trabajo=tmp, salida=reel,
             )
 
@@ -239,7 +242,8 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
         "estilo_visual": estilo_visual, "formato": datos.get("formato"),
         "carpeta": str(final), "trabajo": str(trabajo),
     })
-    _guardar_en_github()
+    if os.environ.get("MORTLINE_GIT_PUSH") == "1":
+        _guardar_en_github(hist.path)
     print(f"\n✅ Listo en {time.time() - t0:.0f} s · {total:.1f} s de reel\n   {reel}\n   Caption: {final / 'caption.txt'}")
     return reel
 
@@ -270,13 +274,23 @@ def _precio_txt(cfg, producto) -> str:
     return ("$" + f"{p['precio']:,}".replace(",", ".") + " · pago único") if p.get("precio") else ""
 
 
-def _guardar_en_github() -> None:
+def _llm_nombre(cfg: Config) -> str:
+    return "Gemini" if cfg.llm_proveedor == "gemini" else "FreeLLMAPI"
+
+
+def _cta(cfg: Config, datos: dict) -> dict:
+    """Llamado del reel; si un reel viejo tiene uno que el perfil ya no tiene, usa el primero."""
+    todos = guion.ctas(cfg)
+    return todos.get(datos.get("cta")) or next(iter(todos.values()))
+
+
+def _guardar_en_github(historial: Path) -> None:
     """Sube el historial al repo para que no se pierda (si falla, sigue sin cortar el reel)."""
     from .config import ROOT
 
     git = ["git", "-C", str(ROOT)]
     try:
-        subprocess.run([*git, "add", "data/historial.json"], check=True, capture_output=True, timeout=30)
+        subprocess.run([*git, "add", str(historial)], check=True, capture_output=True, timeout=30)
         hay = subprocess.run([*git, "diff", "--cached", "--quiet"], capture_output=True, timeout=30)
         if hay.returncode == 0:
             return
@@ -296,28 +310,38 @@ def _historial(hist: Historial) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="mortline", description="Reels automáticos para mortups.")
+    from .config import perfiles
+
+    ap = argparse.ArgumentParser(prog="mortline", description="Reels verticales automáticos para cualquier marca o temática.")
     ap.add_argument("tema", nargs="?", help='tema libre, o "historial"')
-    ap.add_argument("--rubro", choices=sorted(guion.RUBROS), help="elegir el rubro del reel")
-    ap.add_argument("--voz", choices=["Puck", "Fenrir", "Charon", "Kore", "Zephyr"], help="voz de GGNarrator")
+    ap.add_argument("--perfil", choices=perfiles(), help="perfil de perfiles/<nombre> (o MORTLINE_PERFIL; por defecto mortups)")
+    ap.add_argument("--rubro", "--tema-perfil", dest="rubro", help="elegir uno de los [temas] del perfil")
+    ap.add_argument("--voz", help="voz de Gemini TTS (Puck, Kore, Charon, Fenrir, Zephyr, Leda, Aoede…)")
     ap.add_argument("--cantidad", type=int, default=1, help="cuántos reels hacer seguidos")
     ap.add_argument("--sin-musica", action="store_true", help="sin música de fondo")
-    ap.add_argument("--estilo", choices=["animado", "stock"], default="animado",
+    ap.add_argument("--estilo", choices=["animado", "stock"], default=None,
                     help="animado: motion graphics propios (por defecto); stock: clips de bancos libres")
     ap.add_argument("--estilo-visual", choices=temas.ROTABLES, dest="estilo_visual",
                     help="estilo visual del reel animado (si no, rota solo y no repite los últimos 4): " + ", ".join(temas.ROTABLES))
-    ap.add_argument("--formato", choices=sorted(guion.FORMATOS),
-                    help="formato narrativo (si no, rota solo y no repite los últimos 4): " + ", ".join(sorted(guion.FORMATOS)))
+    ap.add_argument("--formato", help="formato narrativo (si no, rota solo y no repite los últimos 4): "
+                    + ", ".join(sorted(guion.FORMATOS)) + " y los [formatos_extra] del perfil")
     ap.add_argument("--rehacer", metavar="TÍTULO", help="rehace un reel con la misma voz y guion: título, carpeta final o carpeta de trabajo")
     ap.add_argument("--producto", help="reel de un producto digital de la tienda (slug, ej: calculadora-de-precios)")
     args = ap.parse_args(argv)
 
-    cfg = cargar()
-    hist = Historial(cfg.datos)
+    cfg = cargar(args.perfil)
+    hist = Historial(cfg.datos, cfg.perfil["nombre"])
+    args.estilo = args.estilo or cfg.perfil.get("estilo", "animado")
+    if args.rubro and args.rubro not in cfg.perfil["temas"]:
+        ap.error(f"el perfil {cfg.perfil['nombre']} no tiene el tema «{args.rubro}»: " + ", ".join(cfg.perfil["temas"]))
+    if args.formato and args.formato not in guion.formatos(cfg):
+        ap.error(f"formato desconocido «{args.formato}»: " + ", ".join(guion.formatos(cfg)))
+    if args.producto and cfg.perfil["nombre"] != "mortups":
+        ap.error("--producto es solo para el perfil mortups")
     if args.rehacer:
         trabajo = _buscar_trabajo(cfg, args.rehacer)
         datos = json.loads((trabajo / "guion.json").read_text(encoding="utf-8"))
-        datos.setdefault("cta", "whatsapp")
+        datos.setdefault("cta", next(iter(cfg.perfil["ctas"])))
         datos.setdefault("gancho", datos["escenas"][0]["texto"])
         ev = args.estilo_visual or datos.get("estilo_visual") or temas.ROTABLES[sum(map(ord, nombre_archivo(datos))) % len(temas.ROTABLES)]
         datos["estilo_visual"] = ev

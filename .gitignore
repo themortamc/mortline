@@ -19,3 +19,7 @@ music/*
 
 # Material de trabajo de cada reel (guion, voz, créditos); el reel final va a ~/Downloads/job/reels
 data/trabajo/
+
+# Reels terminados (por defecto) e historiales de perfiles propios
+reels/
+data/historial-*.json

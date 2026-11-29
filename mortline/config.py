@@ -27,6 +27,9 @@ class Config:
     llm_key: str
     llm_model: str
     llm_modelos: tuple[str, ...]
+    llm_proveedor: str  # "freellmapi" o "gemini"
+    gemini_key: str
+    tts_modelo: str
     ggnarrator_url: str
     voz: str
     pixabay_key: str
@@ -35,6 +38,8 @@ class Config:
     salida: Path
     whisper_modelo: str
     marca: Path
+    perfil: dict
+    logo: Path | None
     musica: Path
     datos: Path
     assets: Path
@@ -50,30 +55,70 @@ def _clave(nombre: str) -> str:
     return v
 
 
-def cargar() -> Config:
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+
+def perfiles() -> list[str]:
+    return sorted(p.parent.name for p in (ROOT / "perfiles").glob("*/perfil.toml"))
+
+
+def _perfil(nombre: str) -> dict:
+    import tomllib
+
+    carpeta = ROOT / "perfiles" / nombre
+    if not (carpeta / "perfil.toml").exists():
+        raise SystemExit(f"No existe el perfil «{nombre}». Perfiles: {', '.join(perfiles())}. "
+                         "Para uno nuevo copiá perfiles/ejemplo a perfiles/<nombre> y editalo.")
+    p = tomllib.loads((carpeta / "perfil.toml").read_text(encoding="utf-8"))
+    p["nombre"] = nombre
+    p["carpeta"] = carpeta
+    if not p.get("temas") or not p.get("angulos") or not p.get("ctas"):
+        raise SystemExit(f"perfiles/{nombre}/perfil.toml necesita [temas], [angulos] y [ctas.<nombre>].")
+    p.setdefault("rotacion_ctas", list(p["ctas"]))
+    return p
+
+
+def cargar(perfil: str | None = None) -> Config:
     _load_dotenv(ROOT / ".env")
+    perfil = perfil or os.environ.get("MORTLINE_PERFIL", "mortups")
+    p = _perfil(perfil)
     key = os.environ.get("FREELLMAPI_KEY", "")
     key_file = Path(os.environ.get("FREELLMAPI_KEY_FILE", "~/.freellmapi-key")).expanduser()
     if not key and key_file.exists():
         key = key_file.read_text(encoding="utf-8").strip()
+    gemini = _clave("GEMINI_API_KEY") or _clave("GOOGLE_API_KEY")
+    # Cada usuario pone su propia clave: FreeLLMAPI (si está) o Google AI Studio. MORTLINE_LLM fuerza uno.
+    proveedor = os.environ.get("MORTLINE_LLM", "").lower() or ("freellmapi" if key or not gemini else "gemini")
+    if proveedor == "gemini":
+        url, key, modelos_def = GEMINI_URL, gemini, "gemini-flash-latest,gemini-flash-lite-latest"
+    else:
+        url = os.environ.get("FREELLMAPI_URL", "http://127.0.0.1:31416/v1")
+        modelos_def = "auto:guiones,auto:smartest,auto"
+    datos = ROOT / "data"
     return Config(
-        llm_url=os.environ.get("FREELLMAPI_URL", "http://127.0.0.1:31416/v1").rstrip("/"),
+        llm_url=url.rstrip("/"),
         llm_key=key,
         llm_model=os.environ.get("MORTLINE_MODELO", "auto"),
-        # Para escribir se prueban primero modelos fuertes; si no responden, "auto" elige otro.
+        # Para escribir se prueban primero modelos fuertes; si no responden, se pasa al siguiente.
         llm_modelos=tuple(m.strip() for m in os.environ.get(
-            "MORTLINE_MODELOS", "auto:guiones,auto:smartest,auto").split(",") if m.strip()),
+            "MORTLINE_MODELOS", modelos_def).split(",") if m.strip()),
+        llm_proveedor=proveedor,
+        gemini_key=gemini,
+        tts_modelo=os.environ.get("MORTLINE_TTS_MODELO", "gemini-2.5-flash-preview-tts"),
         ggnarrator_url=os.environ.get("GGNARRATOR_URL", "").rstrip("/"),
         voz=os.environ.get("MORTLINE_VOZ", "Puck"),
         pixabay_key=_clave("PIXABAY_API_KEY"),
         pexels_key=_clave("PEXELS_API_KEY"),
-        web=os.environ.get("MORTLINE_WEB", "mortups.com.ar"),
-        salida=Path(os.environ.get("MORTLINE_SALIDA", "~/Downloads/job/reels")).expanduser(),
+        web=p.get("web", ""),
+        salida=Path(os.environ.get("MORTLINE_SALIDA", str(ROOT / "reels"))).expanduser()
+        / ("" if perfil == "mortups" else perfil),
         whisper_modelo=os.environ.get("MORTLINE_WHISPER", "small"),
-        marca=ROOT / "marca" / "mortups.md",
+        marca=p["carpeta"] / "brief.md",
+        perfil=p,
+        logo=(p["carpeta"] / p["logo"]) if p.get("logo") and (p["carpeta"] / p["logo"]).exists() else None,
         musica=ROOT / "music",
-        datos=ROOT / "data",
+        datos=datos,
         assets=ROOT / "assets",
-        productos=Path(os.environ.get("MORTLINE_PRODUCTOS", "~/repos/mortups/tools/productos.json")).expanduser(),
-        capturas=Path(os.environ.get("MORTLINE_CAPTURAS", "~/Downloads/job/productos-mortups/capturas")).expanduser(),
+        productos=Path(os.environ.get("MORTLINE_PRODUCTOS", str(ROOT / "productos.json"))).expanduser(),
+        capturas=Path(os.environ.get("MORTLINE_CAPTURAS", str(ROOT / "capturas"))).expanduser(),
     )

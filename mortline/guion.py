@@ -9,80 +9,51 @@ from . import llm
 from .config import Config
 from .historial import Historial
 
-RUBROS = {
-    "ferreterias": "ferreterías",
-    "repuestos": "casas de repuestos de autos y motos",
-    "gastronomia": "restaurantes, rotiserías y bares",
-    "indumentaria": "locales de ropa e indumentaria",
-    "barberias": "barberías y peluquerías",
-    "kioscos": "kioscos y almacenes",
-    "talleres": "talleres mecánicos",
-    "gimnasios": "gimnasios",
-    "clinicas": "consultorios y clínicas",
-    "distribuidoras": "distribuidoras y mayoristas",
-}
-
-SERVICIOS = {
-    "catalogo": "catálogo web con pedidos que llegan armados al WhatsApp",
-    "menu-qr": "menú digital con QR",
-    "pos": "sistema de registro de ventas y panel de ventas",
-    "anuncios": "campañas de anuncios en Instagram, Facebook, Google y TikTok",
-    "planillas": "planillas digitales hechas para el rubro",
-    "demo": "la demo gratis con sus propios productos en 24 a 72 horas",
-}
-
-# Qué servicios tienen sentido en cada rubro (el resto usa los generales).
-SOLO_EN = {"menu-qr": {"gastronomia"}}
-
 # Formatos narrativos: cada uno cambia la estructura del guion y qué escenas conviene mostrar.
 FORMATOS = {
     "problema-solucion": dict(
-        guion="Problema concreto y cotidiano del rubro -> lo que le cuesta al dueño -> giro -> cómo se resuelve -> cierre.",
+        guion="Problema concreto y cotidiano de la audiencia -> lo que le cuesta -> giro -> cómo se resuelve -> cierre.",
         escenas="Gancho titular; el problema con 'chat' o 'antes_despues'; la solución con 'flujo'; un detalle con 'pasos' o 'dato'; remate titular."),
     "mito-verdad": dict(
-        guion="Arrancá con una creencia equivocada que repite el dueño del rubro (\"es caro\", \"es para empresas grandes\", \"es complicado\"); desarmala con la verdad y una prueba concreta; cierre.",
+        guion="Arrancá con una creencia equivocada muy común en la audiencia sobre el tema; desarmala con la verdad y una prueba concreta; cierre.",
         escenas="Usá la plantilla 'mito' (mito tachado y la verdad) para el mito principal; 'dato' o 'flujo' para la prueba; remate titular."),
     "top3-errores": dict(
-        guion="Los 3 errores más comunes que comete el dueño del rubro, dichos como 'primer error', 'segundo error', 'tercer error', cada uno concreto, y qué hacer en cambio.",
+        guion="Los 3 errores más comunes que comete la audiencia con el tema, dichos como 'primer error', 'segundo error', 'tercer error', cada uno concreto, y qué hacer en cambio.",
         escenas="Gancho titular con el número; una escena 'titular' por error (con 'Error 1', 'Error 2'...) o 'mito'; 'pasos' para resumir; remate titular."),
     "cliente-tipo": dict(
-        guion="Historia breve de un dueño tipo del rubro (genérico: 'un dueño de una ferretería', sin nombre propio, sin cifras inventadas): su situación, el problema, qué cambió y cómo le fue (cualitativo).",
+        guion="Historia breve de una persona tipo de la audiencia (genérica, sin nombre propio, sin cifras inventadas): su situación, el problema, qué cambió y cómo le fue (cualitativo).",
         escenas="'chat' para el cliente que pregunta, 'antes_despues', 'ticket' o 'flujo' para lo que cambió; remate titular."),
     "antes-despues": dict(
-        guion="Contraste de un día del negocio antes y después de tenerlo armado; dos o tres contrastes concretos, uno por frase.",
+        guion="Contraste de un día antes y después (de aplicarlo, saberlo o tenerlo); dos o tres contrastes concretos, uno por frase.",
         escenas="'antes_despues' al menos dos veces con contrastes distintos; 'dato' o 'ticket'; remate titular."),
     "tutorial-3-pasos": dict(
-        guion="Tutorial de 3 pasos numerados que el dueño puede aplicar hoy ('primero', 'segundo', 'tercero'), y recién al final mortups.",
+        guion="Tutorial de 3 pasos numerados que la audiencia puede aplicar hoy ('primero', 'segundo', 'tercero'), y recién al final la marca (si el brief vende algo).",
         escenas="'pasos' para el panorama; una escena por paso ('celdas', 'ticket', 'chat' o 'titular'); remate titular."),
     "dato-sorprendente": dict(
         guion="Un dato o hecho llamativo y verificable (de los hechos del brief o de sentido común, sin porcentajes ni cifras inventadas), por qué importa y qué hacer.",
         escenas="'dato' para la cifra del brief; 'grafico' o 'antes_despues' para la consecuencia; remate titular."),
     "pregunta": dict(
-        guion="Abrí con una pregunta directa que el dueño se conteste 'sí, me pasa'; encadená una o dos preguntas más y respondelas; el cierre vuelve a la pregunta.",
+        guion="Abrí con una pregunta directa que la audiencia se conteste 'sí, me pasa'; encadená una o dos preguntas más y respondelas; el cierre vuelve a la pregunta.",
         escenas="'titular' con icono 'circle-help' para las preguntas; 'chat' para la respuesta; 'flujo' o 'pasos' para la solución; remate titular."),
 }
 
-# Un solo llamado por reel, rotando (la investigación: un CTA por reel; los comentarios también
-# empujan la distribución; los "guardar" suman en contenido útil). WhatsApp va el doble de seguido.
-CTAS = {
-    "whatsapp": {
-        "voz": 'invitá a escribir por WhatsApp para pedir la demo gratis (el link está en el perfil)',
-        "placa": "Pedí tu demo gratis por WhatsApp",
-    },
-    "comentario": {
-        "voz": 'pedí que comenten la palabra DEMO y que Lautaro le escribe para armarle la suya',
-        "placa": "Comentá DEMO y te escribo",
-    },
-    "guardar": {
-        "voz": 'pedí que lo guarden para tenerlo a mano y que sigan la cuenta para más consejos así',
-        "placa": "Guardalo y seguime",
-    },
-}
-CTAS["producto"] = {
+# Llamado para reels de productos de la tienda (solo perfil mortups, con --producto).
+CTA_PRODUCTO = {
     "voz": 'invitá a conseguir la planilla en la tienda de mortups.com.ar (el link está en el perfil)',
     "placa": "Conseguila en la tienda",
 }
-ROTACION = ["whatsapp", "comentario", "whatsapp", "guardar"]
+
+
+def ctas(cfg: Config) -> dict:
+    """Llamados del perfil (un solo llamado por reel; voz, placa y cierre del caption)."""
+    return {**cfg.perfil["ctas"], "producto": CTA_PRODUCTO}
+
+
+def formatos(cfg: Config) -> dict:
+    """Formatos narrativos del perfil: los de mortline (o los que limita `formatos`) + `formatos_extra`."""
+    base = {k: v for k, v in FORMATOS.items() if k in cfg.perfil.get("formatos", FORMATOS)}
+    return {**base, **cfg.perfil.get("formatos_extra", {})}
+
 
 PRODUCTO = """Este reel vende UN producto digital de la tienda de mortups (no los servicios de web):
 Nombre: {nombre}
@@ -119,60 +90,61 @@ def datos_producto(cfg: Config, slug: str) -> dict:
     raise ValueError(f"No existe el producto «{slug}». Opciones: " + ", ".join(p["slug"] for p in prods["productos"]))
 
 
-def elegir_cta(hist: Historial) -> str:
-    return ROTACION[len(hist.reels) % len(ROTACION)]
+def elegir_cta(cfg: Config, hist: Historial) -> str:
+    rot = cfg.perfil["rotacion_ctas"]
+    return rot[len(hist.reels) % len(rot)]
 
 
 SISTEMA = """Sos guionista de reels verticales de 30 a 40 segundos para Instagram y TikTok.
-Escribís para la marca descripta en el brief y respetás TODAS sus reglas.
+Escribís para la marca o el canal descripto en el brief y respetás TODAS sus reglas (idioma, voz, persona, qué se puede decir).
 
 {brief}
 
 Reglas del guion (pensadas para el algoritmo de Reels/TikTok/Shorts: que lo vean completo y lo compartan):
 - Entre 105 y 122 palabras en total. El narrador dice unas 3,2 palabras por segundo: con menos de 100 palabras el reel no llega a 30 s y se descarta.
-  Cada frase aporta algo nuevo (ejemplo, detalle del rubro, consecuencia); nada de relleno.
-- La primera escena es el gancho hablado, dicho en el primer segundo: máximo 10 palabras, concreto del rubro, que genere curiosidad o
+  Cada frase aporta algo nuevo (ejemplo, detalle concreto del tema, consecuencia); nada de relleno.
+- La primera escena es el gancho hablado, dicho en el primer segundo: máximo 10 palabras, concreto del tema, que genere curiosidad o
   identificación inmediata ("me pasa"). Nada de saludos ni presentaciones ("Hola, soy...").
 - 9 a 12 escenas. Cada escena es 1 o 2 frases cortas. Cada escena aporta algo nuevo: no rellenes.
-- Seguí la estructura del formato narrativo que se pide, con mortups recién hacia el final y el llamado como cierre.
+- Seguí la estructura del formato narrativo que se pide, con la marca (si el brief vende algo) recién hacia el final y el llamado como cierre.
   Antes del remate o del giro poné una pausa con "..." (el silencio hace que se escuche mejor).
-- Tiene que ser útil o muy identificable, algo que el dueño quiera mandarle a otro comerciante.
+- Tiene que ser útil o muy identificable, algo que la audiencia quiera mandarle a otra persona.
 - La última escena es el llamado que se indica en el pedido (uno solo). Corta y firme.
 - Usá "..." para marcar una pausa natural de respiración (máximo 3 en todo el guion).
-- Escribí los números como se dicen ("24 a 72 horas" está bien).
+- Escribí los números como se dicen ("24 a 72 horas", no "24-72 hs").
 - "titulo": texto que se ve arriba en pantalla los primeros 3 segundos, máximo 6 palabras.
-  Complementa el gancho hablado (no lo repite palabra por palabra) y nombra el rubro o el problema.
+  Complementa el gancho hablado (no lo repite palabra por palabra) y nombra el tema o el problema.
 - "buscar" es una búsqueda EN INGLÉS de 2 o 3 palabras para un banco de videos de stock.
   La PRIMERA palabra es siempre el sujeto o lugar que tiene que verse (barber, kitchen, cashier, mechanic,
   phone, store), y después el detalle: "barber cutting hair", "kitchen chef cooking", "phone typing message".
   algo concreto y filmable que acompañe la frase (ej: "hardware store shelves", "phone whatsapp chat",
   "cashier counter shop"). Nada abstracto ("success", "growth"). Variá las búsquedas entre escenas.
-  Al menos la mitad de las escenas tienen que mostrar el rubro mismo: el local, el dueño o el empleado
-  trabajando (ej. barbería: "barber shop", "barber cutting hair"; ferretería: "tools shop", "tools shelf", "screws bolts"
+  Al menos la mitad de las escenas tienen que mostrar el tema mismo: el lugar, la persona o el objeto
+  del que se habla (ej. barbería: "barber shop", "barber cutting hair"; ferretería: "tools shop", "tools shelf", "screws bolts"
   — nunca "hardware", que trae computadoras).
-- "caption": 1 a 3 frases con voseo que incluyan las palabras que un dueño buscaría
+- "caption": 1 a 3 frases, con la voz del brief, que incluyan las palabras que la audiencia buscaría
   (ej: "catálogo web para ferretería", "vender por WhatsApp"), y una línea final que invite a
-  mandárselo a alguien que tenga ese tipo de negocio.
-- "hashtags": 3 a 5, específicos (rubro, ciudad/país, tema). Nada de #viral ni #fyp.
+  mandárselo a alguien a quien le sirva.
+- "hashtags": 3 a 5, específicos (tema, audiencia, ciudad/país si aplica). Nada de #viral ni #fyp.
 
 Respondé SOLO con este JSON:
 {{"tema": "...", "titulo": "...", "escenas": [{{"texto": "...", "buscar": "..."}}],
-  "caption": "texto para la publicación, 1 a 3 frases, voseo, con un llamado a escribir",
+  "caption": "texto para la publicación, 1 a 3 frases con la voz del brief",
   "hashtags": ["#...", "..."]}}"""
 
 EDITOR = """Sos editor de guiones de reels. Recibís un guion en JSON y el brief de la marca.
 Revisalo y devolvé el MISMO formato JSON corregido:
-- Que respete el brief (sin datos inventados, sin precios, sin frases de IA, voseo rioplatense, primera persona singular).
+- Que respete el brief (sin datos inventados, sin frases de IA, con el idioma, la voz y la persona que pide el brief).
 - Que tenga entre 105 y 125 palabras sumando todas las escenas (menos de 100 no alcanza los 30 s).
 - Que el "titulo" tenga máximo 6 palabras y no repita literal el gancho hablado.
-- Que el gancho (primera escena) sea específico del rubro, genere curiosidad (no genérico) y tenga máximo 10 palabras.
-- Que suene hablado, natural, como lo diría un mendocino de 25 años, no leído.
+- Que el gancho (primera escena) sea específico del tema, genere curiosidad (no genérico) y tenga máximo 10 palabras.
+- Que suene hablado, natural, como lo diría la persona que habla según el brief, no leído.
 - Que cada "buscar" sea concreto, filmable y en inglés, de 2 o 3 palabras comunes (ej: "hardware store", "cashier counter").
 - Si una escena tiene "buscar": "CAPTURA", dejala exactamente así (ahí va la captura de la planilla).
 - Que la última escena mantenga el MISMO llamado que trae el guion (no lo cambies por otro).
-- Que todo tenga sentido lógico y sea coherente entre escenas (horarios, situaciones reales del rubro).
+- Que todo tenga sentido lógico y sea coherente entre escenas (horarios, situaciones reales del tema).
 - Que el "titulo" use palabras reales y comunes, y que se entienda solo.
-- Datos exactos del brief, sin redondear ni inventar: la demo es "en 24 a 72 horas" (nunca otro plazo).
+- Datos exactos del brief, sin redondear ni inventar (plazos, cantidades, nombres).
 - Nada de palabras en inglés en el guion, el título ni el caption (no: "ads", "leads"; sí se puede: marketing, WhatsApp, QR).
 - Ortografía perfecta con tildes (pizzería, catálogo, también, está).
 - Que no haya palabras de otros países (ver la lista de palabras que NO se usan) ni errores de ortografía,
@@ -183,22 +155,30 @@ Brief:
 {brief}"""
 
 
-def elegir_formato(hist: Historial, forzado: str | None = None, ultimos: int = 4) -> str:
+def elegir_formato(cfg: Config, hist: Historial, forzado: str | None = None, ultimos: int = 4) -> str:
     """Formato narrativo que no se repita en los últimos `ultimos` reels (o el que se pidió con --formato)."""
     if forzado:
         return forzado
+    todos = list(formatos(cfg)) or list(FORMATOS)
     usados = [r.get("formato") for r in hist.reels[-ultimos:]]
-    libres = [f for f in FORMATOS if f not in usados]
-    return random.choice(libres or list(FORMATOS))
+    libres = [f for f in todos if f not in usados]
+    return random.choice(libres or todos)
 
 
-def elegir_combo(hist: Historial, formato: str, rubro: str | None = None) -> tuple[str, str]:
+def elegir_combo(cfg: Config, hist: Historial, formato: str, rubro: str | None = None) -> tuple[str, str]:
+    """Tema × ángulo del perfil que no se haya hecho con este formato."""
     usados = hist.combos_usados()
-    rubros = [rubro] if rubro else list(RUBROS)
-    opciones = [(r, s) for r in rubros for s in SERVICIOS
-                if not (s in SOLO_EN and r not in SOLO_EN[s]) and f"{r}/{s}/{formato}" not in usados]
+    temas, angulos = cfg.perfil["temas"], cfg.perfil["angulos"]
+    solo_en = cfg.perfil.get("solo_en", {})
+    if rubro and rubro not in temas:
+        raise ValueError(f"El perfil no tiene el tema «{rubro}». Opciones: " + ", ".join(temas))
+    rubros = [rubro] if rubro else list(temas)
+    opciones = [(r, s) for r in rubros for s in angulos
+                if not (s in solo_en and r not in solo_en[s]) and f"{r}/{s}/{formato}" not in usados]
     if not opciones:  # todo usado con este formato: se permite repetir la combinación
-        opciones = [(r, s) for r in rubros for s in SERVICIOS if not (s in SOLO_EN and r not in SOLO_EN[s])]
+        opciones = [(r, s) for r in rubros for s in angulos if not (s in solo_en and r not in solo_en[s])]
+    if not opciones:
+        raise ValueError("Con ese tema no queda ningún ángulo válido (revisá [solo_en] en perfil.toml).")
     # Preferir rubros y servicios que se usaron menos últimamente (variedad de rubro y de tema).
     recientes = [c for c in (x["combo"].split("/") for x in hist.reels[-12:] if x.get("combo")) if len(c) == 3]
     def peso(o):
@@ -272,10 +252,11 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
             _cierre_producto(datos, hist)
         return datos
 
-    formato = formato or elegir_formato(hist)
-    if formato not in FORMATOS:
-        raise ValueError(f"Formato desconocido «{formato}». Opciones: " + ", ".join(FORMATOS))
-    f = FORMATOS[formato]
+    fmts = formatos(cfg)
+    formato = formato or elegir_formato(cfg, hist)
+    if formato not in fmts:
+        raise ValueError(f"Formato desconocido «{formato}». Opciones: " + ", ".join(fmts))
+    f = fmts[formato]
     combo = None
     if producto:
         p = datos_producto(cfg, producto)
@@ -286,17 +267,14 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
     elif tema:
         pedido = f"Tema del reel: {tema}"
     else:
-        r, sv = elegir_combo(hist, formato, rubro)
+        r, sv = elegir_combo(cfg, hist, formato, rubro)
         combo = f"{r}/{sv}/{formato}"
-        pedido = f"Rubro: {RUBROS[r]}.\nQué mostrar: {SERVICIOS[sv]}."
+        pedido = f"Tema (para quién o de qué): {cfg.perfil['temas'][r]}.\nQué mostrar o contar: {cfg.perfil['angulos'][sv]}."
     pedido += f"\nFormato narrativo ({formato}): {f['guion']}"
-    tienda = bool(re.search(r"tienda online|e-?commerce", (tema or "") + (producto or ""), re.I))
     if formato == "cliente-tipo":
-        pedido += ("\nEl cliente de la historia es genérico (sin nombre propio ni cifras). "
-                   + ('Como es una tienda online, podés nombrar a "Todo y Más" (tienda online real de mortups).' if tienda
-                      else 'No nombres a "Todo y Más" ni a "Repuestos San Isidro".'))
-    cta = "producto" if producto else elegir_cta(hist)
-    pedido += f"\nLlamado final (última escena): {CTAS[cta]['voz']}."
+        pedido += "\nLa persona de la historia es genérica (sin nombre propio ni cifras), salvo lo que permita el brief."
+    cta = "producto" if producto else elegir_cta(cfg, hist)
+    pedido += f"\nLlamado final (última escena): {ctas(cfg)[cta]['voz']}."
     previos = hist.ganchos(30)
     if previos:
         pedido += "\n\nGanchos ya usados (no repitas ni parafrasees ninguno):\n- " + "\n- ".join(previos)

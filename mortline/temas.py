@@ -129,15 +129,17 @@ FUENTES = {
 }
 
 
-def elegir(hist, forzado: str | None = None, ultimos: int = 4) -> str:
-    """Estilo visual que no se repita en los últimos `ultimos` reels (o el que se pidió con --estilo-visual)."""
+def elegir(hist, forzado: str | None = None, ultimos: int = 4, permitidos: list[str] | None = None) -> str:
+    """Estilo visual que no se repita en los últimos `ultimos` reels (o el que se pidió con --estilo-visual).
+    `permitidos`: los `estilos_visuales` del perfil, si limita."""
     import random
 
     if forzado:
         return forzado
+    rotables = [e for e in (permitidos or ROTABLES) if e in ROTABLES] or ROTABLES
     usados = [r.get("estilo_visual") for r in hist.reels[-ultimos:]]
-    libres = [e for e in ROTABLES if e not in usados]
-    return random.choice(libres or ROTABLES)
+    libres = [e for e in rotables if e not in usados]
+    return random.choice(libres or rotables)
 
 
 def estilo_ass(nombre: str) -> str:

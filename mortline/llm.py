@@ -1,4 +1,4 @@
-"""Cliente mínimo para FreeLLMAPI (API compatible con OpenAI)."""
+"""Cliente mínimo compatible con OpenAI: FreeLLMAPI o Gemini (Google AI Studio)."""
 
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ _CADENA: list = []
 def _modelos(cfg: Config) -> list[str]:
     """Modelos para escribir, en orden. Si en FreeLLMAPI existe la cadena «auto:guiones», va primero."""
     modelos = list(cfg.llm_modelos) or [cfg.llm_model]
+    if cfg.llm_proveedor == "gemini":
+        return modelos
     if not _CADENA:
         try:
             r = requests.get(f"{cfg.llm_url}/models", headers={"Authorization": f"Bearer {cfg.llm_key}"}, timeout=10)
@@ -36,12 +38,13 @@ def _modelos(cfg: Config) -> list[str]:
 
 def chat(cfg: Config, system: str, user: str, temperature: float = 0.9) -> str:
     if not cfg.llm_key:
-        raise LLMError("Falta la clave de FreeLLMAPI (FREELLMAPI_KEY o ~/.freellmapi-key).")
+        raise LLMError("Falta una clave para escribir el guion: poné GEMINI_API_KEY (Google AI Studio) "
+                       "o FREELLMAPI_KEY en el .env.")
     ultimo = ""
     modelos = _modelos(cfg)
     # Los modelos gratis a veces están saturados (rate limit / timeout): se rota entre los
     # preferidos y "auto" varias vueltas, esperando cada vez un poco más.
-    if "auto" not in modelos:
+    if "auto" not in modelos and cfg.llm_proveedor != "gemini":
         modelos.append("auto")
     intentos = len(modelos) * 3
     for intento in range(intentos):
@@ -72,11 +75,15 @@ def chat(cfg: Config, system: str, user: str, temperature: float = 0.9) -> str:
                 ultimo = f"HTTP 429 ({modelo})"
                 continue  # modelo al límite: pasar al siguiente sin esperar
             ultimo = f"HTTP {r.status_code}: {r.text[:200]}"
+            if r.status_code in (400, 401, 403) and cfg.llm_proveedor == "gemini":
+                break  # clave inválida: reintentar no sirve
         except requests.RequestException as exc:
             ultimo = str(exc)
             if "Connection refused" in ultimo:
                 break  # la app está cerrada: no tiene sentido reintentar
         time.sleep(2)
+    if cfg.llm_proveedor == "gemini":
+        raise LLMError(f"Gemini no respondió ({ultimo[:200]}). ¿La clave GEMINI_API_KEY es válida y tiene cupo?")
     raise LLMError(
         f"FreeLLMAPI no respondió ({ultimo[:200]}). ¿Está abierta la app de escritorio en {cfg.llm_url}?"
     )

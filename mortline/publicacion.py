@@ -8,24 +8,6 @@ from pathlib import Path
 
 from .config import Config
 
-# Hashtags curados por rubro (bien escritos y que la gente realmente busca). Máximo 5 por reel.
-HASHTAGS_RUBRO = {
-    "ferreterias": ["#ferreteria", "#ferreterias"],
-    "repuestos": ["#repuestos", "#repuestosautomotor"],
-    "gastronomia": ["#gastronomia", "#restaurantes"],
-    "restaurantes": ["#gastronomia", "#restaurantes"],
-    "indumentaria": ["#indumentaria", "#tiendaderopa"],
-    "barberias": ["#barberia", "#barberos"],
-    "kioscos": ["#kiosco", "#almacen"],
-    "talleres": ["#tallermecanico", "#mecanica"],
-    "talleres-mecanicos": ["#tallermecanico", "#mecanica"],
-    "gimnasios": ["#gimnasio", "#fitness"],
-    "clinicas": ["#consultorio", "#salud"],
-    "distribuidoras": ["#distribuidora", "#mayorista"],
-    "empresas": ["#pymes", "#empresas"],
-    "general": ["#comercio", "#negocios"],
-}
-HASHTAGS_BASE = ["#emprendedoresargentinos", "#pymesargentinas", "#mendoza"]
 # Para productos de rubro "general": hashtags según de qué trata la planilla.
 HASHTAGS_PRODUCTO = {
     "fiado": ["#almacen", "#fiado"], "calculadora": ["#mercadopago", "#precios"],
@@ -36,11 +18,6 @@ HASHTAGS_PRODUCTO = {
 }
 HASHTAGS_PLANILLA = ["#planillasexcel", "#googlesheets"]
 
-CIERRE_CTA = {
-    "whatsapp": "Pedí tu demo gratis por WhatsApp: el link está en el perfil.",
-    "comentario": "Comentá DEMO y te escribo para armarte la tuya.",
-    "guardar": "Guardalo para tenerlo a mano y seguime para más ideas así.",
-}
 _CTA_LLM = re.compile(r"(whatsapp|perfil|escribime|coment[aá]|guard[aá]lo|mand[aá](le|selo)|link|tienda)", re.I)
 
 
@@ -52,8 +29,11 @@ def _rubro(datos: dict, producto_info: dict | None) -> str:
 
 
 def caption(cfg: Config, datos: dict, producto: str | None) -> str:
-    from .guion import RUBROS, datos_producto
+    from .guion import datos_producto
 
+    perfil = cfg.perfil
+    HASHTAGS_RUBRO = {**perfil.get("hashtags", {}), "general": perfil.get("hashtags_general", [])}
+    HASHTAGS_BASE = perfil.get("hashtags_base", [])
     info = datos_producto(cfg, producto) if producto else None
     rubro = _rubro(datos, info)
     partes = [datos.get("gancho", "").strip()]
@@ -71,12 +51,16 @@ def caption(cfg: Config, datos: dict, producto: str | None) -> str:
         # Del caption del modelo nos quedamos con lo informativo; el llamado lo ponemos nosotros (igual que en el video).
         frases = re.split(r"(?<=[.!?])\s+", (datos.get("caption") or "").strip())
         util = " ".join(f for f in frases if f and not _CTA_LLM.search(f))
+        util = re.sub(r"\s*#\w[\w ]*?(?=\s#|$)", "", util).strip()  # hashtags van abajo, no en el texto
         partes.append(util)
-        partes.append(CIERRE_CTA.get(datos.get("cta", ""), CIERRE_CTA["whatsapp"]))
-        txt = RUBROS.get(rubro, "")
-        destinatario = f"alguien que tenga {txt.split(' y ')[0]}" if txt else "alguien que tenga un negocio"
+        cta = perfil["ctas"].get(datos.get("cta", "")) or next(iter(perfil["ctas"].values()))
+        partes.append(cta.get("caption", ""))
+        txt = perfil["temas"].get(rubro, "")
+        plantilla = perfil.get("compartir", "") if txt else perfil.get("compartir_general", "")
+        partes.append(plantilla.format(tema=txt.split(" y ")[0]))
         tags = HASHTAGS_RUBRO.get(rubro, HASHTAGS_RUBRO["general"])[:2] + HASHTAGS_BASE
-    partes.append(f"Mandáselo a {destinatario}.")
+    if info:
+        partes.append(f"Mandáselo a {destinatario}.")
     cuerpo = "\n\n".join(p for p in partes if p)
     return f"{cuerpo}\n\n{' '.join(dict.fromkeys(tags[:5]))}\n"
 
@@ -143,6 +127,6 @@ def portada(cfg: Config, datos: dict, materiales, destino: Path, trabajo: Path, 
         d.rounded_rectangle((x - pad, y - 8, x + ancho + pad, y + alto_linea - 22), radius=18, fill=caja)
         d.text((x, y - 4), linea, font=fuerte, fill=texto_caja)
         y += alto_linea
-    sub = "mortups.com.ar"
+    sub = cfg.web
     d.text(((W - d.textlength(sub, font=media)) / 2, y + 40), sub, font=media, fill=color_sub)
     img.save(destino, quality=92)

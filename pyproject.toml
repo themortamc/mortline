@@ -1,7 +1,7 @@
 [project]
 name = "mortline"
 version = "0.1.0"
-description = "Pipeline de reels automáticos para mortups: guion con FreeLLMAPI, voz con GGNarrator, clips libres y subtítulos palabra por palabra."
+description = "Reels verticales automáticos para cualquier marca o temática: guion y voz con Gemini (Google AI Studio) o FreeLLMAPI, motion graphics y subtítulos palabra por palabra."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11,<3.13"

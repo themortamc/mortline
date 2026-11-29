@@ -32,12 +32,12 @@ def _iconos() -> dict[str, str]:
     return out
 
 
-def _pagina(assets: Path, trabajo: Path) -> Path:
+def _pagina(assets: Path, trabajo: Path, logo: str = "") -> Path:
     from .temas import FUENTES
 
     fuentes = {fam: (assets / "fonts" / arch).as_uri() for fam, arch in FUENTES.items()}
     media = (assets / "fonts" / "HankenGrotesk-SemiBold.ttf").as_uri()
-    html = (AQUI / "escena.html").read_text(encoding="utf-8").replace("LOGO", (assets / "logo.jpg").as_uri())
+    html = (AQUI / "escena.html").read_text(encoding="utf-8").replace("LOGO", Path(logo).as_uri() if logo else "")
     faces = "".join(f'@font-face{{font-family:"{f}";src:url("{u}")}}' for f, u in fuentes.items() if f != "HankenX")
     faces += (f'@font-face{{font-family:"HankenX";font-weight:800;src:url("{fuentes["HankenX"]}")}}'
               f'@font-face{{font-family:"HankenX";font-weight:600;src:url("{media}")}}')
@@ -57,7 +57,7 @@ def _tema(estilo: str) -> dict:
 def _abrir(p, assets: Path, trabajo: Path, escenas: list[dict], placa: dict, estilo: str):
     navegador = p.chromium.launch(args=["--disable-gpu", "--font-render-hinting=none"])
     pagina = navegador.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
-    pagina.goto(_pagina(assets, trabajo).as_uri())
+    pagina.goto(_pagina(assets, trabajo, placa.get("logo", "")).as_uri())
     tema = _tema(estilo)
     pagina.evaluate("d => iniciar(d)", {"escenas": escenas, "placa": placa, "iconos": _iconos(), "tema": tema,
                                         "fuentes": {f: 1 for f in tema["fuentes"]}})
