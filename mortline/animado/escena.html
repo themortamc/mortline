@@ -297,7 +297,7 @@ objeto(d,dur){
   const o3=ob.querySelector(".obj3d");
   const cont=div("","",z);cont.style.cssText="width:900px;display:flex;flex-direction:column;align-items:center;margin-top:14px";
   const ws=[];
-  (d.textos||[]).slice(0,2).forEach((t,i,a)=>{const l=div("linea","",cont);ws.push(...palabras(l,t,d.resaltar,i===a.length-1));ajustar(l,900,150,a.length===1?128:104,46)});
+  (d.textos||[]).slice(0,2).forEach((t,i,a)=>{const l=div("linea","",cont);ws.push(...palabras(l,t,d.resaltar,i===a.length-1));ajustar(l,820,150,a.length===1?128:104,46)});
   return {el:z,upd(lt){
     const p=spring(lt,170,14);
     ob.style.transform=`translateY(${(1-p)*-220+10*Math.sin(lt*2.4)}px) scale(${.4+.6*p})`;

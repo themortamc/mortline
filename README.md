@@ -20,20 +20,23 @@ Corre en tu PC y alcanza con **una clave gratis de Google AI Studio**.
 </div>
 
 ```console
-$ mortline --perfil libre "por qué murieron tan pocas personas en el gran incendio de Londres"
-● [1/6] Escribiendo el guion con Gemini…
-   🧐 guion (ronda 1): 7.1/10 — buen dato, pero el gancho tarda en llegar
-   🧐 guion (ronda 2): 8.7/10 — gancho de un segundo, escalada clara y remate irónico
-● [2/6] Grabando la voz con Gemini TTS (Puck)…
+$ mortline --perfil libre "La historia real del gran incendio de Londres de 1666 y por qué murieron tan pocas personas"
+● [1/6] Escribiendo el guion con FreeLLMAPI…
+   🧐 guion (ronda 1): …/10 — el crítico reescribe hasta llegar a 8,5 o se queda con la mejor versión
+● [2/6] Grabando la voz con GGNarrator (Puck)…
 ● [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
-● [4/6] Diseñando las escenas animadas con Gemini…
+● [4/6] Diseñando las escenas animadas con FreeLLMAPI…
 ● [5/6] Armando el video (cortes, placa final, música, subtítulos)…
-   🧐 video (ronda 1): 7.4/10 — demasiado texto, falta ilustrar el fuego
-   🧐 video (ronda 2): 8.3/10 — cada corte muestra lo que se dice
-   Me quedo con la versión de 8.3/10
+   🧐 video (ronda 1): 3.5/10 — íconos genéricos que no ilustran el drama del incendio
+   🧐 video (ronda 2): 3.8/10 — falta ilustración literal del tema histórico
+   🧐 video (ronda 3): 1.8/10 — texto fragmentado
+   Me quedo con la versión de 3.8/10
 ● [6/6] Guardando caption, créditos e historial…
-✅ Listo en 6 min · 38.2 s de reel
+✅ Listo en 698 s · 40.2 s de reel
 ```
+
+> Salida real. El crítico es duro a propósito: compara contra los shorts más virales y, si ninguna ronda llega al umbral, gana la mejor.
+
 
 ---
 
