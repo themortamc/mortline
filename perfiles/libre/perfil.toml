@@ -1,0 +1,36 @@
+# Perfil para pedidos en texto libre: mortline --perfil libre "lo que quieras".
+# Sin pedido, elige solo un tema de [temas] × [angulos].
+web = ""
+estilo = "animado"
+voz_estilo = "Narrador joven y cercano, ritmo rápido de short viral (unas 3,5 palabras por segundo), energía constante, sin pausas largas, nada de locutor de radio."
+compartir = "Mandáselo a alguien a quien le guste {tema}."
+compartir_general = "Mandáselo a alguien que tiene que saber esto."
+hashtags_base = ["#datoscuriosos", "#aprendeentiktok"]
+hashtags_general = ["#curiosidades"]
+rotacion_ctas = ["seguir", "guardar", "comentar"]
+
+[temas]
+historia = "historias reales absurdas de la historia"
+ciencia = "la ciencia de todos los días"
+dinero = "el dinero y la economía cotidiana"
+tecnologia = "la tecnología que usamos sin saber cómo funciona"
+
+[angulos]
+paradoja = "algo que parece imposible pero pasó de verdad"
+porque = "el porqué de algo que todos ven y nadie se pregunta"
+mito = "un mito muy creído y lo que de verdad pasa"
+
+[ctas.seguir]
+voz = "invitá a seguir la cuenta para más historias así"
+placa = "Seguime para más"
+caption = "Seguime para más historias así."
+
+[ctas.guardar]
+voz = "pedí que lo guarden para contárselo a alguien"
+placa = "Guardalo"
+caption = "Guardalo para contárselo a alguien."
+
+[ctas.comentar]
+voz = "pedí que comenten qué tema quieren para el próximo"
+placa = "Comentá el próximo tema"
+caption = "Comentá qué tema querés para el próximo."

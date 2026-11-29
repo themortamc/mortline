@@ -55,6 +55,10 @@ def _tema(estilo: str) -> dict:
 
 
 def _abrir(p, assets: Path, trabajo: Path, escenas: list[dict], placa: dict, estilo: str):
+    from . import objetos3d
+    from .config import ROOT
+
+    objetos3d.preparar(escenas, ROOT / "data" / "cache" / "emoji3d")
     navegador = p.chromium.launch(args=["--disable-gpu", "--font-render-hinting=none"])
     pagina = navegador.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
     pagina.goto(_pagina(assets, trabajo, placa.get("logo", "")).as_uri())

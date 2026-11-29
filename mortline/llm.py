@@ -16,6 +16,14 @@ class LLMError(RuntimeError):
 
 
 ULTIMO_MODELO = [""]
+_CLAVE = [0]  # índice de la clave de Gemini en uso (rota en cada 429)
+
+
+def clave_gemini(cfg: Config, rotar: bool = False) -> str:
+    """Clave de Gemini en uso; con `rotar` pasa a la siguiente (compartido por guion y voz)."""
+    if rotar:
+        _CLAVE[0] += 1
+    return cfg.gemini_keys[_CLAVE[0] % len(cfg.gemini_keys)] if cfg.gemini_keys else ""
 _CADENA: list = []
 
 
@@ -54,7 +62,7 @@ def chat(cfg: Config, system: str, user: str, temperature: float = 0.9) -> str:
         try:
             r = requests.post(
                 f"{cfg.llm_url}/chat/completions",
-                headers={"Authorization": f"Bearer {cfg.llm_key}"},
+                headers={"Authorization": f"Bearer {clave_gemini(cfg) if cfg.llm_proveedor == 'gemini' else cfg.llm_key}"},
                 json={
                     "model": modelo,
                     "temperature": temperature,
@@ -73,6 +81,8 @@ def chat(cfg: Config, system: str, user: str, temperature: float = 0.9) -> str:
                     return texto
             if r.status_code == 429:
                 ultimo = f"HTTP 429 ({modelo})"
+                if cfg.llm_proveedor == "gemini" and len(cfg.gemini_keys) > 1:
+                    clave_gemini(cfg, rotar=True)
                 continue  # modelo al límite: pasar al siguiente sin esperar
             ultimo = f"HTTP {r.status_code}: {r.text[:200]}"
             if r.status_code in (400, 401, 403) and cfg.llm_proveedor == "gemini":

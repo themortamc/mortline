@@ -32,6 +32,14 @@ FORMATOS = {
     "dato-sorprendente": dict(
         guion="Un dato o hecho llamativo y verificable (de los hechos del brief o de sentido común, sin porcentajes ni cifras inventadas), por qué importa y qué hacer.",
         escenas="'dato' para la cifra del brief; 'grafico' o 'antes_despues' para la consecuencia; remate titular."),
+    # Fórmula medida en 20 shorts animados virales (claude-animated-shorts, MIT): paradoja → escalada → "¿sabés por qué?" → analogía → remate.
+    "paradoja": dict(
+        guion="Gancho: una paradoja dicha como hecho, sin introducción (algo que suena absurdo o imposible pero es real). "
+              "Ambiente en una o dos frases concretas, en presente. Escalada en 3 o 4 momentos, cada uno un poco más grande. "
+              "Una pregunta de misterio ('¿Y sabés por qué?'). El mecanismo real explicado con UNA analogía cotidiana "
+              "('es como cuando...'). Remate irónico corto antes del llamado. Nunca describas lo que ya se ve en pantalla.",
+        escenas="Gancho 'titular' fuerte; 'antes_despues' o 'chat' para la escalada; 'titular' con icono 'circle-help' "
+                "para la pregunta; 'flujo' para la analogía; 'mito' o 'dato' para el remate."),
     "pregunta": dict(
         guion="Abrí con una pregunta directa que la audiencia se conteste 'sí, me pasa'; encadená una o dos preguntas más y respondelas; el cierre vuelve a la pregunta.",
         escenas="'titular' con icono 'circle-help' para las preguntas; 'chat' para la respuesta; 'flujo' o 'pasos' para la solución; remate titular."),
@@ -237,7 +245,7 @@ def _ajustar_largo(cfg: Config, brief: str, datos: dict, minimo: int, maximo: in
 
 def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str | None = None,
              producto: str | None = None, estilo: str = "stock", formato: str | None = None,
-             ampliar: tuple[dict, float] | None = None) -> dict:
+             ampliar: tuple[dict, float] | None = None, criticar: bool = True) -> dict:
     """Guion nuevo. Con `ampliar=(guion_anterior, segundos_de_voz)` reescribe el anterior más largo."""
     brief = cfg.marca.read_text(encoding="utf-8")
     if ampliar:
@@ -253,10 +261,12 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
         return datos
 
     fmts = formatos(cfg)
-    formato = formato or elegir_formato(cfg, hist)
-    if formato not in fmts:
+    # Pedido libre sin --formato: la IA elige el formato que mejor le sirve (no se rota a ciegas).
+    libre = bool(tema and not formato and not producto)
+    formato = formato or (None if libre else elegir_formato(cfg, hist))
+    if formato and formato not in fmts:
         raise ValueError(f"Formato desconocido «{formato}». Opciones: " + ", ".join(fmts))
-    f = fmts[formato]
+    f = fmts.get(formato) if formato else None
     combo = None
     if producto:
         p = datos_producto(cfg, producto)
@@ -265,12 +275,16 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
                                  incluye="\n".join("- " + x for x in p.get("incluye", [])), precio=precio)
         combo = f"producto/{producto}"
     elif tema:
-        pedido = f"Tema del reel: {tema}"
+        pedido = (f"PEDIDO DEL USUARIO (manda en tema, enfoque, tono y estilo; el brief manda en datos, voz y lo prohibido):\n{tema}")
     else:
         r, sv = elegir_combo(cfg, hist, formato, rubro)
         combo = f"{r}/{sv}/{formato}"
         pedido = f"Tema (para quién o de qué): {cfg.perfil['temas'][r]}.\nQué mostrar o contar: {cfg.perfil['angulos'][sv]}."
-    pedido += f"\nFormato narrativo ({formato}): {f['guion']}"
+    if f:
+        pedido += f"\nFormato narrativo ({formato}): {f['guion']}"
+    else:
+        pedido += ("\nElegí el formato narrativo que mejor sirva al pedido y poné su nombre en \"formato\":\n"
+                   + "\n".join(f"- {k}: {v['guion']}" for k, v in fmts.items()))
     if formato == "cliente-tipo":
         pedido += "\nLa persona de la historia es genérica (sin nombre propio ni cifras), salvo lo que permita el brief."
     cta = "producto" if producto else elegir_cta(cfg, hist)
@@ -284,11 +298,17 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
                    + "\n- ".join(temas_previos))
 
     datos = llm.chat_json(cfg, SISTEMA.format(brief=brief), pedido, temperature=1.0)
+    if not formato:
+        formato = datos.get("formato") if datos.get("formato") in fmts else next(iter(fmts))
+    elegido = datos.get("formato")
     datos = llm.chat_json(
         cfg, EDITOR.format(brief=brief), "Guion a revisar:\n" + _dump(datos), temperature=0.4
     )
     datos = _ajustar_largo(cfg, brief, datos, *RANGO_PALABRAS)
     _validar(datos, estilo)
+    if criticar:
+        datos = _criticar(cfg, brief, pedido, datos, estilo)
+    datos["formato_elegido"] = elegido
     if producto:
         _cierre_producto(datos, hist)
     datos["combo"] = combo
@@ -296,6 +316,39 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
     datos["cta"] = cta
     datos["formato"] = formato
     return datos
+
+
+def _criticar(cfg: Config, brief: str, pedido: str, datos: dict, estilo: str, rondas: int = 3) -> dict:
+    """Crítico exigente: si el guion no llega a UMBRAL_GUION, se reescribe con sus arreglos (hasta `rondas`).
+    Se queda con la mejor versión que respete el largo."""
+    from . import critica
+
+    mejor, nota_mejor = datos, -1.0
+    for ronda in range(rondas + 1):
+        try:
+            c = critica.guion(cfg, datos, brief, pedido)
+        except llm.LLMError as exc:
+            print(f"   (crítico de guion no respondió: {exc})")
+            return mejor
+        critica.mostrar(f"guion (ronda {ronda + 1})", c)
+        datos["critica_guion"] = c
+        largo_ok = RANGO_PALABRAS[0] - 6 <= contar_palabras(datos) <= RANGO_PALABRAS[1] + 6
+        if c["puntaje"] > nota_mejor and largo_ok:
+            mejor, nota_mejor = datos, c["puntaje"]
+        if c["puntaje"] >= critica.UMBRAL_GUION or ronda == rondas:
+            break
+        arreglo = ("Reescribí este guion aplicando TODOS estos arreglos del editor jefe, manteniendo el formato JSON, "
+                   f"el largo (~112 palabras) y el llamado final:\n- " + "\n- ".join(c.get("arreglos") or [])
+                   + "\n\nGuion:\n" + _dump(datos))
+        try:
+            nuevo = llm.chat_json(cfg, SISTEMA.format(brief=brief), pedido + "\n\n" + arreglo, temperature=0.8)
+            nuevo = _ajustar_largo(cfg, brief, nuevo, *RANGO_PALABRAS)
+            _validar(nuevo, estilo)
+            datos = nuevo
+        except llm.LLMError as exc:
+            print(f"   (no pude reescribir: {exc})")
+            break
+    return mejor
 
 
 def texto_locucion(datos: dict) -> str:

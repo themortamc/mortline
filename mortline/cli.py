@@ -24,7 +24,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-from . import animado, clips, escenas, guion, musica, publicacion, subtitulos, temas, video, voz
+from . import animado, clips, critica, escenas, guion, musica, publicacion, sfx, subtitulos, temas, video, voz
 from .config import Config, cargar
 from .historial import Historial
 
@@ -59,6 +59,9 @@ def _recortar_silencio(entrada: Path, salida: Path) -> None:
     )
 
 
+MAX_RONDAS_VIDEO = 2
+
+
 def _carpeta_final(cfg: Config, titulo: str) -> Path:
     """Carpeta del reel terminado: se llama igual que el título; si ya existe, " (2)", " (3)"."""
     carpeta, n = cfg.salida / titulo, 2
@@ -70,18 +73,21 @@ def _carpeta_final(cfg: Config, titulo: str) -> Path:
 
 def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None,
                voz_nombre: str | None, con_musica: bool, producto: str | None = None,
-               estilo: str = "animado", estilo_visual: str | None = None, formato: str | None = None) -> Path:
+               estilo: str = "animado", estilo_visual: str | None = None, formato: str | None = None,
+               sin_sfx: bool = False, sin_critica: bool = False) -> Path:
     t0 = time.time()
     ev = temas.elegir(hist, estilo_visual, permitidos=cfg.perfil.get("estilos_visuales")) if estilo == "animado" else None
-    fm = guion.elegir_formato(cfg, hist, formato)
+    # Pedido libre: el formato lo elige la IA al escribir (si no se fuerza con --formato).
+    fm = formato if (tema and not producto) else guion.elegir_formato(cfg, hist, formato)
     trabajo, previo = None, None
     try:
         for intento in range(3):  # el guion nuevo + hasta 2 reintentos si la locución no llega a 30 s
             _paso(1, f"Escribiendo el guion con {_llm_nombre(cfg)}…" if not previo else
                   f"Reescribo el guion más largo (reintento {intento} de 2)…")
             datos = guion.escribir(cfg, hist, tema=tema, rubro=rubro, producto=producto, estilo=estilo,
-                                   formato=fm, ampliar=previo)
+                                   formato=fm, ampliar=previo, criticar=not sin_critica)
             datos["estilo_visual"] = ev
+            fm = datos.get("formato") or fm
             print(f"   Tema: {datos['tema']}\n   Gancho: {datos['gancho']}\n   Llamado: {datos['cta']}"
                   f"\n   Formato: {fm} · estilo visual: {ev or 'clips'} · {guion.contar_palabras(datos)} palabras")
             if trabajo is None:
@@ -101,7 +107,8 @@ def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None
                     "pidiendo un guion más largo. No relleno con silencio ni estiro la placa: probá de nuevo o con otro tema.")
             print(f"   (menos de {guion.MIN_VOZ:.0f} s: pido un guion más largo)")
             previo = (datos, dur)
-        return _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, estilo=estilo, estilo_visual=ev)
+        return _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, estilo=estilo, estilo_visual=ev,
+                      sin_sfx=sin_sfx, sin_critica=sin_critica)
     except BaseException:
         if trabajo:
             shutil.rmtree(trabajo, ignore_errors=True)  # no dejar reels a medio hacer
@@ -109,7 +116,7 @@ def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None
 
 
 def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, rehacer=False,
-           estilo="animado", estilo_visual=None) -> Path:
+           estilo="animado", estilo_visual=None, sin_sfx=False, sin_critica=False) -> Path:
     """Arma el reel a partir de la carpeta de trabajo (guion + voz) y lo deja en su carpeta final."""
     tmp = trabajo / ".tmp"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -189,25 +196,61 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                 viejo.unlink()
         if estilo == "animado":
             subtitulos.escribir_ass(palabras, ass, hasta=inicio_placa, titulo="", estilo=estilo_visual)
-            total = dur_voz + video.COLA
-            lista = []
-            for v, (ini, fin) in zip(visuales, tr_vis):
-                if lista and ini >= inicio_placa - 0.4:
-                    break  # la placa final tapa lo que queda
-                lista.append({**v, "ini": ini, "fin": fin})
-            lista[-1]["fin"] = inicio_placa
-            placa = {"ini": inicio_placa, "llamado": _cta(cfg, datos)["placa"], "web": cfg.web,
-                     "logo": str(cfg.logo or ""),
-                     "precio": _precio_txt(cfg, producto)}
-            t_r = time.time()
-            mudo = tmp / "mudo.mp4"
-            desb = animado.renderizar(lista, placa, total, cfg.assets, tmp, mudo, estilo=estilo_visual,
-                                      cuadro_portada=(-0.5, tmp / "portada_fondo.jpg"))
-            print(f"   Render de {total * animado.FPS:.0f} cuadros en {time.time() - t_r:.0f} s")
-            for d in desb[:6]:
-                print(f"   ⚠ posible desborde: {d}")
-            total = video.mezclar(mudo=mudo, voz=audio, ass=ass, musica=tema_musical, assets=cfg.assets,
-                                  trabajo=tmp, salida=reel, total=total)
+            def _render(visuales, tr_vis, salida):
+                total = dur_voz + video.COLA
+                lista = []
+                for v, (ini, fin) in zip(visuales, tr_vis):
+                    if lista and ini >= inicio_placa - 0.4:
+                        break  # la placa final tapa lo que queda
+                    lista.append({**v, "ini": ini, "fin": fin})
+                lista[-1]["fin"] = inicio_placa
+                # Cámara y sonido: sacudón + golpe en las escenas de impacto, destello después del gancho, whoosh en cada corte.
+                for i, v in enumerate(lista):
+                    v["kick"] = i > 0 and v["plantilla"] in ("dato", "mito")
+                eventos = [(v["ini"], "golpe" if v["kick"] else "destello" if i == 1 else "corte")
+                           for i, v in enumerate(lista) if i > 0] + [(inicio_placa, "placa")]
+                pista_sfx = None if sin_sfx else sfx.pista(eventos, dur_voz + video.COLA, tmp / "sfx.wav")
+                placa = {"ini": inicio_placa, "llamado": _cta(cfg, datos)["placa"], "web": cfg.web,
+                         "logo": str(cfg.logo or ""),
+                         "precio": _precio_txt(cfg, producto)}
+                t_r = time.time()
+                mudo = tmp / "mudo.mp4"
+                desb = animado.renderizar(lista, placa, total, cfg.assets, tmp, mudo, estilo=estilo_visual,
+                                          cuadro_portada=(-0.5, tmp / "portada_fondo.jpg"))
+                print(f"   Render de {total * animado.FPS:.0f} cuadros en {time.time() - t_r:.0f} s")
+                for d in desb[:6]:
+                    print(f"   ⚠ posible desborde: {d}")
+                total = video.mezclar(mudo=mudo, voz=audio, ass=ass, musica=tema_musical, assets=cfg.assets,
+                                      trabajo=tmp, salida=salida, total=total, sfx=pista_sfx)
+                return total
+
+            # Crítico visual: mira el reel y, si no llega al umbral, rehace las escenas con sus arreglos.
+            # Siempre gana la mejor ronda (la primera compite), así nunca sale peor que sin crítico.
+            rondas = None if sin_critica else []
+            for ronda in range(1 + (MAX_RONDAS_VIDEO if rondas is not None else 0)):
+                if ronda:
+                    arreglos = rondas[-1][1].get("arreglos") or []
+                    _paso(4, f"Rehago las escenas con los arreglos del crítico (ronda {ronda + 1})…")
+                    visuales, tr_vis, origen = escenas.generar(cfg, {**datos, "visuales": visuales}, palabras, dur_voz,
+                                                               arreglos=arreglos)
+                    print(f"   {len(visuales)} escenas ({origen}): " + ", ".join(v["plantilla"] for v in visuales))
+                salida = tmp / f"ronda{ronda}.mp4"
+                total = _render(visuales, tr_vis, salida)
+                if rondas is None:
+                    break
+                c = critica.video(cfg, salida, datos, tmp)
+                if c is None:
+                    print("   (sin crítico visual: hace falta GEMINI_API_KEY)")
+                    break
+                critica.mostrar(f"video (ronda {ronda + 1})", c)
+                rondas.append((c["puntaje"], c, salida, visuales, total))
+                if c["puntaje"] >= critica.UMBRAL_VIDEO:
+                    break
+            if rondas:
+                nota, c, salida, visuales, total = max(rondas, key=lambda r: r[0])
+                datos["visuales"], datos["critica_video"] = visuales, c
+                print(f"   Me quedo con la versión de {nota}/10")
+            shutil.move(str(salida), reel)
         else:
             subtitulos.escribir_ass(palabras, ass, hasta=inicio_placa, titulo=datos.get("titulo", ""))
             total = video.armar(
@@ -319,6 +362,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--voz", help="voz de Gemini TTS (Puck, Kore, Charon, Fenrir, Zephyr, Leda, Aoede…)")
     ap.add_argument("--cantidad", type=int, default=1, help="cuántos reels hacer seguidos")
     ap.add_argument("--sin-musica", action="store_true", help="sin música de fondo")
+    ap.add_argument("--sin-critica", action="store_true", help="sin el crítico (más rápido, sin reintentos de calidad)")
+    ap.add_argument("--sin-sfx", action="store_true", help="sin efectos de sonido (whoosh en los cortes, golpes)")
     ap.add_argument("--estilo", choices=["animado", "stock"], default=None,
                     help="animado: motion graphics propios (por defecto); stock: clips de bancos libres")
     ap.add_argument("--estilo-visual", choices=temas.ROTABLES, dest="estilo_visual",
@@ -348,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
         datos.setdefault("formato", None)
         producto = (datos.get("combo") or "").removeprefix("producto/") if str(datos.get("combo", "")).startswith("producto/") else None
         _armar(cfg, hist, datos, trabajo, args.voz, not args.sin_musica, producto, time.time(), rehacer=True,
-               estilo=args.estilo, estilo_visual=ev)
+               estilo=args.estilo, estilo_visual=ev, sin_sfx=args.sin_sfx, sin_critica=True)
         return 0
     if args.tema == "historial":
         _historial(hist)
@@ -359,7 +404,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"\n━━━ Reel {i + 1} de {args.cantidad} ━━━")
         try:
             hacer_reel(cfg, hist, args.tema, args.rubro, args.voz, not args.sin_musica, args.producto, args.estilo,
-                       args.estilo_visual, args.formato)
+                       args.estilo_visual, args.formato, sin_sfx=args.sin_sfx,
+                       sin_critica=args.sin_critica)
         except Exception as exc:  # seguir con el próximo si se hace una tanda
             errores += 1
             print(f"\n❌ {exc}", file=sys.stderr)

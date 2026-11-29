@@ -29,6 +29,7 @@ class Config:
     llm_modelos: tuple[str, ...]
     llm_proveedor: str  # "freellmapi" o "gemini"
     gemini_key: str
+    gemini_keys: tuple[str, ...]
     tts_modelo: str
     ggnarrator_url: str
     voz: str
@@ -86,7 +87,10 @@ def cargar(perfil: str | None = None) -> Config:
     key_file = Path(os.environ.get("FREELLMAPI_KEY_FILE", "~/.freellmapi-key")).expanduser()
     if not key and key_file.exists():
         key = key_file.read_text(encoding="utf-8").strip()
-    gemini = _clave("GEMINI_API_KEY") or _clave("GOOGLE_API_KEY")
+    # Se pueden poner varias claves separadas por coma: cuando una se queda sin cupo (429) se pasa a la siguiente.
+    gemini_keys = tuple(k.strip() for k in (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").split(",")
+                        if len(k.strip()) >= 16)
+    gemini = gemini_keys[0] if gemini_keys else ""
     # Cada usuario pone su propia clave: FreeLLMAPI (si está) o Google AI Studio. MORTLINE_LLM fuerza uno.
     proveedor = os.environ.get("MORTLINE_LLM", "").lower() or ("freellmapi" if key or not gemini else "gemini")
     if proveedor == "gemini":
@@ -104,6 +108,7 @@ def cargar(perfil: str | None = None) -> Config:
             "MORTLINE_MODELOS", modelos_def).split(",") if m.strip()),
         llm_proveedor=proveedor,
         gemini_key=gemini,
+        gemini_keys=gemini_keys,
         tts_modelo=os.environ.get("MORTLINE_TTS_MODELO", "gemini-2.5-flash-preview-tts"),
         ggnarrator_url=os.environ.get("GGNARRATOR_URL", "").rstrip("/"),
         voz=os.environ.get("MORTLINE_VOZ", "Puck"),

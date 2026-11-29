@@ -10,6 +10,7 @@ from pathlib import Path
 import requests
 
 from .config import Config
+from .llm import clave_gemini
 
 
 class VozError(RuntimeError):
@@ -28,7 +29,7 @@ def _ggnarrator(cfg: Config, texto: str, estilo: str, voz: str) -> tuple[bytes, 
 def _gemini(cfg: Config, texto: str, estilo: str, voz: str):
     r = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{cfg.tts_modelo}:generateContent",
-        headers={"x-goog-api-key": cfg.gemini_key},
+        headers={"x-goog-api-key": clave_gemini(cfg)},
         json={"contents": [{"parts": [{"text": f"{estilo}\nLeé este texto tal cual, sin agregar nada:\n\n{texto}"}]}],
               "generationConfig": {"responseModalities": ["AUDIO"],
                                    "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}}}},
@@ -66,6 +67,10 @@ def generar(cfg: Config, texto: str, destino: Path, voz: str | None = None) -> f
                 return _a_wav(res[0], destino)
             codigo, cuerpo = res
             ultimo = f"HTTP {codigo}: {cuerpo[:300]}"
+            if codigo == 429 and not usa_gg and len(cfg.gemini_keys) > 1 and intento < len(cfg.gemini_keys) - 1:
+                clave_gemini(cfg, rotar=True)  # otra clave con cupo: sin esperar
+                print(f"   {nombre} sin cupo en esta clave; pruebo con la siguiente…", flush=True)
+                continue
             if codigo == 429:
                 # Límite de Gemini TTS: esperar y reintentar (20 s, 40 s, 60 s...).
                 print(f"   {nombre} está al límite de pedidos; espero {20 * (intento + 1)} s…", flush=True)

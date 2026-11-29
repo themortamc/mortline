@@ -1,197 +1,180 @@
 <div align="center">
 
-# mortline
+# 🎬 mortline
 
-**Un comando, un reel.** Pipeline que escribe, locuta, ilustra y edita reels verticales para
-cualquier marca o temática, 100% con herramientas gratis. Con una sola clave de Google AI Studio.
-Nació para [mortups](https://mortups.com.ar) (su perfil viene incluido como ejemplo real).
+### Escribís una idea. Sale un reel listo para subir.
+
+Guion, voz, animación con objetos 3D, cámara, subtítulos, sonido y caption, en **un solo comando**.<br>
+Un **crítico con IA** mira cada reel y lo rehace hasta que esté a la altura de los shorts virales.<br>
+Corre en tu PC y alcanza con **una clave gratis de Google AI Studio**.
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-guion%20%2B%20voz-4285F4?logo=googlegemini&logoColor=white)
 ![ffmpeg](https://img.shields.io/badge/ffmpeg-libass-007808?logo=ffmpeg&logoColor=white)
-![Costo por reel](https://img.shields.io/badge/costo%20por%20reel-%240-8B2CFF)
+![Costo por reel](https://img.shields.io/badge/costo%20por%20reel-%240-22c55e)
 ![Formato](https://img.shields.io/badge/1080×1920-Reels%20·%20TikTok%20·%20Shorts-111)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-<img src="assets/demo.jpg" alt="Cuadros de un reel generado por mortline: título de gancho, subtítulos palabra por palabra en violeta y placa final con el logo de mortups" width="100%">
+<img src="assets/demo.jpg" alt="Cuadros de reels generados por mortline: objetos 3D que flotan, textos animados en distintos estilos visuales y subtítulos palabra por palabra" width="100%">
 
 </div>
 
 ```console
-$ mortline
-● [1/6] Escribiendo el guion con FreeLLMAPI…
-   Gancho: En el kiosco, contestar pedidos por WhatsApp te come el día.
-● [2/6] Grabando la voz con GGNarrator (Puck)…
+$ mortline --perfil libre "por qué murieron tan pocas personas en el gran incendio de Londres"
+● [1/6] Escribiendo el guion con Gemini…
+   🧐 guion (ronda 1): 7.1/10 — buen dato, pero el gancho tarda en llegar
+   🧐 guion (ronda 2): 8.7/10 — gancho de un segundo, escalada clara y remate irónico
+● [2/6] Grabando la voz con Gemini TTS (Puck)…
 ● [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
-● [4/6] Buscando clips libres en pixabay…
+● [4/6] Diseñando las escenas animadas con Gemini…
 ● [5/6] Armando el video (cortes, placa final, música, subtítulos)…
+   🧐 video (ronda 1): 7.4/10 — demasiado texto, falta ilustrar el fuego
+   🧐 video (ronda 2): 8.3/10 — cada corte muestra lo que se dice
+   Me quedo con la versión de 8.3/10
 ● [6/6] Guardando caption, créditos e historial…
-✅ Listo · 17.6 s de reel
+✅ Listo en 6 min · 38.2 s de reel
 ```
 
-## Qué hace
+---
 
-```mermaid
-flowchart LR
-    A[🎯 Tema nuevo<br/>rubro × servicio × formato] --> B[✍️ Guion + editor<br/>FreeLLMAPI]
-    B --> C[🎙️ Voz rioplatense<br/>GGNarrator · Gemini TTS]
-    C --> D[⏱️ Tiempos por palabra<br/>faster-whisper]
-    B --> E[🎞️ Clips libres<br/>Pixabay · Pexels · Openverse]
-    D --> F[🎬 ffmpeg<br/>cortes · subtítulos · música · placa]
-    E --> F
-    F --> G[📱 Título del reel.mp4 + caption.txt]
-    G --> H[(historial.json<br/>no repetir)]
-    H -.-> A
-```
+## ✨ Qué lo hace distinto
 
-| Paso | Herramienta | Costo |
-|---|---|---|
-| Elegir un tema que nunca se hizo | `historial.json`: 10 rubros × 6 servicios × 7 formatos | $0 |
-| Guion + segunda pasada de "editor" | Gemini con tu clave gratis de [Google AI Studio](https://aistudio.google.com/apikey), o tu [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) | $0 |
-| Locución natural | Gemini TTS con la misma clave (o tu deploy de [GGNarrator](https://github.com/themortamc/GGNarrator)) | $0 |
-| Subtítulos sincronizados palabra por palabra | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) local, alineado al guion | $0 |
-| Clips de stock | Pixabay / Pexels (videos) u Openverse (fotos CC0) | $0 |
-| Música de fondo | Tus mp3, o loops lofi CC0 bajados solos | $0 |
-| Edición | ffmpeg + libass | $0 |
+| | |
+|---|---|
+| 🗣️ **Pedido en texto libre** | `mortline "lo que quieras"`. La IA elige sola el formato narrativo que mejor le sirve a tu idea. |
+| 🧐 **Crítico exigente** | Puntúa el guion (gancho, tensión, claridad, remate, voz, si se comparte) y el video (mira los cuadros: gancho visual, legibilidad, si ilustra, variedad, acabado, edición). Si no llega al umbral, lo rehace con sus correcciones. **Siempre se queda con la mejor versión**, así que nunca sale peor que sin crítico. |
+| 🧊 **Objetos 3D** | Más de 1.600 objetos 3D ([Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji), MIT) que entran girando, flotan y tienen sombra. Cada escena muestra lo que se está diciendo. |
+| 🎥 **Cámara 3D virtual** | Las escenas entran girando en perspectiva, la cámara empuja sin parar, se inclina, se sacude en los impactos, hay un destello después del gancho y el fondo se mueve con paralaje. Son reglas medidas en shorts virales. |
+| 🔊 **Sonido sintetizado** | Whoosh en cada corte, golpe en los impactos y campanita en el cierre, generados por código (sin samples ni licencias). Mezcla a -14 LUFS. |
+| 🎨 **9 estilos visuales** | `cuaderno`, `pizarra`, `editorial`, `ticket`, `planilla`, `neon`, `pop`, `minimal` y `palitos` (con un muñeco que actúa). Rotan solos. |
+| 🧭 **9 formatos narrativos** | `paradoja`, `mito-verdad`, `problema-solucion`, `top3-errores`, `antes-despues`, `tutorial-3-pasos`, `dato-sorprendente`, `pregunta` y `cliente-tipo`, o los tuyos. |
+| 🏷️ **Perfiles** | Una carpeta por marca o canal: qué se puede decir, el tono, los temas, los llamados, el logo y los hashtags. |
+| 💸 **$0 por reel** | Gemini gratis (podés cargar varias claves y rota sola cuando una se queda sin cupo), Whisper local, ffmpeg y Chromium. |
 
-## Diseñado para el algoritmo
+## 🚀 Empezar en 2 minutos
 
-Cada decisión de edición sale de cómo rankean hoy Reels, TikTok y Shorts: **watch time / % visto**,
-**envíos por alcance** y **que no swipeen en el primer segundo**.
-
-- **Gancho doble desde el cuadro 1**: título en caja blanca arriba + voz que arranca sin silencio.
-- **Cortes cada ~2,4 s**: nunca más de 3 s con la misma imagen.
-- **30 a 40 segundos** (mínimo 30 s de voz; si el guion queda corto se reescribe, hasta 2 veces, y si no llega hay error: nunca se rellena con silencio).
-- **Subtítulos quemados** palabra por palabra, con la palabra activa en el color de acento del estilo (mucha gente mira sin sonido).
-- **Placa final corta** (1,3 s) con logo, WhatsApp y web.
-- **Caption con palabras que se buscan** ("catálogo web para ferretería") + invitación a mandárselo a otro comerciante (los envíos pesan mucho para llegar a no seguidores).
-- **Variedad automática** de rubro, formato, gancho, clips y música: las plataformas castigan el contenido repetitivo y "no original".
-- **Audio a -14 LUFS**, el estándar de las apps.
-
-## Instalación
-
-Requisitos: [uv](https://docs.astral.sh/uv/), `ffmpeg` (con libass) y **una** de estas claves:
-
-- **Google AI Studio** (lo más simple, gratis): sacá la clave en <https://aistudio.google.com/apikey>. Sirve para el guion y para la voz.
-- **FreeLLMAPI** (tu propia instancia y clave) para el guion; la voz sale igual de Gemini TTS (o de tu GGNarrator).
+Necesitás [uv](https://docs.astral.sh/uv/), `ffmpeg` (con libass) y una clave gratis de
+[Google AI Studio](https://aistudio.google.com/apikey).
 
 ```bash
 git clone https://github.com/themortamc/mortline.git && cd mortline
 uv sync
-uv run playwright install chromium   # navegador para dibujar el estilo animado
-cp .env.example .env                 # poné tu GEMINI_API_KEY (o FREELLMAPI_KEY)
-uv run mortline --perfil ejemplo     # tu primer reel
+uv run playwright install chromium        # el navegador que dibuja las animaciones
+cp .env.example .env                      # pegá tu GEMINI_API_KEY
+uv run mortline --perfil libre "la historia más rara que conozcas"
 ```
 
-Los reels quedan en `reels/` dentro del repo (cambialo con `MORTLINE_SALIDA`). Nada depende de rutas de una PC en particular.
-Probado en Linux; en macOS debería andar igual. En Windows usá `uv run mortline` (sin el atajo de abajo); no está probado.
+El reel queda en `reels/<Título>/` con el `.mp4` (1080×1920, H.264 + AAC), el `caption.txt` con hashtags y una `portada.jpg` para la grilla.
 
-Atajo para usarlo desde cualquier carpeta:
+> Probado en Linux. En macOS debería andar igual; en Windows usá `uv run mortline` (no está probado).
+
+<details>
+<summary><b>¿Preferís FreeLLMAPI o tu propio TTS?</b></summary>
+
+- **Guion**: con `FREELLMAPI_URL` + `FREELLMAPI_KEY` en el `.env` usa tu instancia de [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) en lugar de Gemini (`MORTLINE_LLM=gemini` fuerza Gemini).
+- **Voz**: con `GGNARRATOR_URL` usa tu deploy de [GGNarrator](https://github.com/themortamc/GGNarrator); si no, Gemini TTS.
+- **Varias claves de Gemini**: `GEMINI_API_KEY=clave1,clave2,clave3`. Cuando una devuelve 429 pasa a la siguiente.
+- **El crítico visual** usa siempre Gemini (tiene que *ver* los cuadros), así que necesita `GEMINI_API_KEY`.
+</details>
+
+## 🕹️ Uso
 
 ```bash
-cat > ~/.local/bin/mortline <<'EOF'
-#!/usr/bin/env bash
-exec uv run --quiet --project "$HOME/ruta/a/mortline" mortline "$@"
-EOF
-chmod +x ~/.local/bin/mortline
+mortline "por qué el cielo es azul, tono gracioso"   # pedido libre
+mortline                                  # sin pedido: elige solo un tema nuevo del perfil
+mortline --perfil recetas                 # otra marca o canal (carpeta perfiles/recetas)
+mortline --cantidad 5                     # tanda de 5 reels distintos
+mortline --formato paradoja --estilo-visual neon
+mortline --voz Kore                       # cualquier voz de Gemini: Puck, Kore, Charon, Fenrir, Zephyr, Leda, Aoede…
+mortline --sin-critica                    # más rápido, sin rondas de calidad
+mortline --sin-musica --sin-sfx
+mortline --estilo stock                   # clips de bancos libres en vez de animación
+mortline --rehacer "Título del reel"      # rehace la animación con la misma voz y guion
+mortline historial                        # lo que ya se hizo (no repite temas ni ganchos)
 ```
 
-## Uso
+## 🧠 Cómo funciona
+
+```mermaid
+flowchart LR
+    P[💬 Pedido libre<br/>o tema del perfil] --> G[✍️ Guion<br/>Gemini]
+    G --> CG{🧐 Crítico<br/>de guion}
+    CG -- "< 8,5: reescribe" --> G
+    CG -- ok --> V[🎙️ Voz<br/>Gemini TTS]
+    V --> W[⏱️ Tiempos por palabra<br/>faster-whisper]
+    W --> E[🎨 Escenas<br/>plantillas + objetos 3D]
+    E --> R[🎬 Render cuadro a cuadro<br/>Chromium + ffmpeg]
+    R --> CV{🧐 Crítico<br/>de video}
+    CV -- "< 8: rehace escenas" --> E
+    CV -- "gana la mejor ronda" --> F[📱 mp4 + caption + portada]
+```
+
+1. **Guion**: el modelo escribe con el brief del perfil y un formato narrativo. Pasa un editor (largo, voz, datos) y después el crítico.
+2. **Voz y tiempos**: Gemini TTS graba la locución y Whisper (local) marca cuándo se dice cada palabra.
+3. **Escenas**: el modelo diseña los cortes (`desde` = número de palabra), la plantilla, los textos y el objeto 3D de cada escena. Se valida y ningún plano dura más de 3 s.
+4. **Render**: [`escena.html`](mortline/animado/escena.html) se dibuja cuadro a cuadro en Chromium headless con `frame(t)`, así el resultado es determinista. ffmpeg suma los subtítulos, la voz, la música y los efectos.
+5. **Crítica visual**: Gemini mira una hoja con 10 cuadros del reel, lo puntúa y pide arreglos concretos. Hay hasta 2 rondas más y se queda la mejor.
+
+## 🏷️ Tu propia marca o canal
 
 ```bash
-mortline                         # elige solo un tema nuevo y hace el reel (perfil por defecto: MORTLINE_PERFIL)
-mortline --perfil ejemplo        # usa otro perfil (otra marca, canal o temática)
-mortline --rubro ferreterias     # tema nuevo de ese [temas] del perfil
-mortline "cómo dejar de pasar precios por audio"   # tema libre
-mortline --cantidad 5            # tanda de 5 reels distintos
-mortline --voz Kore              # otra voz de Gemini (Puck, Kore, Charon, Fenrir, Zephyr, Leda, Aoede…)
-mortline --estilo stock          # clips de stock en vez de motion graphics (el default es animado)
-mortline --estilo-visual neon --formato mito-verdad   # elegir estilo y formato (si no, rotan solos)
-mortline --rehacer "Título del reel"   # rehace imágenes y video con la misma voz y guion (título o carpeta)
-mortline historial               # lo que ya se hizo
+cp -r perfiles/ejemplo perfiles/micanal
+$EDITOR perfiles/micanal/brief.md perfiles/micanal/perfil.toml
+mortline --perfil micanal                 # o MORTLINE_PERFIL=micanal en el .env
 ```
 
-Cada reel queda en `reels/<Título>/` (otros perfiles: `reels/<perfil>/<Título>/`; se cambia con `MORTLINE_SALIDA`; si el título existe, `<Título> (2)`):
-
-```
-<Título>.mp4   el video con el nombre de su título · 1080×1920 · H.264 + AAC · listo para subir
-caption.txt    texto + hashtags para la publicación
-portada.jpg    tapa para la grilla del perfil (título dentro del recorte 3:4)
-```
-
-El material de trabajo (`guion.json`, `voz.wav`, `creditos.txt`) queda aparte en `data/trabajo/<fecha>_<tema>/` (fuera de git).
-
-## Estilo animado (por defecto)
-
-Reels de motion graphics. Las plantillas viven en [`mortline/animado/escena.html`](mortline/animado/escena.html) (HTML/CSS/JS, 1080×1920,
-30 fps) y se pintan **cuadro a cuadro** con Chromium headless (Playwright): Python fija el tiempo con `frame(t)`, así el
-resultado es determinista y se junta con ffmpeg. Sin GPU, 1 a 2 minutos de render por reel.
-
-**8 estilos visuales** ([`mortline/temas.py`](mortline/temas.py)), cada uno con su paleta, tipografía, fondo, lenguaje de movimiento y
-subtítulos: `cuaderno`, `pizarra`, `editorial`, `ticket`, `planilla`, `neon`, `pop`, `minimal`, `palitos`. Rotan solos y no se repiten en los
-últimos 4 reels (`--estilo-visual X` lo fuerza). El violeta de la marca queda solo en la placa final.
-
-**8 formatos narrativos** ([`mortline/guion.py`](mortline/guion.py)): `problema-solucion`, `mito-verdad`, `top3-errores`, `cliente-tipo`,
-`antes-despues`, `tutorial-3-pasos`, `dato-sorprendente`, `pregunta`. También rotan sin repetir los últimos 4 (`--formato Y`).
-
-| Plantilla | Para qué |
+| Archivo | Qué va |
 |---|---|
-| `titular` | gancho y remate: texto grande que entra palabra por palabra + ícono |
+| `brief.md` | Quién habla, a quién, qué se puede decir y qué no, idioma y tono. Lo respetan el guion, el editor, el crítico y las escenas. |
+| `perfil.toml` | `[temas]` × `[angulos]` (rotan sin repetir), `[ctas.*]` (voz, botón de la placa y cierre del caption), `web`, `logo`, `voz_estilo`, `estilo`, hashtags y, si querés, `formatos`, `estilos_visuales` y `[formatos_extra.*]` propios. |
+
+Vienen tres perfiles: [`libre`](perfiles/libre) para pedidos sueltos, [`ejemplo`](perfiles/ejemplo) con un canal de ciencia
+y [`mortups`](perfiles/mortups), una marca real que vende (fue el origen del proyecto).
+
+## 🎨 Plantillas
+
+| Plantilla | Qué muestra |
+|---|---|
+| `objeto` | objeto 3D grande que entra girando y flota, con 1 o 2 líneas |
+| `titular` | texto grande que entra palabra por palabra, con objeto 3D o ícono |
 | `pasos` | lista numerada de 2 o 3 pasos |
-| `flujo` | cajas unidas por flechas (antes → después, negocio → tu plata) |
-| `dato` | número grande que sube con aro de progreso (solo cifras reales del brief) |
-| `chat` | celular con conversación de WhatsApp |
-| `grafico` | barras que crecen con línea de tendencia (sin cifras) |
-| `mito` | el mito tachado palabra por palabra y la verdad abajo |
-| `antes_despues` | panel partido: antes apagado, ahora con el acento del estilo |
-| `ticket` | ticket térmico que se imprime de a tiras |
-| `celdas` | planilla con celdas que se llenan y selección que salta |
+| `flujo` | cajas unidas por flechas (causa → efecto) |
+| `dato` | número grande que sube, con sacudón y golpe de sonido |
+| `chat` | celular con una conversación |
+| `grafico` | barras que crecen |
+| `mito` | el mito tachado y la verdad abajo |
+| `antes_despues` | panel partido: antes apagado, ahora encendido |
+| `ticket` | ticket térmico que se imprime |
+| `celdas` | planilla con celdas que se llenan |
 
-Después de la voz, el LLM devuelve las escenas como JSON `[{desde, plantilla, textos, icono, resaltar}]`
-(`desde` = número de palabra del guion); [`mortline/escenas.py`](mortline/escenas.py) lo valida, reintenta una vez y, si
-falla, cae a escenas simples de texto. Los cortes salen de los tiempos de Whisper y ninguno dura más de ~3 s.
-Íconos: [Lucide](https://lucide.dev) (ISC), vendorizados en `mortline/animado/iconos/`.
-Primera vez: `uv run playwright install chromium`.
+Para sumar una: una función en `PLANTILLAS` de [`escena.html`](mortline/animado/escena.html) y su nombre en
+[`escenas.PLANTILLAS`](mortline/escenas.py). Los estilos visuales viven en [`temas.py`](mortline/temas.py).
 
-## Qué se guarda dónde
+## 📈 Pensado para el algoritmo
+
+- **El gancho en el primer segundo**: la voz arranca sin silencio y el primer cuadro ya tiene texto y objeto.
+- **Nunca un cuadro quieto**: corte o movimiento cada menos de 3 s, con la cámara empujando siempre.
+- **Mínimo 30 s** de voz: si el guion queda corto se reescribe; nunca se rellena con silencio.
+- **Subtítulos quemados** palabra por palabra (mucha gente mira sin sonido).
+- **Un solo llamado** por reel y caption con palabras que se buscan y una invitación a mandárselo a alguien (los envíos pesan mucho).
+- **Variedad automática** de tema, formato, estilo, gancho y música, porque las plataformas castigan lo repetitivo.
+
+## 🗂️ Qué se guarda dónde
 
 | Qué | Dónde |
 |---|---|
-| Código, perfiles, música CC0 | este repo |
-| Historial (para no repetir temas, ganchos ni clips) | `data/historial.json` (mortups) o `data/historial-<perfil>.json`; con `MORTLINE_GIT_PUSH=1` se sube solo a GitHub |
-| Reels terminados | `MORTLINE_SALIDA` (por defecto `reels/` en el repo), una carpeta por título |
-| Guion, voz y créditos de cada reel | `data/trabajo/` (fuera de git; lo usa `--rehacer`) |
-| Modelo de Whisper | `modelos/` (fuera de git, se baja solo la primera vez) |
-| Claves | `.env` (fuera de git; copiá `.env.example`) |
+| Reels terminados | `reels/` (o `MORTLINE_SALIDA`), una carpeta por título |
+| Guion, voz, críticas y créditos de cada reel | `data/trabajo/<fecha>_<tema>/` (lo usa `--rehacer`) |
+| Historial para no repetir | `data/historial-<perfil>.json` |
+| Objetos 3D y modelo de Whisper | `data/cache/` y `modelos/` (se bajan solos la primera vez) |
+| Claves | `.env` (nunca va a git) |
 
-Los clips descargados no se guardan: se borran al terminar cada reel.
-
-## Tu propia marca o temática (perfiles)
-
-Todo lo que cambia de un canal a otro vive en `perfiles/<nombre>/`:
-
-```bash
-cp -r perfiles/ejemplo perfiles/recetas   # y editá los dos archivos
-mortline --perfil recetas                 # o MORTLINE_PERFIL=recetas en el .env
-```
-
-- **`brief.md`**: quién habla, a quién, qué se puede decir y qué no, idioma y tono. Lo respetan el guion, el editor y las escenas.
-- **`perfil.toml`**: `[temas]` y `[angulos]` (se combinan y rotan sin repetir), `[ctas.*]` (llamado final: voz, botón de la placa
-  y cierre del caption), `web`, `logo`, `voz_estilo` (cómo actúa la voz), `estilo` (animado o stock), hashtags, y opcionales
-  `formatos` / `estilos_visuales` para limitar y `[formatos_extra.*]` para inventar formatos narrativos propios.
-- Cada perfil tiene su propio historial (`data/historial-<perfil>.json`) y su carpeta de reels.
-
-[`perfiles/ejemplo`](perfiles/ejemplo) es un canal de curiosidades de ciencia (sin venta); [`perfiles/mortups`](perfiles/mortups) es una marca real que vende.
-
-## Personalizar el pipeline
-
-- **Música**: tirá tus mp3 en `music/` y usa esos en lugar de los CC0.
-- **Ritmo**: `TOMA` y `COLA` en [`mortline/video.py`](mortline/video.py); `MAX_SEG` en [`mortline/escenas.py`](mortline/escenas.py).
-- **Plantillas nuevas**: agregá una función en `PLANTILLAS` de `escena.html` y su nombre en `escenas.PLANTILLAS`.
-
-## Créditos y licencias
+## 🙏 Créditos y licencias
 
 - Código: MIT.
-- Íconos: Lucide (ISC, licencia en `mortline/animado/iconos/LICENSE-lucide.txt`).
-- Fuentes (SIL Open Font License, en `assets/fonts/`): Hanken Grotesk, Poppins, DM Serif Display, Bungee, Lilita One, Caveat Brush, Patrick Hand, Gaegu, Courier Prime y Space Mono.
+- Objetos 3D: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft (MIT), bajados desde jsDelivr.
+- Íconos: [Lucide](https://lucide.dev) (ISC, en `mortline/animado/iconos/`).
+- Fórmula de guion y reglas de cámara inspiradas en *claude-animated-shorts* de Mr omi (MIT). No se copió código.
+- Fuentes (SIL OFL / Apache 2.0, en `assets/fonts/`): Hanken Grotesk, Poppins, DM Serif Display, Bungee, Lilita One, Caveat Brush, Patrick Hand, Gaegu, Courier Prime, Space Mono y Permanent Marker.
 - Clips y música: de bancos libres; cada reel guarda sus fuentes en `creditos.txt`.
-- Logo de mortups: marca registrada de su dueño, no incluida en la licencia MIT.
+- Logo de mortups (`perfiles/mortups/logo.jpg`): marca de su dueño, no está incluida en la licencia MIT.

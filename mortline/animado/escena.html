@@ -7,6 +7,12 @@
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
 body{font-family:var(--bf),sans-serif;color:var(--fg);position:relative;font-synthesis:none}
 #fondo,#escenas{position:absolute;inset:0}
+#escenas{perspective:1500px;perspective-origin:50% 42%}
+.obj3d{display:block;object-fit:contain;filter:drop-shadow(0 26px 22px rgba(0,0,0,.28));will-change:transform}
+.badge.b3d{background:none!important;border:none!important;box-shadow:none!important;width:300px;height:300px;margin-bottom:10px}
+.badge.b3d .obj3d{width:300px;height:300px}
+.sombra3d{width:300px;height:36px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.28),transparent);margin-top:-18px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
 #fondo>*{position:absolute}
 .escena{position:absolute;inset:0;display:none;transform-origin:500px 650px}
 .zona{position:absolute;left:50px;width:900px;top:450px;height:800px;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -189,6 +195,7 @@ body.t-palitos .pal.hl::after{height:.08em;bottom:-3px;background:#111}
 <body>
 <div id="fondo"></div>
 <div id="escenas"></div>
+<div id="flash"></div>
 <script>
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -252,10 +259,16 @@ function palabras(el,texto,resaltar,porDefecto=false,clase="hl"){
 }
 const resalta=(w,lt,t0)=>{if(w.classList.contains("hl"))w.style.setProperty("--w",clamp((lt-t0)/.3))};
 
+// giro 3D del objeto: entra dando media vuelta y después se balancea (parece un objeto real en el espacio)
+function gira3d(el,lt,k=1){
+  const v=clamp(lt/.55),vuelta=(1-salida(v))*180*k;
+  el.style.transform=`perspective(900px) rotateY(${vuelta+14*Math.sin(lt*1.7)}deg) rotateX(${6*Math.sin(lt*1.3)}deg) rotateZ(${4*Math.sin(lt*1.1)}deg)`;
+}
 const PLANTILLAS={
 titular(d,dur){
   const z=div("zona","",RA);
-  const bd=div("badge",`<div class="i">${icono(d.icono,"sparkles")}</div>`,z);
+  const bd=d.obj3d?div("badge b3d",`<img class="obj3d" src="${d.obj3d}">`,z):div("badge",`<div class="i">${icono(d.icono,"sparkles")}</div>`,z);
+  const o3=bd.querySelector(".obj3d");
   const lineas=(d.textos||[]).slice(0,3);
   const cont=div("","",z);
   cont.style.cssText="width:900px;display:flex;flex-direction:column;align-items:center";
@@ -270,7 +283,28 @@ titular(d,dur){
   return {el:z,upd(lt){
     entra(bd,lt,0,{y:-30,s:.3,r:-14,k:200,c:13});
     bd.style.marginTop=(MOV.tipo==="escalon"?0:8*Math.sin(lt*3))+"px";
+    if(o3)gira3d(o3,lt);
     ws.forEach((w,i)=>{entra(w,lt,.1+i*.075,{y:80,s:.7});resalta(w,lt,.25+i*.075)});
+  }};
+},
+// objeto 3D grande que entra girando, flota y se balancea; 1 o 2 líneas abajo
+objeto(d,dur){
+  const z=div("zona","",RA);
+  const caja=div("","",z);caja.style.cssText="display:flex;flex-direction:column;align-items:center;perspective:900px";
+  const img=d.obj3d?`<img class="obj3d" src="${d.obj3d}" style="width:520px;height:520px">`:`<div class="badge"><div class="i">${icono(d.icono,"sparkles")}</div></div>`;
+  const ob=div("",img,caja);
+  const so=div("sombra3d","",caja);so.style.width="380px";
+  const o3=ob.querySelector(".obj3d");
+  const cont=div("","",z);cont.style.cssText="width:900px;display:flex;flex-direction:column;align-items:center;margin-top:14px";
+  const ws=[];
+  (d.textos||[]).slice(0,2).forEach((t,i,a)=>{const l=div("linea","",cont);ws.push(...palabras(l,t,d.resaltar,i===a.length-1));ajustar(l,900,150,a.length===1?128:104,46)});
+  return {el:z,upd(lt){
+    const p=spring(lt,170,14);
+    ob.style.transform=`translateY(${(1-p)*-220+10*Math.sin(lt*2.4)}px) scale(${.4+.6*p})`;
+    ob.style.opacity=clamp(lt/.12);
+    if(o3)gira3d(o3,lt,1.6);
+    so.style.transform=`scaleX(${.6+.4*p-.06*Math.sin(lt*2.4)})`;so.style.opacity=clamp(lt/.2);
+    ws.forEach((w,i)=>{entra(w,lt,.25+i*.07,{y:60,s:.7});resalta(w,lt,.4+i*.07)});
   }};
 },
 pasos(d,dur){
@@ -538,7 +572,7 @@ editorial:{
     this.r[1].style.cssText="left:50px;width:900px;top:126px;height:2px;background:#121212;transform-origin:left";
     this.r[2].style.cssText="left:50px;width:900px;top:1300px;height:2px;background:#121212;transform-origin:left";
     this.r[3].style.cssText="left:50px;top:150px;font:400 34px/1 DMSerifX;letter-spacing:.2em;color:#D7261E;text-transform:uppercase;opacity:0";
-    this.r[3].textContent="Para tu negocio";
+    this.r[3].textContent=DATA.placa.web||"";   // cabecera tipo diario: la web/cuenta del perfil
   },
   anim(t){this.r[0].style.transform=`scaleX(${salida(t/.9)})`;this.r[1].style.transform=`scaleX(${salida((t-.15)/.9)})`;this.r[2].style.transform=`scaleX(${salida((t-.3)/.9)})`;this.r[3].style.opacity=clamp((t-.5)/.5)}
 },
@@ -703,12 +737,28 @@ function frame(t){
     const lt=lt0+(i===0?.22:0);   // la primera escena ya viene "en marcha" desde el cuadro 1
     s.hl.forEach(w=>w.style.setProperty('--w',clamp((lt-.35)/.3)));
     s.o.upd(lt);
-    // golpe de zoom al entrar + deriva lenta
+    // Cámara virtual 3D (reglas medidas en shorts virales): entrada con giro 3D que frena (ease-out),
+    // empuje lento constante (nunca un cuadro quieto), leve inclinación alternada, sacudón que cambia de lado
+    // cada cuadro en los impactos y salida con giro hacia el otro lado (whip).
+    const lado=i%2?1:-1;
     const punch=1+(MOV.tipo==="resorte"?.06:.025)*(1-spring(lt0,260,22));
     const ex=clamp((t-s.e.fin)/.12);
-    s.raiz.style.transform=`scale(${(punch+.02*clamp(lt0/s.dur))*(1-.04*ex)})`;
-    s.raiz.style.opacity=i===0&&lt0<.05?1:1-ex;
+    const ent=i===0?1:salida(lt0/.38);
+    const empuje=.035*clamp(lt0/Math.max(s.dur,1));
+    const roll=lado*1.1*ent;
+    const kf=Math.round(lt0*30);
+    const kick=s.e.kick&&kf>=0&&kf<8?(kf%2?1:-1)*16*(1-kf/8):0;
+    s.raiz.style.transform=`translateX(${kick}px) translateZ(${-260*(1-ent)}px) rotateY(${lado*24*(1-ent)-lado*18*ex}deg) `+
+      `rotateZ(${roll}deg) scale(${(punch+empuje)*(1-.04*ex)})`;
+    s.raiz.style.opacity=i===0&&lt0<.05?1:Math.min(1-ex,i===0?1:clamp(lt0/.12));
   });
+  // destello blanco justo después del gancho (4 cuadros)
+  const e1=ESC[1]?ESC[1].e.ini:1e9, ff=(t-e1)*30;
+  document.getElementById("flash").style.opacity=ff>=0&&ff<4?.85*(1-ff/4):0;
+  // paralaje: el fondo se desplaza un poco con cada corte, como si la cámara se moviera en el espacio
+  const idx=ESC.reduce((k,s,i)=>t>=s.e.ini?i:k,0), pf=ESC[idx]?salida((t-ESC[idx].e.ini)/.5):1;
+  const px=x=>((x*37)%5-2)*9;
+  document.getElementById("fondo").style.transform=`translate(${lerp(px(idx-1),px(idx),pf)}px,${lerp(px(idx+2),px(idx+3),pf)*.6}px) scale(1.03)`;
   const pe=PL.el,tp=t-PL.ini;
   pe.style.display=tp>=0?"block":"none";
   if(tp>=0){

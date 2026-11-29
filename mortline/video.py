@@ -186,7 +186,7 @@ def armar(*, tramos: list[tuple[float, float]], materiales: list[list[Material]]
 
 
 def mezclar(*, mudo: Path, voz: Path, ass: Path, musica: Path | None, assets: Path, trabajo: Path,
-            salida: Path, total: float) -> float:
+            salida: Path, total: float, sfx: Path | None = None) -> float:
     """Video mudo + subtítulos quemados + voz y música (-14 LUFS). Sirve para el estilo stock y el animado."""
     fonts = assets / "fonts"
     vf = f"ass='{ass}':fontsdir='{fonts}'"
@@ -194,16 +194,19 @@ def mezclar(*, mudo: Path, voz: Path, ass: Path, musica: Path | None, assets: Pa
     #    así ningún stream queda infinito (antes eso podía colgar a ffmpeg).
     mezcla = trabajo / "mezcla.wav"
     voz_f = f"[0:a]aresample=48000,apad=whole_dur={total:.3f}[voz]"
+    entradas, filtros, pistas = ["-i", str(voz)], [voz_f], ["[voz]"]
     if musica:
-        _ff(["-i", str(voz), "-stream_loop", "-1", "-t", f"{total:.3f}", "-i", str(musica),
-             "-filter_complex",
-             f"{voz_f};[1:a]aresample=48000,volume=0.13,afade=t=in:st=0:d=0.6,"
-             f"afade=t=out:st={total-1.6:.3f}:d=1.6[mus];"
-             f"[voz][mus]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]",
-             "-map", "[a]", "-ar", "48000", str(mezcla)], limite=180)
-    else:
-        _ff(["-i", str(voz), "-filter_complex", f"{voz_f};[voz]loudnorm=I=-14:TP=-1.5:LRA=11[a]",
-             "-map", "[a]", "-ar", "48000", str(mezcla)], limite=180)
+        entradas += ["-stream_loop", "-1", "-t", f"{total:.3f}", "-i", str(musica)]
+        filtros.append(f"[{len(pistas)}:a]aresample=48000,volume=0.13,afade=t=in:st=0:d=0.6,"
+                       f"afade=t=out:st={total-1.6:.3f}:d=1.6[mus]")
+        pistas.append("[mus]")
+    if sfx:  # whoosh/golpes sintetizados (sfx.py), por debajo de la voz
+        entradas += ["-i", str(sfx)]
+        filtros.append(f"[{len(pistas)}:a]aresample=48000,volume=0.6[fx]")
+        pistas.append("[fx]")
+    mix = (f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0," if len(pistas) > 1 else "[voz]")
+    filtros.append(f"{mix}loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+    _ff([*entradas, "-filter_complex", ";".join(filtros), "-map", "[a]", "-ar", "48000", str(mezcla)], limite=180)
 
     # 2) Video final: subtítulos quemados + la mezcla.
     _ff(["-i", str(mudo), "-i", str(mezcla), "-vf", vf, "-map", "0:v", "-map", "1:a",

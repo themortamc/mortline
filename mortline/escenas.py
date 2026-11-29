@@ -20,8 +20,9 @@ PLANTILLAS = {
     "antes_despues": (2, 2, "check"),  # [cómo era antes, cómo es ahora]
     "ticket": (3, 5, "receipt"),     # [encabezado, renglón..., total] con "detalle | valor"
     "celdas": (2, 5, "file-spreadsheet"),  # filas de planilla "etiqueta | valor" que se llenan
+    "objeto": (1, 2, "sparkles"),    # objeto 3D grande que flota y gira + 1 o 2 líneas cortas
 }
-MAX_CHARS = {"titular": 28, "pasos": 26, "flujo": 22, "dato": 28, "chat": 34, "grafico": 22,
+MAX_CHARS = {"objeto": 26, "titular": 28, "pasos": 26, "flujo": 22, "dato": 28, "chat": 34, "grafico": 22,
              "mito": 40, "antes_despues": 40, "ticket": 24, "celdas": 24}
 ALIAS = {"titulo": "titular", "texto": "titular", "paso": "pasos", "dato": "dato", "datos": "dato", "numero": "dato",
          "número": "dato", "flujos": "flujo", "graficos": "grafico", "gráfico": "grafico", "barras": "grafico",
@@ -45,6 +46,7 @@ Plantillas disponibles (campo "plantilla"):
 - mito: mito tachado y la verdad abajo. "textos": [el mito (máx 8 palabras), la verdad (máx 10 palabras)].
 - antes_despues: panel partido. "textos": [cómo era antes (máx 8 palabras), cómo es ahora (máx 8 palabras)].
 - ticket: ticket que se imprime. "textos": [encabezado corto, 1 a 3 renglones "detalle | valor", total "Total | valor"]. Sin precios reales inventados: usá cantidades o pedidos ("Pedido 1 | armado").
+- objeto: un OBJETO 3D grande en el centro que flota y gira (lo que se nombra: el sol, un celular, una bolsa de plata). "textos": 1 o 2 líneas cortas (máx 26 caracteres). "objeto" obligatorio. Es la plantilla más visual: usala seguido, sobre todo en el gancho y cuando se nombra algo concreto.
 - celdas: planilla con celdas que se llenan. "textos": 2 a 5 filas "etiqueta | valor" (la primera puede ser el encabezado). Sin cifras de ventas inventadas.
 
 Reglas:
@@ -54,11 +56,16 @@ Reglas:
 - La escena del remate (la frase justo después de una pausa "...") es una escena propia, limpia y fuerte: un titular corto.
 - Quien habla es quien describe el brief: respetá su persona (singular o plural) y su forma de hablar en los textos de pantalla.
 - Los textos en pantalla resumen o refuerzan lo que se dice, no copian la frase entera. Mismo idioma y voz que el brief, ortografía perfecta con tildes, sin emojis, sin números de teléfono.
+- "objeto" (opcional en todas las plantillas, obligatorio en "objeto"): el nombre EN INGLÉS de un emoji estándar de Unicode que ilustre
+  literalmente lo que se dice en esa escena, ej. "sun", "mobile phone", "money bag", "globe showing americas", "hammer and wrench",
+  "alarm clock", "shopping cart", "light bulb", "thinking face", "rocket", "package", "chart increasing", "droplet", "brain".
+  Se dibuja como objeto 3D. Poné "objeto" en al menos la mitad de las escenas: lo concreto retiene mucho más que el texto solo.
+- Variedad: nunca más de 2 escenas "titular" seguidas; alterná plantillas para que cada corte se vea distinto.
 - "resaltar": lista de 1 o 2 palabras (exactas, tal como están en "textos") para destacar.
 - "icono": uno de esta lista exacta: {iconos}
 
 Respondé SOLO con este JSON:
-{{"escenas": [{{"desde": 0, "plantilla": "titular", "textos": ["..."], "icono": "store", "resaltar": ["..."]}}]}}"""
+{{"escenas": [{{"desde": 0, "plantilla": "objeto", "textos": ["..."], "icono": "store", "objeto": "sun", "resaltar": ["..."]}}]}}"""
 
 
 class EscenasError(ValueError):
@@ -107,8 +114,9 @@ def _validar_esquema(d, palabras, dur_voz: float) -> list[dict]:
         if isinstance(resaltar, str):
             resaltar = [resaltar]
         lista_iconos = [x for x in (e.get("iconos") or []) if isinstance(x, str) and x in iconos] if pl == "flujo" else []
+        objeto = e.get("objeto") if isinstance(e.get("objeto"), str) else ""
         out.append({"desde": desde, "plantilla": pl, "textos": textos, "icono": icono,
-                    "iconos": lista_iconos, "resaltar": [str(r) for r in resaltar][:3]})
+                    "iconos": lista_iconos, "resaltar": [str(r) for r in resaltar][:3], "objeto": objeto.strip()[:40]})
     if out[0]["desde"] != 0:
         out[0]["desde"] = 0
     return _partir(out, palabras, dur_voz)
@@ -171,7 +179,8 @@ def _fallback(palabras) -> list[dict]:
     return esc
 
 
-def generar(cfg: Config, datos: dict, palabras, dur_voz: float) -> tuple[list[dict], list[tuple[float, float]], str]:
+def generar(cfg: Config, datos: dict, palabras, dur_voz: float,
+            arreglos: list[str] | None = None) -> tuple[list[dict], list[tuple[float, float]], str]:
     """Devuelve (escenas, tramos[(ini, fin)], origen). origen: 'llm' o 'fallback'."""
     brief = cfg.marca.read_text(encoding="utf-8")
     sistema = PROMPT.format(iconos=", ".join(animado.iconos_disponibles())) + "\n\nBrief de la marca o canal:\n" + brief
@@ -181,6 +190,9 @@ def generar(cfg: Config, datos: dict, palabras, dur_voz: float) -> tuple[list[di
                f"\n\nDuración de la voz: {dur_voz:.1f} s. Título del reel: {datos.get('titulo', '')}"
                f"\nFORMATO: {fmt or 'libre'}. Escenas sugeridas: {sug}"
                f"\nESTILO visual: {datos.get('estilo_visual', '')}")
+    if arreglos:  # correcciones del crítico visual sobre la versión anterior
+        usuario += ("\n\nEl director revisó la versión anterior y pidió estos cambios (aplicalos todos):\n- "
+                    + "\n- ".join(arreglos) + "\nVersión anterior: " + json.dumps(datos.get("visuales", []), ensure_ascii=False))
     error = ""
     for intento in range(2):
         pedido = usuario if not error else (
