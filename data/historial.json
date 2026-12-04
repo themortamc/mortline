@@ -797,6 +797,22 @@
       "formato": "problema-solucion",
       "carpeta": "/home/mortamc/Downloads/job/reels/Pedidos listos para vender",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-11-29_0304_kioscos-y-almacenes"
+    },
+    {
+      "fecha": "2026-12-04T18:36:05",
+      "combo": "indumentaria/anuncios/top3-errores",
+      "tema": "locales de ropa e indumentaria",
+      "gancho": "Tres errores que queman plata en indumentaria.",
+      "titulo": "Errores en tus anuncios",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 36.31,
+      "estilo": "animado",
+      "estilo_visual": "palitos",
+      "formato": "top3-errores",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Errores en tus anuncios",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1829_locales-de-ropa-e-indumentaria"
     }
   ]
 }
