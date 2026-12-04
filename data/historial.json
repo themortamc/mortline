@@ -861,6 +861,22 @@
       "formato": "pregunta",
       "carpeta": "/home/mortamc/Downloads/job/reels/Tu taller deja plata o pérdida",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1902_talleres-mecanicos"
+    },
+    {
+      "fecha": "2026-12-04T19:16:38",
+      "combo": "repuestos/demo/antes-despues",
+      "tema": "casas de repuestos autos motos demo gratis",
+      "gancho": "Acá el cliente pide un disco de freno y vos te quedás parado en el depósito buscándolo entre las 400 cajas.",
+      "titulo": "Fin de buscar el depósito",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 34.71,
+      "estilo": "animado",
+      "estilo_visual": "ticket",
+      "formato": "antes-despues",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Fin de buscar el depósito",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1909_casas-de-repuestos-autos-motos-demo-gratis"
     }
   ]
 }
