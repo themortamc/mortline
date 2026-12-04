@@ -893,6 +893,22 @@
       "formato": "problema-solucion",
       "carpeta": "/home/mortamc/Downloads/job/reels/Dejá de ser calculadora",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1918_gimnasios"
+    },
+    {
+      "fecha": "2026-12-04T19:27:00",
+      "combo": "clinicas/pos/top3-errores",
+      "tema": "errores de gestión en clínicas y consultorios",
+      "gancho": "¿Perdés pacientes porque no sabés qué tratamiento hicieron ayer?",
+      "titulo": "¿Tu clínica está perdiendo plata?",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 36.82,
+      "estilo": "animado",
+      "estilo_visual": "pizarra",
+      "formato": "top3-errores",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Tu clínica está perdiendo plata",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1922_errores-de-gestion-en-clinicas-y-consultorios"
     }
   ]
 }
