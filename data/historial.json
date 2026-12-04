@@ -829,6 +829,22 @@
       "formato": "tutorial-3-pasos",
       "carpeta": "/home/mortamc/Downloads/job/reels/Ordená tu cocina en 3 pasos",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1841_restaurantes-rotiserias-y-bares-planillas-digita"
+    },
+    {
+      "fecha": "2026-12-04T19:01:15",
+      "combo": "ferreterias/demo/paradoja",
+      "tema": "ferreterías",
+      "gancho": "Tu ferretería cierra a las 20,",
+      "titulo": "Tu tienda vende dormida",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 34.32,
+      "estilo": "animado",
+      "estilo_visual": "cuaderno",
+      "formato": "paradoja",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Tu tienda vende dormida",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1855_ferreterias"
     }
   ]
 }
