@@ -813,6 +813,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/Errores en tus anuncios",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1829_locales-de-ropa-e-indumentaria"
+    },
+    {
+      "fecha": "2026-12-04T18:49:45",
+      "combo": "gastronomia/planillas/tutorial-3-pasos",
+      "tema": "Restaurantes, rotiserías y bares: planillas digitales",
+      "gancho": "¿Te pasa que la cocina grita porque el mesero olvidó anotar el extra de la mesa cuatro?",
+      "titulo": "Ordená tu cocina en 3 pasos",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 35.24,
+      "estilo": "animado",
+      "estilo_visual": "minimal",
+      "formato": "tutorial-3-pasos",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Ordená tu cocina en 3 pasos",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1841_restaurantes-rotiserias-y-bares-planillas-digita"
     }
   ]
 }
