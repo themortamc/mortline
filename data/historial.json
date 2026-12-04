@@ -845,6 +845,22 @@
       "formato": "paradoja",
       "carpeta": "/home/mortamc/Downloads/job/reels/Tu tienda vende dormida",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1855_ferreterias"
+    },
+    {
+      "fecha": "2026-12-04T19:06:39",
+      "combo": "talleres/pos/pregunta",
+      "tema": "talleres mecánicos",
+      "gancho": "¿Cerraste el taller y no sabés si el cambio de frenos de las cinco te dejó plata o te salió a pérdida?",
+      "titulo": "¿Tu taller deja plata o pérdida?",
+      "cta": "guardar",
+      "voz": "",
+      "clips": [],
+      "duracion": 31.96,
+      "estilo": "animado",
+      "estilo_visual": "neon",
+      "formato": "pregunta",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Tu taller deja plata o pérdida",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1902_talleres-mecanicos"
     }
   ]
 }
