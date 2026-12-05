@@ -1005,6 +1005,22 @@
       "formato": "pregunta",
       "carpeta": "/home/mortamc/Downloads/job/reels/Recitá precios de memoria",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2214_catalogo-web-para-clinicas-y-consultorios"
+    },
+    {
+      "fecha": "2026-12-04T22:31:23",
+      "combo": "indumentaria/anuncios/cliente-tipo",
+      "tema": "Locales de indumentaria: historia de una dueña tipo y el poder de la pauta dirigida en Meta, Google y TikTok",
+      "gancho": "Tu local cierra a las 19,",
+      "titulo": "Tu local cierra, tu ropa vende",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 35.27,
+      "estilo": "animado",
+      "estilo_visual": "palitos",
+      "formato": "cliente-tipo",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Tu local cierra, tu ropa vende",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2225_locales-de-indumentaria-historia-de-una-duena-ti"
     }
   ]
 }
