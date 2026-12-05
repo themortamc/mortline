@@ -18,6 +18,7 @@ from .config import GEMINI_URL, Config
 
 UMBRAL_GUION = 8.5
 UMBRAL_VIDEO = 8.0
+NOTA_MINIMA = 4.5  # debajo de esto el reel se descarta y se hace otro con tema nuevo (hasta 2 veces)
 
 RUBRICA_GUION = """Sos el editor más exigente de un canal de shorts con millones de vistas. Puntuás de 1 a 10 sin regalar
 nada: 9-10 = está al nivel de los shorts más virales del mundo; 7 = correcto pero olvidable; 5 = la gente swipea.

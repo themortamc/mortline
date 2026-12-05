@@ -71,6 +71,10 @@ def _carpeta_final(cfg: Config, titulo: str) -> Path:
     return carpeta
 
 
+class ReelFlojo(RuntimeError):
+    pass
+
+
 def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None,
                voz_nombre: str | None, con_musica: bool, producto: str | None = None,
                estilo: str = "animado", estilo_visual: str | None = None, formato: str | None = None,
@@ -107,8 +111,13 @@ def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None
                     "pidiendo un guion más largo. No relleno con silencio ni estiro la placa: probá de nuevo o con otro tema.")
             print(f"   (menos de {guion.MIN_VOZ:.0f} s: pido un guion más largo)")
             previo = (datos, dur)
-        return _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, estilo=estilo, estilo_visual=ev,
+        reel = _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, estilo=estilo, estilo_visual=ev,
                       sin_sfx=sin_sfx, sin_critica=sin_critica)
+        nota = (datos.get("critica_video") or {}).get("puntaje")
+        if nota is not None and nota < critica.NOTA_MINIMA:
+            shutil.rmtree(reel.parent, ignore_errors=True)
+            raise ReelFlojo(f"el crítico le dio {nota}/10 (mínimo {critica.NOTA_MINIMA}): lo descarto")
+        return reel
     except BaseException:
         if trabajo:
             shutil.rmtree(trabajo, ignore_errors=True)  # no dejar reels a medio hacer
@@ -403,9 +412,16 @@ def main(argv: list[str] | None = None) -> int:
         if args.cantidad > 1:
             print(f"\n━━━ Reel {i + 1} de {args.cantidad} ━━━")
         try:
-            hacer_reel(cfg, hist, args.tema, args.rubro, args.voz, not args.sin_musica, args.producto, args.estilo,
-                       args.estilo_visual, args.formato, sin_sfx=args.sin_sfx,
-                       sin_critica=args.sin_critica)
+            for vuelta in range(3):  # un reel flojo se descarta y se hace otro (tema nuevo), hasta 2 veces
+                try:
+                    hacer_reel(cfg, hist, args.tema, args.rubro, args.voz, not args.sin_musica, args.producto, args.estilo,
+                               args.estilo_visual, args.formato, sin_sfx=args.sin_sfx,
+                               sin_critica=args.sin_critica)
+                    break
+                except ReelFlojo as exc:
+                    if vuelta == 2:
+                        raise
+                    print(f"\n♻️  {exc}. Hago otro ({vuelta + 1} de 2)…")
         except Exception as exc:  # seguir con el próximo si se hace una tanda
             errores += 1
             print(f"\n❌ {exc}", file=sys.stderr)

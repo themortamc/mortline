@@ -72,14 +72,39 @@ class EscenasError(ValueError):
     pass
 
 
-def _validar(d, palabras, dur_voz: float) -> list[dict]:
+def _validar(d, palabras, dur_voz: float, brief: str = "", estricto: bool = False) -> list[dict]:
     try:
-        return _validar_esquema(d, palabras, dur_voz)
+        esc = _validar_esquema(d, palabras, dur_voz, brief, estricto)
     except (TypeError, AttributeError, KeyError) as exc:  # el modelo devolvió algo con otra forma
         raise EscenasError(f"formato inesperado ({exc})")
+    return _partir(esc, palabras, dur_voz)
 
 
-def _validar_esquema(d, palabras, dur_voz: float) -> list[dict]:
+def _cifras(t: str) -> set[str]:
+    return {re.sub(r"[.,]", "", n) for n in re.findall(r"\d[\d.,]*", t)}
+
+
+def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str) -> list[str]:
+    """Lo que el crítico marcaba siempre: textos largos (se cortan o salen chiquitos), cifras inventadas
+    y escenas de más de 3 s (se parten en fragmentos sueltos)."""
+    fuente = _cifras(" ".join(p.texto for p in palabras) + " " + brief)
+    out = []
+    for i, e in enumerate(esc):
+        tope = MAX_CHARS.get(e["plantilla"], 28)
+        for t in e["textos"]:
+            if len(t) > tope:
+                out.append(f"escena {i} ({e['plantilla']}): «{t}» tiene {len(t)} caracteres, máximo {tope}")
+            raras = _cifras(t) - fuente
+            if raras:
+                out.append(f"escena {i}: «{t}» usa cifras que no están en el guion ni en el brief ({', '.join(sorted(raras))})")
+        fin = esc[i + 1]["desde"] if i + 1 < len(esc) else None
+        dur = (palabras[fin].inicio if fin is not None else dur_voz) - palabras[e["desde"]].inicio
+        if dur > MAX_SEG + 0.5:
+            out.append(f"escena {i} dura {dur:.1f} s: partila en dos (máximo 3 s)")
+    return out
+
+
+def _validar_esquema(d, palabras, dur_voz: float, brief: str = "", estricto: bool = False) -> list[dict]:
     """Valida el JSON del modelo contra el esquema y los tiempos. Corrige lo menor; falla en lo grave."""
     iconos = set(animado.iconos_disponibles())
     esc = d.get("escenas") if isinstance(d, dict) else None
@@ -119,7 +144,9 @@ def _validar_esquema(d, palabras, dur_voz: float) -> list[dict]:
                     "iconos": lista_iconos, "resaltar": [str(r) for r in resaltar][:3], "objeto": objeto.strip()[:40]})
     if out[0]["desde"] != 0:
         out[0]["desde"] = 0
-    return _partir(out, palabras, dur_voz)
+    if estricto and (prob := _problemas(out, palabras, dur_voz, brief)):
+        raise EscenasError("; ".join(prob[:8]))
+    return out
 
 
 def tiempos(esc: list[dict], palabras, dur_voz: float) -> list[tuple[float, float]]:
@@ -194,15 +221,16 @@ def generar(cfg: Config, datos: dict, palabras, dur_voz: float,
         usuario += ("\n\nEl director revisó la versión anterior y pidió estos cambios (aplicalos todos):\n- "
                     + "\n- ".join(arreglos) + "\nVersión anterior: " + json.dumps(datos.get("visuales", []), ensure_ascii=False))
     error = ""
-    for intento in range(2):
+    for intento in range(3):
         pedido = usuario if not error else (
             usuario + f"\n\nTu respuesta anterior no pasó la validación: {error}. Corregila y devolvé el JSON completo.")
         try:
-            esc = _validar(llm.chat_json(cfg, sistema, pedido, temperature=0.7), palabras, dur_voz)
+            # Los 2 primeros intentos exigen largo, cifras y duración; el último acepta lo que se pueda arreglar.
+            esc = _validar(llm.chat_json(cfg, sistema, pedido, temperature=0.7), palabras, dur_voz, brief + json.dumps(datos, ensure_ascii=False), estricto=intento < 2)
             return esc, tiempos(esc, palabras, dur_voz), "llm"
         except EscenasError as exc:
             error = str(exc)
-            print(f"   (escenas: {error}; {'reintento' if intento == 0 else 'uso escenas simples'})")
+            print(f"   (escenas: {error[:200]}; {'reintento' if intento < 2 else 'uso escenas simples'})")
         except llm.LLMError as exc:
             error = str(exc)
             break

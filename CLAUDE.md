@@ -22,3 +22,6 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
   `data/cache/emoji3d/`); campo `objeto` en cualquier escena y plantilla `objeto`. Cámara 3D virtual en `frame()` de escena.html
   (entrada rotateY, push-in, roll, kick en `dato`/`mito`, flash tras el gancho, paralaje). SFX sintetizados en `sfx.py`.
 
+- Calidad automática: `escenas._problemas` exige (2 primeros intentos) textos ≤ `MAX_CHARS`, cifras que estén en el guion/brief
+  y escenas ≤ 3 s (si no, `_partir` deja fragmentos sueltos). Reel con crítica < `critica.NOTA_MINIMA` (4,5) se borra y se hace otro
+  (hasta 2 veces). Prueba: `uv run python tests/test_escenas.py`.
