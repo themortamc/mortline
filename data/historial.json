@@ -989,6 +989,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/Kiosco 3 errores que te queman plata",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2158_errores-comunes-en-kioscos-y-almacenes-ventas-pe"
+    },
+    {
+      "fecha": "2026-12-04T22:24:57",
+      "combo": "clinicas/catalogo/pregunta",
+      "tema": "catálogo web para clínicas y consultorios",
+      "gancho": "¿Te toca recitar tus precios de memoria cada vez que un paciente pide un presupuesto?",
+      "titulo": "¿Recitá precios de memoria?",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 36.02,
+      "estilo": "animado",
+      "estilo_visual": "minimal",
+      "formato": "pregunta",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Recitá precios de memoria",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2214_catalogo-web-para-clinicas-y-consultorios"
     }
   ]
 }
