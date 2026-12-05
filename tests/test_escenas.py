@@ -7,3 +7,6 @@ mal={"escenas":[{"desde":0,"plantilla":"titular","textos":["Un texto larguísimo
 try: escenas._validar(mal,P,5.0,"",True); raise SystemExit("debió fallar")
 except escenas.EscenasError as e: print("OK estricto:",e)
 print("OK laxo:",len(escenas._validar(mal,P,5.0,"",False)))
+rep={"escenas":[{"desde":d,"plantilla":"objeto","textos":["Hoy"],"icono":"zap","objeto":"mobile phone"} for d in (0,3,6,9)]}
+try: escenas._validar(rep,P,5.0,"",True); raise SystemExit("debió fallar por objeto repetido")
+except escenas.EscenasError as e: assert "mobile phone" in str(e); print("OK objeto repetido")

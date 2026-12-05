@@ -258,6 +258,12 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
             if rondas:
                 nota, c, salida, visuales, total = max(rondas, key=lambda r: r[0])
                 datos["visuales"], datos["critica_video"] = visuales, c
+                # Barrera para mejorar el pipeline: cada crítica queda registrada para buscar problemas que se repiten.
+                with open(cfg.datos / "criticas.jsonl", "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps({"fecha": f"{datetime.now():%Y-%m-%d %H:%M}", "titulo": datos.get("titulo"),
+                                         "estilo": estilo_visual, "formato": datos.get("formato"), "nota": nota,
+                                         "rondas": [r[0] for r in rondas], "arreglos": c.get("arreglos") or []},
+                                        ensure_ascii=False) + "\n")
                 print(f"   Me quedo con la versión de {nota}/10")
             shutil.move(str(salida), reel)
         else:

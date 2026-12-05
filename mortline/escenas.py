@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import collections
 import json
 import re
 
@@ -60,6 +61,9 @@ Reglas:
   literalmente lo que se dice en esa escena, ej. "sun", "mobile phone", "money bag", "globe showing americas", "hammer and wrench",
   "alarm clock", "shopping cart", "light bulb", "thinking face", "rocket", "package", "chart increasing", "droplet", "brain".
   Se dibuja como objeto 3D. Poné "objeto" en al menos la mitad de las escenas: lo concreto retiene mucho más que el texto solo.
+- Objetos del RUBRO del reel, no genéricos: ropa -> "t-shirt", "dress", "high-heeled shoe"; taller -> "automobile", "wrench";
+  comida -> "hamburger", "pizza"; salud -> "tooth", "stethoscope"; ferretería -> "nut and bolt", "hammer". "mobile phone" solo
+  cuando se habla del celular, y ningún objeto más de 2 veces por reel (el crítico marca los íconos genéricos más que cualquier otra cosa).
 - Variedad: nunca más de 2 escenas "titular" seguidas; alterná plantillas para que cada corte se vea distinto.
 - "resaltar": lista de 1 o 2 palabras (exactas, tal como están en "textos") para destacar.
 - "icono": uno de esta lista exacta: {iconos}
@@ -100,7 +104,12 @@ def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str) -> list[st
         fin = esc[i + 1]["desde"] if i + 1 < len(esc) else None
         dur = (palabras[fin].inicio if fin is not None else dur_voz) - palabras[e["desde"]].inicio
         if dur > MAX_SEG + 0.5:
-            out.append(f"escena {i} dura {dur:.1f} s: partila en dos (máximo 3 s)")
+            t0 = palabras[e["desde"]].inicio
+            corte = next((w for w in range(e["desde"] + 1, fin or len(palabras)) if palabras[w].inicio - t0 > MAX_SEG - 0.3), None)
+            out.append(f"escena {i} dura {dur:.1f} s (máximo 3 s): agregá una escena nueva que arranque en la palabra {corte}"
+                       if corte else f"escena {i} dura {dur:.1f} s: partila en dos (máximo 3 s)")
+    usos = collections.Counter(e["objeto"].lower() for e in esc if e.get("objeto"))
+    out += [f"el objeto «{o}» aparece {n} veces: máximo 2, usá otros del rubro" for o, n in usos.items() if n > 2]
     return out
 
 

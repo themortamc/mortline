@@ -25,3 +25,7 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
 - Calidad automática: `escenas._problemas` exige (2 primeros intentos) textos ≤ `MAX_CHARS`, cifras que estén en el guion/brief
   y escenas ≤ 3 s (si no, `_partir` deja fragmentos sueltos). Reel con crítica < `critica.NOTA_MINIMA` (4,5) se borra y se hace otro
   (hasta 2 veces). Prueba: `uv run python tests/test_escenas.py`.
+- Mejora continua (pedido del dueño): cada vez que uses o pruebes el pipeline, ajustalo y pusheá. Registro: `data/criticas.jsonl`
+  (cada crítica de video). Antes de tocar algo, contá qué arreglo se repite ahí y convertilo en una barrera en `escenas._problemas`
+  (validación + prueba en tests/test_escenas.py), no solo en el prompt. 2026-12-04: lo más repetido era íconos genéricos (26/66),
+  después textos cortados (15) y chicos (12) → barreras de largo, cifras, ≤3 s y objeto ≤2 veces.
