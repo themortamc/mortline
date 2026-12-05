@@ -941,6 +941,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Mayorista que cotiza a mano",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2125_distribuidoras-y-mayoristas"
+    },
+    {
+      "fecha": "2026-12-04T21:42:57",
+      "combo": "gastronomia/menu-qr/dato-sorprendente",
+      "tema": "menú digital con QR para rotiserías y bares",
+      "gancho": "Un cliente con hambre que espera cinco minutos la carta es una mesa que no vuelve.",
+      "titulo": "El menú QR que salva tu hora pico",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 36.34,
+      "estilo": "animado",
+      "estilo_visual": "ticket",
+      "formato": "dato-sorprendente",
+      "carpeta": "/home/mortamc/Downloads/job/reels/El menú QR que salva tu hora pico",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2137_menu-digital-con-qr-para-rotiserias-y-bares"
     }
   ]
 }
