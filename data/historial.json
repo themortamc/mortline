@@ -973,6 +973,22 @@
       "formato": "antes-despues",
       "carpeta": "/home/mortamc/Downloads/job/reels/Quiénes entran por tus ads",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2147_ferreterias"
+    },
+    {
+      "fecha": "2026-12-04T22:07:00",
+      "combo": "kioscos/demo/top3-errores",
+      "tema": "Errores comunes en kioscos y almacenes: ventas perdidas y gestión caótica",
+      "gancho": "Tu kiosco vende a las 3 AM,",
+      "titulo": "Kiosco: 3 errores que te queman plata",
+      "cta": "guardar",
+      "voz": "",
+      "clips": [],
+      "duracion": 38.81,
+      "estilo": "animado",
+      "estilo_visual": "planilla",
+      "formato": "top3-errores",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Kiosco 3 errores que te queman plata",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2158_errores-comunes-en-kioscos-y-almacenes-ventas-pe"
     }
   ]
 }
