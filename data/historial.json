@@ -909,6 +909,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/Tu clínica está perdiendo plata",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_1922_errores-de-gestion-en-clinicas-y-consultorios"
+    },
+    {
+      "fecha": "2026-12-04T21:24:10",
+      "combo": "barberias/catalogo/mito-verdad",
+      "tema": "barberías: mito de que el catálogo web es solo para tiendas grandes y no para servicios o productos de barbería",
+      "gancho": "Creés que un catálogo web te va a quitar clientes presenciales.",
+      "titulo": "Mito: catálogo web en barbería",
+      "cta": "guardar",
+      "voz": "",
+      "clips": [],
+      "duracion": 34.45,
+      "estilo": "animado",
+      "estilo_visual": "pop",
+      "formato": "mito-verdad",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Mito catálogo web en barbería",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-04_2115_barberias-mito-de-que-el-catalogo-web-es-solo-pa"
     }
   ]
 }
