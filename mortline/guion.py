@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import random
 import re
+import statistics
 
 from . import llm
 from .config import Config
@@ -163,14 +165,27 @@ Brief:
 {brief}"""
 
 
+def vistas_formato(cfg: Config) -> dict[str, float]:
+    """Mediana de vistas reales por formato (`datos/vistas_formato.json`, lo arma un lector de la plataforma). Vacío si no hay."""
+    try:
+        return json.loads((cfg.datos / "vistas_formato.json").read_text()).get("formatos", {})
+    except (OSError, ValueError):
+        return {}
+
+
 def elegir_formato(cfg: Config, hist: Historial, forzado: str | None = None, ultimos: int = 4) -> str:
-    """Formato narrativo que no se repita en los últimos `ultimos` reels (o el que se pidió con --formato)."""
+    """Formato narrativo que no se repita en los últimos `ultimos` reels (o el que se pidió con --formato).
+    Con vistas reales por formato, elige más seguido los que rinden; con piso del 25 % para seguir probando los demás."""
     if forzado:
         return forzado
     todos = list(formatos(cfg)) or list(FORMATOS)
     usados = [r.get("formato") for r in hist.reels[-ultimos:]]
-    libres = [f for f in todos if f not in usados]
-    return random.choice(libres or todos)
+    libres = [f for f in todos if f not in usados] or todos
+    vistas = vistas_formato(cfg)
+    if not vistas or not max(vistas.values()):
+        return random.choice(libres)
+    piso, sin_datos = max(vistas.values()) * 0.25, statistics.median(vistas.values())
+    return random.choices(libres, weights=[max(vistas.get(f, sin_datos), piso) for f in libres])[0]
 
 
 def elegir_combo(cfg: Config, hist: Historial, formato: str, rubro: str | None = None) -> tuple[str, str]:

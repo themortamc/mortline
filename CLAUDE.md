@@ -4,7 +4,7 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
   mortups en el código ni en los prompts: va al brief/perfil. Sin rutas fijas de esta PC (defaults dentro del repo; las mías en `.env`).
 - Proveedores: FreeLLMAPI si hay clave (la mía), si no Gemini con `GEMINI_API_KEY` (endpoint OpenAI-compatible);
   voz: GGNarrator si hay `GGNARRATOR_URL`, si no Gemini TTS directo (`voz.py`).
-- No hay tests: el hook Stop solo compila (`compileall`). Para verificar de verdad, generar un reel y mirar cuadros (ffmpeg -> PNG).
+- Pruebas: `uv run python tests/test_escenas.py` y `tests/test_formato.py` (el hook Stop solo compila). Para verificar de verdad, generar un reel y mirar cuadros (ffmpeg -> PNG).
 - En esta PC: FreeLLMAPI (app de escritorio, puerto 31416; abrir con `freellmapi-app`), voz GGNarrator. Sin claves en el repo.
 - Estilo por defecto `animado`: `animado.py` + `animado/escena.html` (Playwright/Chromium, cuadro a cuadro) y `escenas.py`
   (JSON de escenas del LLM, validación, fallback). `--estilo stock` usa clips libres como antes.
@@ -29,3 +29,6 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
   (cada crítica de video). Antes de tocar algo, contá qué arreglo se repite ahí y convertilo en una barrera en `escenas._problemas`
   (validación + prueba en tests/test_escenas.py), no solo en el prompt. 2026-12-04: lo más repetido era íconos genéricos (26/66),
   después textos cortados (15) y chicos (12) → barreras de largo, cifras, ≤3 s y objeto ≤2 veces.
+- Formatos por vistas reales: `data/vistas_formato.json` (mediana por formato; en esta PC lo arma `publicar/yt_vistas.py`, local y sin
+  subir) → `guion.elegir_formato` elige más los que rinden, con piso del 25 % para seguir probando. Tanda semanal en esta PC:
+  `publicar/semanal.sh` + temporizador `mortline-semanal.timer` (domingos 10 h; log en `publicar/semanal.log`).

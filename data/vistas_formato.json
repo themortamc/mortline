@@ -1,0 +1,23 @@
+{
+ "fecha": "2026-12-07",
+ "formatos": {
+  "antes-despues": 204,
+  "problema-solucion": 81.5,
+  "top3-errores": 364,
+  "mito-verdad": 69.5,
+  "pregunta": 96.5,
+  "dato-sorprendente": 42.0,
+  "cliente-tipo": 278,
+  "tutorial-3-pasos": 196
+ },
+ "n": {
+  "antes-despues": 1,
+  "problema-solucion": 2,
+  "top3-errores": 3,
+  "mito-verdad": 2,
+  "pregunta": 2,
+  "dato-sorprendente": 2,
+  "cliente-tipo": 1,
+  "tutorial-3-pasos": 1
+ }
+}
