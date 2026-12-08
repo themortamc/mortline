@@ -1,0 +1,66 @@
+[38;2;139;44;255m●[0m [1/6] Escribiendo el guion con FreeLLMAPI…
+   Tema: Barberías y peluquerías: los 3 errores más comunes al registrar cortes y cobros, y el sistema de registro de ventas con panel para saber cuánto hizo cada barbero y qué horarios rinden
+   Gancho: ¿Cuántos cortes hizo cada barbero? Tu cuaderno no lo sabe.
+   Llamado: whatsapp
+   Formato: top3-errores · estilo visual: palitos · 124 palabras
+[38;2;139;44;255m●[0m [2/6] Grabando la voz con Gemini TTS (Puck)…
+   53.3 s de locución
+[38;2;139;44;255m●[0m [2/6] Reutilizo la voz que ya estaba grabada…
+   53.3 s de locución
+[38;2;139;44;255m●[0m [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
+[38;2;139;44;255m●[0m [4/6] Diseñando las escenas animadas con FreeLLMAPI…
+   (escenas: tiene que haber entre 4 y 24 escenas; reintento)
+   (escenas: escenas 22 y 23 usan las dos «titular»: cambiá una por otra plantilla (nunca la misma dos veces seguidas); reintento)
+   (escenas: tiene que haber entre 4 y 24 escenas; uso escenas simples)
+   23 escenas (fallback): titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular, titular
+[38;2;139;44;255m●[0m [5/6] Armando el video (cortes, placa final, música, subtítulos)…
+   Render de 1630 cuadros en 27 s
+   ⚠ posible desborde: (8.7, 'pal hl', 'barberías', 33, 543, 962, 1097)
+   ⚠ posible desborde: (28.27, 'pal', 'no', 35, 179, 955, 1086)
+   ⚠ posible desborde: (31.63, 'pal', 'abrir', 720, 966, 853, 959)
+   ⚠ posible desborde: (33.93, 'pal', 'horario', 36, 441, 835, 963)
+   ⚠ posible desborde: (33.93, 'pal hl', 'cuándo', 33, 426, 949, 1089)
+   ⚠ posible desborde: (36.23, 'pal', 'martes', 578, 967, 842, 969)
+   🧐 video (ronda 1): 6.32/10 — falla: ritmo, sin_repetir, variedad, legible@8.7, legible@46.7, lleno@0.3, lleno@2.0, lleno@8.7, lleno@15.7, lleno@20.7, lleno@28.3, lleno@36.2, lleno@40.4, lleno@46.7
+      gancho_titular 1 · ritmo 0 · sin_repetir 0 · variedad 0 · sin_pegadas 1 · zona_segura 1 · voz_temprana 1 · sonido_estandar 1 · legible 8 · ilustra 10 · lleno 1
+      - La escena del segundo 26.3 dura más de 3 s: partila en dos.
+      - En el segundo 2.4 se repite la plantilla anterior: usá otra.
+      - En el segundo 5.1 se repite la plantilla anterior: usá otra.
+      - En el segundo 6.7 se repite la plantilla anterior: usá otra.
+      - En el segundo 9.2 se repite la plantilla anterior: usá otra.
+[38;2;139;44;255m●[0m [4/6] Rehago las escenas con los arreglos del crítico (ronda 2)…
+   (escenas: tiene que haber entre 4 y 24 escenas; reintento)
+   24 escenas (llm): titular, objeto, dato, objeto, titular, celdas, objeto, chat, titular, objeto, flujo, ticket, objeto, titular, grafico, objeto, titular, objeto, celdas, flujo, grafico, pasos, chat, titular
+   Render de 1630 cuadros en 37 s
+   ⚠ posible desborde: (12.7, 'hoja', 'AB1Barberocortes2Barbero 1¿?3B', 27, 965, 504, 1207)
+   ⚠ posible desborde: (12.7, 'c num', '1', 38, 113, 571, 727)
+   ⚠ posible desborde: (12.7, 'c num', '2', 35, 110, 725, 881)
+   ⚠ posible desborde: (12.7, 'c num', '3', 33, 107, 879, 1035)
+   ⚠ posible desborde: (12.7, 'c num', '4', 30, 104, 1033, 1189)
+   ⚠ posible desborde: (31.63, 'pal', 'el', 32, 148, 963, 1081)
+   🧐 video (ronda 2): 8.42/10 — falla: sin_pegadas, zona_segura, legible@15.3, legible@29.5, legible@36.2, legible@42.4
+      gancho_titular 1 · ritmo 1 · sin_repetir 1 · variedad 1 · sin_pegadas 0 · zona_segura 0 · voz_temprana 1 · sonido_estandar 1 · legible 6 · ilustra 10 · lleno 10
+      - En el segundo 45.3 las palabras «Barbero 1» se ven pegadas: acortá ese texto.
+      - En el segundo 45.3 las palabras «Barbero 2» se ven pegadas: acortá ese texto.
+      - En el segundo 12.7 «AB1Barberocortes2Barbero » se sale de la zona segura: acortá ese texto.
+      - 15.3s: Remover el texto duplicado abajo 'HIZO QUÉ' ya que se encima con los subtítulos.
+      - 29.5s: Remover el texto duplicado abajo 'A LA MAÑANA' (perteneciente a otra escena) que interfiere con la visualización.
+[38;2;139;44;255m●[0m [4/6] Rehago las escenas con los arreglos del crítico (ronda 3)…
+   24 escenas (llm): titular, objeto, dato, objeto, titular, celdas, objeto, chat, titular, objeto, flujo, ticket, objeto, titular, grafico, objeto, titular, objeto, celdas, flujo, grafico, pasos, chat, titular
+   Render de 1630 cuadros en 28 s
+   ⚠ posible desborde: (12.7, 'hoja', 'AB1QuiénCortes2Uno¿?3Dos¿?', 29, 963, 581, 1130)
+   ⚠ posible desborde: (12.7, 'c cabc num', '', 40, 113, 583, 650)
+   ⚠ posible desborde: (12.7, 'c num', '1', 37, 112, 648, 804)
+   ⚠ posible desborde: (12.7, 'c num', '2', 34, 109, 802, 958)
+   ⚠ posible desborde: (12.7, 'c num', '3', 31, 106, 956, 1112)
+   ⚠ posible desborde: (31.63, 'pal', 'el', 32, 148, 963, 1081)
+   🧐 video (ronda 3): 10.0/10 — pasa todos los chequeos
+      gancho_titular 1 · ritmo 1 · sin_repetir 1 · variedad 1 · sin_pegadas 1 · zona_segura 1 · voz_temprana 1 · sonido_estandar 1 · legible 10 · ilustra 10 · lleno 10
+   Me quedo con la versión de 10.0/10
+[38;2;139;44;255m●[0m [6/6] Guardando caption, créditos e historial…
+   Historial guardado en GitHub.
+
+✅ Listo en 1205 s · 54.3 s de reel
+   /home/mortamc/Downloads/job/reels/Caja de barbería 3 errores/Caja de barbería 3 errores.mp4
+   Caption: /home/mortamc/Downloads/job/reels/Caja de barbería 3 errores/caption.txt
+   Opus: 8 llamadas (≈ USD 1.17 de límite del plan)

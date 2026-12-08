@@ -68,20 +68,23 @@ def chequeos_guion(datos: dict) -> tuple[dict[str, bool], list[str]]:
     """Lo medible del guion, sin modelo."""
     from .guion import RANGO_PALABRAS, contar_palabras
     textos = [e["texto"] for e in datos["escenas"]]
-    frases = [f for f in re.split(r"(?<=[.!?¿¡])\s+", " ".join(textos)) if f.strip()]
+    frases = [f for f in re.split(r"(?<=[.!?])\s+", " ".join(textos).replace("...", "…")) if f.strip()]  # "..." es pausa, no fin de frase
     primera = frases[0] if frases else ""
     n = contar_palabras(datos)
     largas = [f for f in frases if len(re.findall(r"\w+", f)) > 22]
     ia = [x for x in FRASES_IA if x in " ".join(textos).lower()]
-    checks = {"gancho_corto": len(re.findall(r"\w+", primera)) <= 14,
+    checks = {"gancho_corto": len(re.findall(r"\w+", primera)) <= 10,
               "gancho_sin_saludo": not SALUDOS.match(primera.strip(" ¿¡")),
               "frases_cortas": not largas,
               "sin_frases_ia": not ia,
+              "ritmo_hablado": sum(2 <= len(re.findall(r"\w+", f)) <= 6 for f in frases) >= 2,
               "largo": RANGO_PALABRAS[0] - 6 <= n <= RANGO_PALABRAS[1] + 6}
-    arreglos = ([f"La primera frase tiene más de 14 palabras: acortala a una idea («{primera}»)."] * (not checks["gancho_corto"])
+    arreglos = ([f"La primera frase tiene más de 10 palabras (se tiene que decir en ~3 s): acortala a una idea («{primera}»)."] * (not checks["gancho_corto"])
                 + ["Sacá el saludo o la introducción del arranque: empezá directo con el dato."] * (not checks["gancho_sin_saludo"])
                 + [f"Partí esta frase en dos (más de 22 palabras): «{f}»" for f in largas[:2]]
                 + [f"Sacá la frase hecha «{x}»." for x in ia]
+                + ["Todas las frases tienen el mismo largo y suena a lectura: sumá al menos 2 frases de golpe de 2 a 6 palabras."]
+                * (not checks["ritmo_hablado"])
                 + [f"Tiene {n} palabras; tiene que quedar entre {RANGO_PALABRAS[0]} y {RANGO_PALABRAS[1]}."] * (not checks["largo"]))
     return checks, arreglos
 
@@ -99,14 +102,14 @@ def guion(cfg: Config, datos: dict, brief: str, pedido: str) -> dict:
 def chequeos_escenas(visuales: list[dict], tramos: list[tuple[float, float]], fin_voz: float) -> tuple[dict[str, bool], list[str]]:
     """Lo medible del armado visual, sin modelo: gancho, ritmo y variedad."""
     pl = [v["plantilla"] for v in visuales]
-    largas = [round(a, 1) for a, b in tramos if a < fin_voz - 0.4 and min(b, fin_voz) - a > 4.0]
+    largas = [round(a, 1) for a, b in tramos if a < fin_voz - 0.4 and min(b, fin_voz) - a > 3.2]
     repes = [round(tramos[i][0], 1) for i in range(1, len(pl)) if pl[i] == pl[i - 1]]
     checks = {"gancho_titular": bool(pl) and pl[0] == "titular",
               "ritmo": not largas,
               "sin_repetir": not repes,
               "variedad": len(set(pl)) >= min(4, len(pl))}
     arreglos = (["La escena 0 tiene que ser «titular»."] * (not checks["gancho_titular"])
-                + [f"La escena del segundo {t} dura más de 4 s: partila en dos." for t in largas]
+                + [f"La escena del segundo {t} dura más de 3 s: partila en dos." for t in largas]
                 + [f"En el segundo {t} se repite la plantilla anterior: usá otra." for t in repes]
                 + ["Usá al menos 4 plantillas distintas."] * (not checks["variedad"]))
     return checks, arreglos
@@ -155,7 +158,8 @@ def _tira(reel: Path, destino: Path, n: int = 10, asentados: list[float] | None 
 
 
 def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[float] | None = None,
-          escenas: tuple[list[dict], list[tuple[float, float]], float] | None = None, palabras: list | None = None) -> dict | None:
+          escenas: tuple[list[dict], list[tuple[float, float]], float] | None = None, palabras: list | None = None,
+          render: list | None = None) -> dict | None:
     """Un modelo con visión mira una hoja de cuadros del reel: primero el proveedor de texto (FreeLLMAPI elige
     un modelo con visión), y Gemini directo de respaldo. Si ninguno responde, devuelve None."""
     if not cfg.llm_key and not cfg.gemini_keys:
@@ -184,7 +188,7 @@ def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[f
             if r.status_code == 200:
                 d = llm.extraer_json(r.json()["choices"][0]["message"]["content"] or "")
                 if d and isinstance(d.get("fallas"), dict):
-                    return _resultado_video(d, tiempos, escenas)
+                    return _resultado_video(d, tiempos, escenas, chequeos_render(reel, render, palabras))
             if r.status_code == 429 and url == GEMINI_URL:
                 llm.clave_gemini(cfg, rotar=True)
             ultimo = f"HTTP {r.status_code}: {r.text[:150]}"
@@ -194,9 +198,47 @@ def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[f
     return None
 
 
-def _resultado_video(d: dict, tiempos: list[float], escenas) -> dict:
-    """Un chequeo por cuadro y pregunta (+ los del armado): cada falla resta lo mismo."""
+def sonoridad(reel: Path) -> tuple[float, float]:
+    """Sonoridad integrada (LUFS) y pico real (dBTP) medidos con ffmpeg (EBU R128)."""
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(reel), "-af", "ebur128=peak=true",
+                          "-f", "null", "-"], capture_output=True, text=True).stderr
+    i = re.findall(r"I:\s+(-?[\d.]+) LUFS", err)
+    pk = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", err)
+    return (float(i[-1]) if i else -99.0), (float(pk[-1]) if pk and pk[-1] != "-inf" else -99.0)
+
+
+def chequeos_render(reel: Path | None, render: list | None, palabras: list | None) -> tuple[dict[str, bool], list[str]]:
+    """Medidas del reel terminado, sin modelo: texto sin palabras pegadas y dentro de la zona segura de IG/TikTok,
+    voz desde el primer medio segundo y sonido en el estándar de las redes (-14 LUFS ±2, pico ≤ -1 dBTP)."""
+    checks, arreglos = {}, []
+    if render is not None:
+        peg = [d for d in render if d[1] == "pegadas"]
+        # el navegador avisa desde 40–965 × 150–1300 px; 12 px de tolerancia para brillos y bordes inclinados
+        fuera = [d for d in render if d[1] != "pegadas" and len(d) >= 7
+                 and (d[3] < 28 or d[4] > 977 or d[5] < 138 or d[6] > 1312)]
+        checks |= {"sin_pegadas": not peg, "zona_segura": not fuera}
+        arreglos += [f"En el segundo {t} las palabras «{par}» se ven pegadas: acortá ese texto." for t, _, par, *_ in peg[:2]]
+        arreglos += [f"En el segundo {d[0]} «{str(d[2]).strip()[:25]}» se sale de la zona segura: acortá ese texto."
+                     for d in fuera[:2]]
+    if palabras:
+        checks["voz_temprana"] = palabras[0].inicio <= 0.5
+        vel = len(palabras) / max(1.0, palabras[-1].inicio)
+        checks["velocidad_reel"] = 2.6 <= vel <= 3.8  # ritmo de short: más lento aburre y alarga el reel
+        arreglos += [f"La voz va a {vel:.1f} palabras por segundo (tiene que ir entre 2,6 y 3,8)."] * (not checks["velocidad_reel"])
+    if reel is not None and reel.exists():
+        lufs, pico = sonoridad(reel)
+        checks["sonido_estandar"] = -16.0 <= lufs <= -12.0 and pico <= -1.0
+    return checks, arreglos
+
+
+assert chequeos_render(None, [(1.5, "pegadas", "la lista", 3)], None)[0] == {"sin_pegadas": False, "zona_segura": True}
+assert chequeos_render(None, [], None)[0] == {"sin_pegadas": True, "zona_segura": True}
+
+
+def _resultado_video(d: dict, tiempos: list[float], escenas, medidas=({}, [])) -> dict:
+    """Un chequeo por cuadro y pregunta (+ los del armado y las medidas): cada falla resta lo mismo."""
     checks, arreglos = chequeos_escenas(*escenas) if escenas else ({}, [])
+    checks, arreglos = checks | medidas[0], arreglos + medidas[1]
     for k in PREGUNTAS_CUADRO:
         malos = _segundos(d["fallas"].get(k))
         checks.update({f"{k}@{t}": t not in malos for t in tiempos})

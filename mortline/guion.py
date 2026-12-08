@@ -121,6 +121,7 @@ Reglas del guion (pensadas para el algoritmo de Reels/TikTok/Shorts: que lo vean
 - Tiene que ser útil o muy identificable, algo que la audiencia quiera mandarle a otra persona.
 - La última escena es el llamado que se indica en el pedido (uno solo). Corta y firme.
 - Usá "..." para marcar una pausa natural de respiración (máximo 3 en todo el guion).
+- Variá el largo de las frases como se habla: al menos 2 frases muy cortas de golpe (de 2 a 6 palabras, por ejemplo "Pasa todos los días." o "Y no cierra.") entre las más largas. Todas del mismo largo suena a lectura.
 - Escribí los números como se dicen ("24 a 72 horas", no "24-72 hs").
 - "titulo": texto que se ve arriba en pantalla los primeros 3 segundos, máximo 6 palabras.
   Complementa el gancho hablado (no lo repite palabra por palabra) y nombra el tema o el problema.

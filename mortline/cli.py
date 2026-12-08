@@ -226,17 +226,18 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                          "voz": [[round(w.inicio, 2), w.texto] for w in palabras]}
                 t_r = time.time()
                 mudo = tmp / "mudo.mp4"
-                desb = animado.renderizar(lista, placa, total, cfg.assets, tmp, mudo, estilo=estilo_visual,
+                desb = render[:] = animado.renderizar(lista, placa, total, cfg.assets, tmp, mudo, estilo=estilo_visual,
                                           cuadro_portada=(-0.5, tmp / "portada_fondo.jpg"))
                 print(f"   Render de {total * animado.FPS:.0f} cuadros en {time.time() - t_r:.0f} s")
                 for d in desb[:6]:
-                    print(f"   ⚠ posible desborde: {d}")
+                    print(f"   ⚠ {'palabras pegadas' if d[1] == 'pegadas' else 'posible desborde'}: {d}")
                 total = video.mezclar(mudo=mudo, voz=audio, ass=ass, musica=tema_musical, assets=cfg.assets,
                                       trabajo=tmp, salida=salida, total=total, sfx=pista_sfx)
                 return total
 
             # Crítico visual: mira el reel y, si no llega al umbral, rehace las escenas con sus arreglos.
             # Siempre gana la mejor ronda (la primera compite), así nunca sale peor que sin crítico.
+            render: list = []  # lo que midió el navegador en la última ronda (pegadas, desbordes)
             rondas = None if sin_critica else []
             for ronda in range(1 + (MAX_RONDAS_VIDEO if rondas is not None else 0)):
                 if ronda:
@@ -251,7 +252,8 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                     break
                 asentados = [ini + min(2.0, 0.85 * (fin - ini)) for ini, fin in tr_vis if ini < inicio_placa - 0.4]
                 c = critica.video(cfg, salida, datos, tmp, asentados=asentados + [inicio_placa + 1.0],
-                                  escenas=(visuales, tr_vis, inicio_placa), palabras=palabras)
+                                  escenas=(visuales, tr_vis, inicio_placa), palabras=palabras,
+                                  render=render)
                 if c is None:
                     print("   (sin crítico visual: hace falta GEMINI_API_KEY)")
                     break

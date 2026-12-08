@@ -86,6 +86,8 @@ def _tramo(escenas, placa, assets, trabajo, estilo, i0, i1, destino, revisar, cu
             for i in range(i0, i1):
                 t = i / FPS
                 pagina.evaluate("t => frame(t)", t)
+                if i % 3 == 0:  # 10 por segundo alcanza para ver el salto de cada palabra dicha
+                    desbordes += [(round(t, 2), *x) for x in pagina.evaluate("pegadas()")]
                 if i in revisar:
                     desbordes += [(round(t, 2), *x) for x in pagina.evaluate("desbordes()")]
                 ff.stdin.write(pagina.screenshot(type="jpeg", quality=95))

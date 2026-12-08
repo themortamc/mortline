@@ -43,3 +43,4 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
   guion y escenas (`publicar/semanal.sh`, local). Topes celdas 32 / ticket 28 medidos a ojo en neon y planilla (más se ve mal).
 - Bitácora de pruebas: `bench/tanda*.txt` (salida con tiempos) y `bench/RESULTADOS.md` (resumen por tanda).
 - El gancho (escena 0) se dibuja ya completo desde el cuadro 0 (`frame`: lt + 1,2 s); el primer cuadro es lo que ve la gente al pasar.
+- Crítico de video: además del VLM, chequeos medidos del render (`critica.chequeos_render`: pegadas, zona segura, LUFS, velocidad de voz). Detalle en bench/RESULTADOS.md.

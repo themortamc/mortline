@@ -2,10 +2,12 @@
 web = "mortups.com.ar"
 logo = "logo.jpg"              # relativo a esta carpeta; si no hay, la placa sale sin logo
 estilo = "animado"             # animado (motion graphics) o stock (clips libres)
-voz_estilo = """Locutor joven de Mendoza, cercano y seguro, español rioplatense natural con voseo. \
-Ritmo ágil de reel de Instagram, conversacional, como si le hablara a un comerciante conocido. \
-Gancho con intriga en la primera frase, énfasis natural en lo concreto, cierre firme y amable. \
-Nada de locutor de radio antiguo ni tono de publicidad exagerado."""
+voz_estilo = """Locutor joven de Mendoza, cercano y seguro, español rioplatense natural con voseo, \
+como si le contara algo a un comerciante conocido en el mostrador. Hablá, no leas: \
+respirá en cada punto (pausa corta y audible), hacé una pausa más larga en cada "..." antes del remate, \
+subí el tono en las preguntas y bajalo al cerrar cada afirmación. \
+Ritmo general ágil de reel (unas 3 palabras por segundo, nunca lento): las frases cortas van con golpe, \
+el dato clave apenas más marcado, lo descriptivo más rápido. Sonreí en el cierre. Nada de locutor de radio ni tono de publicidad exagerado."""
 # Frase final del caption para que lo compartan; {tema} = el texto del tema (hasta el primer " y ").
 compartir = "Mandáselo a alguien que tenga {tema}."
 compartir_general = "Mandáselo a alguien que tenga un negocio."
