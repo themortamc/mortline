@@ -749,7 +749,7 @@ function frame(t){
     const vis=lt0>=-.001&&t<s.e.fin+.12;
     s.raiz.style.display=vis?"block":"none";
     if(!vis)return;
-    const lt=lt0+(i===0?.22:0);   // la primera escena ya viene "en marcha" desde el cuadro 1
+    const lt=lt0+(i===0?1.2:0);   // el gancho completo desde el cuadro 0 (a 0,3 s el crítico y la gente veían palabras a medio entrar)
     s.hl.forEach(w=>w.style.setProperty('--w',clamp((lt-.35)/.3)));
     s.o.upd(lt);
     // la palabra que dice la voz, si está en pantalla, salta (texto vivo sincronizado con el audio)

@@ -1,0 +1,71 @@
+    0.2s 
+    0.2s ━━━ Reel 1 de 2 ━━━
+    0.2s [38;2;139;44;255m●[0m [1/6] Escribiendo el guion con FreeLLMAPI…
+   51.5s    Tema: Distribuidoras y mayoristas: los clientes arman el pedido de noche, cuando la distribuidora ya cerró, y el catálogo web hace que el pedido llegue armado al WhatsApp
+   51.5s    Gancho: Tus clientes te hacen el pedido cuando vos ya cerraste.
+   51.5s    Llamado: whatsapp
+   51.5s    Formato: dato-sorprendente · estilo visual: pop · 123 palabras
+   51.5s [38;2;139;44;255m●[0m [2/6] Grabando la voz con GGNarrator (Puck)…
+   51.9s    GGNarrator falló (401); grabo con Gemini TTS directo…
+  117.0s    41.7 s de locución
+  117.0s [38;2;139;44;255m●[0m [2/6] Reutilizo la voz que ya estaba grabada…
+  117.0s    41.7 s de locución
+  117.0s [38;2;139;44;255m●[0m [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
+  132.2s [38;2;139;44;255m●[0m [4/6] Diseñando las escenas animadas con FreeLLMAPI…
+  187.9s    22 escenas (llm): titular, objeto, titular, objeto, chat, objeto, titular, celdas, titular, objeto, flujo, grafico, titular, antes_despues, pasos, ticket, objeto, titular, dato, titular, objeto, titular
+  187.9s [38;2;139;44;255m●[0m [5/6] Armando el video (cortes, placa final, música, subtítulos)…
+  324.7s    Render de 1281 cuadros en 41 s
+  324.7s    ⚠ posible desborde: (5.0, 'pal hl', 'góndola', 543, 967, 1019, 1155)
+  324.7s    ⚠ posible desborde: (13.1, 'hoja', 'AB1Listaestado2Renglón 1copiad', 27, 965, 504, 1208)
+  324.7s    ⚠ posible desborde: (13.1, 'c num', '1', 37, 112, 572, 727)
+  324.7s    ⚠ posible desborde: (13.1, 'c num', '2', 35, 109, 726, 882)
+  324.7s    ⚠ posible desborde: (13.1, 'c num', '3', 32, 107, 880, 1036)
+  324.7s    ⚠ posible desborde: (13.1, 'c num', '4', 29, 104, 1035, 1190)
+  324.7s    🧐 video (ronda 1): 9.12/10 — falla: legible@0.3, legible@11.5, legible@15.4
+  324.7s       gancho_titular 1 · ritmo 1 · sin_repetir 1 · variedad 1 · legible 7 · ilustra 10 · lleno 10
+  324.7s       - En el segundo 0.3s, arreglar el texto superpuesto en 'Pedidos fuera de hora'.
+  324.7s       - En el segundo 11.5s, evitar el solapamiento entre 'A la mañana, todo a mano' y 'mano'.
+  324.7s       - En el segundo 15.4s, corregir el texto duplicado y cortado '¿Seis cajas o seis unidades?'.
+  324.7s    Me quedo con la versión de 9.12/10
+  324.7s [38;2;139;44;255m●[0m [6/6] Guardando caption, créditos e historial…
+  326.8s    Historial guardado en GitHub.
+  326.8s 
+  326.8s ✅ Listo en 327 s · 42.7 s de reel
+  326.8s    /home/mortamc/Downloads/job/reels/Pedidos mayoristas después de hora/Pedidos mayoristas después de hora.mp4
+  326.8s    Caption: /home/mortamc/Downloads/job/reels/Pedidos mayoristas después de hora/caption.txt
+  326.8s    Opus: 3 llamadas (≈ USD 0.29 de límite del plan)
+  326.8s 
+  326.8s ━━━ Reel 2 de 2 ━━━
+  326.8s [38;2;139;44;255m●[0m [1/6] Escribiendo el guion con FreeLLMAPI…
+  388.3s    Tema: Talleres mecánicos: planillas digitales hechas para el rubro (turnos, presupuestos y caja)
+  388.3s    Gancho: ¿Se te juntan tres autos el lunes a las ocho?
+  388.3s    Llamado: guardar
+  388.3s    Formato: pregunta · estilo visual: editorial · 124 palabras
+  388.3s [38;2;139;44;255m●[0m [2/6] Grabando la voz con GGNarrator (Puck)…
+  388.7s    GGNarrator falló (401); grabo con Gemini TTS directo…
+  441.8s    43.3 s de locución
+  441.8s [38;2;139;44;255m●[0m [2/6] Reutilizo la voz que ya estaba grabada…
+  441.8s    43.3 s de locución
+  441.8s [38;2;139;44;255m●[0m [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
+  456.3s [38;2;139;44;255m●[0m [4/6] Diseñando las escenas animadas con FreeLLMAPI…
+  538.5s    (escenas: escenas 6 y 7 usan las dos «titular»: cambiá una por otra plantilla (nunca la misma dos veces seguidas); escenas 20 y 21 usan las dos «titular»: cambiá una por otra plantilla (nunca la misma dos veces; reintento)
+  538.5s    21 escenas (llm): titular, objeto, pasos, titular, chat, objeto, titular, grafico, objeto, titular, flujo, objeto, celdas, ticket, chat, celdas, objeto, antes_despues, titular, objeto, titular
+  538.5s [38;2;139;44;255m●[0m [5/6] Armando el video (cortes, placa final, música, subtítulos)…
+  609.2s    Render de 1328 cuadros en 48 s
+  609.2s    ⚠ posible desborde: (6.4, 'paso', '1Cambio de aceite', 36, 963, 510, 733)
+  609.2s    ⚠ posible desborde: (6.4, 'paso', '2Ruido adelante', 41, 967, 744, 966)
+  609.2s    ⚠ posible desborde: (6.4, 'paso ult', '3El del vecino', 45, 972, 977, 1200)
+  609.2s    ⚠ posible desborde: (13.73, 'pal', 'precio', 651, 967, 806, 934)
+  609.2s    ⚠ posible desborde: (26.5, 'hoja', 'AB1Turnosdía2Lunescompleto3Mar', 36, 972, 580, 1131)
+  609.2s    ⚠ posible desborde: (26.5, 'c cabc num', '', 38, 111, 599, 666)
+  609.2s    🧐 video (ronda 1): 9.71/10 — falla: legible@0.3
+  609.2s       gancho_titular 1 · ritmo 1 · sin_repetir 1 · variedad 1 · legible 9 · ilustra 10 · lleno 10
+  609.2s       - 0.3s: corregir texto cortado 'el lunes a las' y asegurar que entre completo sin solaparse
+  609.2s    Me quedo con la versión de 9.71/10
+  609.2s [38;2;139;44;255m●[0m [6/6] Guardando caption, créditos e historial…
+  611.1s    Historial guardado en GitHub.
+  611.1s 
+  611.1s ✅ Listo en 284 s · 44.3 s de reel
+  611.1s    /home/mortamc/Downloads/job/reels/Planillas hechas para tu taller/Planillas hechas para tu taller.mp4
+  611.1s    Caption: /home/mortamc/Downloads/job/reels/Planillas hechas para tu taller/caption.txt
+  611.1s    Opus: 4 llamadas (≈ USD 0.40 de límite del plan)

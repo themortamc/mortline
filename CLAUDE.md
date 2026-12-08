@@ -42,3 +42,4 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
   con Opus (`MORTLINE_OPUS=guion,escenas`) 9,4 y 10 en 278–317 s, ≈ USD 0,5 de límite del plan por reel. La tanda semanal usa Opus en
   guion y escenas (`publicar/semanal.sh`, local). Topes celdas 32 / ticket 28 medidos a ojo en neon y planilla (más se ve mal).
 - Bitácora de pruebas: `bench/tanda*.txt` (salida con tiempos) y `bench/RESULTADOS.md` (resumen por tanda).
+- El gancho (escena 0) se dibuja ya completo desde el cuadro 0 (`frame`: lt + 1,2 s); el primer cuadro es lo que ve la gente al pasar.
