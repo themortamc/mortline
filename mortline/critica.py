@@ -65,42 +65,58 @@ def guion(cfg: Config, datos: dict, brief: str, pedido: str) -> dict:
     return d
 
 
-def _tira(reel: Path, destino: Path, n: int = 10) -> tuple[Path, list[float]]:
-    """Hoja de cuadros: n cuadros repartidos (el primero en 0,3 s) en una sola imagen."""
+def elegir_tiempos(asentados: list[float], n: int = 10) -> list[float]:
+    """0,3 s (el primer cuadro, el que frena el scroll) + n-1 escenas ya asentadas, repartidas a lo largo del reel.
+    Así el crítico no ve palabras a medio entrar y no pide arreglar textos 'cortados' que no lo están."""
+    resto = sorted(asentados)
+    if len(resto) > n - 1:
+        resto = [resto[round(k * (len(resto) - 1) / (n - 2))] for k in range(n - 1)]
+    return [0.3] + [round(t, 1) for t in resto]
+
+
+assert elegir_tiempos([float(i) for i in range(1, 21)]) == [0.3, 1.0, 3.0, 6.0, 8.0, 11.0, 13.0, 15.0, 18.0, 20.0]
+assert elegir_tiempos([2.0, 5.5]) == [0.3, 2.0, 5.5]
+
+
+def _tira(reel: Path, destino: Path, n: int = 10, asentados: list[float] | None = None) -> tuple[Path, list[float]]:
+    """Hoja de cuadros en una sola imagen: con `asentados` (segundo en que cada escena ya entró) mira esos;
+    si no, n cuadros repartidos (el primero en 0,3 s)."""
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(reel)],
                                capture_output=True, text=True).stdout or 0)
-    tiempos = [0.3] + [round(0.3 + (dur - 1.5) * k / (n - 1), 1) for k in range(1, n)]
+    tiempos = (elegir_tiempos([t for t in asentados if t < dur - 0.2], n) if asentados else
+               [0.3] + [round(0.3 + (dur - 1.5) * k / (n - 1), 1) for k in range(1, n)])
+    n = len(tiempos)
     cuadros = []
     for k, t in enumerate(tiempos):
         c = destino.parent / f"c{k:02}.jpg"
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(t), "-i", str(reel), "-frames:v", "1",
-                        "-vf", f"scale=324:-1,drawtext=text='{t:.1f}s':x=8:y=8:fontsize=26:fontcolor=white:box=1:boxcolor=black",
+                        "-vf", f"scale=432:-1,drawtext=text='{t:.1f}s':x=8:y=8:fontsize=26:fontcolor=white:box=1:boxcolor=black",
                         str(c)], check=True)
         cuadros.append(c)
     entradas = [x for c in cuadros for x in ("-i", str(c))]
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *entradas, "-filter_complex",
-                    "".join(f"[{i}]" for i in range(n)) + f"xstack=inputs={n}:grid=5x2", str(destino)], check=True)
+                    "".join(f"[{i}]" for i in range(n)) + f"xstack=inputs={n}:grid=5x{(n + 4) // 5}:fill=black", str(destino)], check=True)
     for c in cuadros:
         c.unlink()
     return destino, tiempos
 
 
-def video(cfg: Config, reel: Path, datos: dict, trabajo: Path) -> dict | None:
+def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[float] | None = None) -> dict | None:
     """Un modelo con visión mira una hoja de cuadros del reel: primero el proveedor de texto (FreeLLMAPI elige
     un modelo con visión), y Gemini directo de respaldo. Si ninguno responde, devuelve None."""
     if not cfg.llm_key and not cfg.gemini_keys:
         return None
-    tira, tiempos = _tira(reel, trabajo / "tira.jpg")
+    tira, tiempos = _tira(reel, trabajo / "tira.jpg", asentados=asentados)
     b64 = base64.b64encode(tira.read_bytes()).decode()
     guion_txt = " ".join(e["texto"] for e in datos["escenas"])
     usuario = [{"type": "text", "text": f"Cuadros (izq→der, arriba→abajo) en los segundos {tiempos}.\nGuion: {guion_txt}"},
                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}}]
     ultimo = ""
-    intentos = []
+    # Gemini primero: juez fijo y parejo. FreeLLMAPI rota modelos y al mismo reel le daba 3,5 y 5,5 (2026-12-08).
+    intentos = [(GEMINI_URL, lambda: llm.clave_gemini(cfg), m)
+                for _ in cfg.gemini_keys for m in ("gemini-flash-latest", "gemini-flash-lite-latest")]
     if cfg.llm_proveedor == "freellmapi" and cfg.llm_key:
         intentos += [(cfg.llm_url, lambda: cfg.llm_key, m) for m in (*cfg.llm_modelos, "auto")]
-    intentos += [(GEMINI_URL, lambda: llm.clave_gemini(cfg), m)
-                 for _ in cfg.gemini_keys for m in ("gemini-flash-latest", "gemini-flash-lite-latest")]
     for url, clave, modelo in intentos:
         try:
             r = requests.post(f"{url}/chat/completions",

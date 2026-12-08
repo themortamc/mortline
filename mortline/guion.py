@@ -312,16 +312,17 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
         pedido += ("\n\nTemas recientes: variá el ángulo, los ejemplos y las situaciones; no uses los mismos:\n- "
                    + "\n- ".join(temas_previos))
 
-    datos = llm.chat_json(cfg, SISTEMA.format(brief=brief), pedido, temperature=1.0)
+    datos = llm.chat_json(cfg, SISTEMA.format(brief=brief), pedido, temperature=1.0, paso="guion")
     if not formato:
         formato = datos.get("formato") if datos.get("formato") in fmts else next(iter(fmts))
     elegido = datos.get("formato")
     datos = llm.chat_json(
-        cfg, EDITOR.format(brief=brief), "Guion a revisar:\n" + _dump(datos), temperature=0.4
+        cfg, EDITOR.format(brief=brief), "Guion a revisar:\n" + _dump(datos), temperature=0.4, paso="guion"
     )
     datos = _ajustar_largo(cfg, brief, datos, *RANGO_PALABRAS)
     _validar(datos, estilo)
-    if criticar:
+    # Con Opus no se usa el bucle crítico+reescritura de FreeLLMAPI: en la prueba del 2026-12-07 lo empeoraba.
+    if criticar and not llm.usa_opus("guion"):
         datos = _criticar(cfg, brief, pedido, datos, estilo)
     datos["formato_elegido"] = elegido
     if producto:

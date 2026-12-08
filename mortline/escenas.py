@@ -47,11 +47,11 @@ Plantillas disponibles (campo "plantilla"):
 - mito: mito tachado y la verdad abajo. "textos": [el mito (máx 8 palabras), la verdad (máx 10 palabras)].
 - antes_despues: panel partido. "textos": [cómo era antes (máx 8 palabras), cómo es ahora (máx 8 palabras)].
 - ticket: ticket que se imprime. "textos": [encabezado corto, 1 a 3 renglones "detalle | valor", total "Total | valor"]. Sin precios reales inventados: usá cantidades o pedidos ("Pedido 1 | armado").
-- objeto: un OBJETO 3D grande en el centro que flota y gira (lo que se nombra: el sol, un celular, una bolsa de plata). "textos": 1 o 2 líneas cortas (máx 26 caracteres). "objeto" obligatorio. Es la plantilla más visual: usala seguido, sobre todo en el gancho y cuando se nombra algo concreto.
+- objeto: un OBJETO 3D grande en el centro que flota y gira (lo que se nombra: el sol, un celular, una bolsa de plata). "textos": 1 o 2 líneas cortas (máx 26 caracteres). "objeto" obligatorio. Es la plantilla más visual: usala seguido cuando se nombra algo concreto (no en el gancho).
 - celdas: planilla con celdas que se llenan. "textos": 2 a 5 filas "etiqueta | valor" (la primera puede ser el encabezado). Sin cifras de ventas inventadas.
 
 Reglas:
-- Cada escena tiene "desde": el NÚMERO de la primera palabra del guion con la que arranca. La primera escena arranca en 0 y es el gancho, visible desde el primer cuadro.
+- Cada escena tiene "desde": el NÚMERO de la primera palabra del guion con la que arranca. La primera escena arranca en 0 y es el gancho, visible desde el primer cuadro: SIEMPRE «titular», 1 o 2 líneas de máximo 18 caracteres, la idea en letras gigantes (con objeto 3D si suma).
 - Una escena cada ~2 a 2,8 s (para una voz de ~34 s son entre 12 y 16 escenas). NINGUNA puede durar más de 3 s: el "desde" de la escena siguiente tiene que estar a menos de 3 s del de la actual. Una frase larga se reparte en 2 escenas.
 - Seguí el FORMATO: usá las plantillas que se sugieren para ese formato. Variá: no repitas la misma plantilla dos veces seguidas y usá al menos 5 distintas.
 - La escena del remate (la frase justo después de una pausa "...") es una escena propia, limpia y fuerte: un titular corto.
@@ -84,8 +84,18 @@ def _validar(d, palabras, dur_voz: float, brief: str = "", estricto: bool = Fals
     return _partir(esc, palabras, dur_voz)
 
 
+NUMEROS = {"uno": "1", "una": "1", "dos": "2", "tres": "3", "cuatro": "4", "cinco": "5", "seis": "6", "siete": "7",
+           "ocho": "8", "nueve": "9", "diez": "10", "once": "11", "doce": "12", "quince": "15", "veinte": "20",
+           "treinta": "30", "cuarenta": "40", "cincuenta": "50", "cien": "100", "mil": "1000"}
+
+
 def _cifras(t: str) -> set[str]:
-    return {re.sub(r"[.,]", "", n) for n in re.findall(r"\d[\d.,]*", t)}
+    """Cifras del texto; los números escritos en letras cuentan igual ("cuatro" = "4")."""
+    letras = {NUMEROS[w] for w in re.findall(r"[a-záéíóúñ]+", t.lower()) if w in NUMEROS}
+    return {re.sub(r"[.,]", "", n) for n in re.findall(r"\d[\d.,]*", t)} | letras
+
+
+GANCHO_MAX = 18
 
 
 def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str) -> list[str]:
@@ -108,6 +118,10 @@ def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str) -> list[st
             corte = next((w for w in range(e["desde"] + 1, fin or len(palabras)) if palabras[w].inicio - t0 > MAX_SEG - 0.3), None)
             out.append(f"escena {i} dura {dur:.1f} s (máximo 3 s): agregá una escena nueva que arranque en la palabra {corte}"
                        if corte else f"escena {i} dura {dur:.1f} s: partila en dos (máximo 3 s)")
+    # El crítico pide siempre lo mismo en el primer cuadro: una idea en letras gigantes, no un objeto con un rótulo chico.
+    if esc and (esc[0]["plantilla"] != "titular" or len(esc[0]["textos"]) > 2 or any(len(t) > GANCHO_MAX for t in esc[0]["textos"])):
+        out.append(f"escena 0 (el gancho): tiene que ser «titular» con 1 o 2 líneas de máximo {GANCHO_MAX} caracteres, "
+                   "la idea del gancho en letras gigantes (sumale un objeto 3D si querés)")
     usos = collections.Counter(e["objeto"].lower() for e in esc if e.get("objeto"))
     out += [f"el objeto «{o}» aparece {n} veces: máximo 2, usá otros del rubro" for o, n in usos.items() if n > 2]
     return out
@@ -235,7 +249,7 @@ def generar(cfg: Config, datos: dict, palabras, dur_voz: float,
             usuario + f"\n\nTu respuesta anterior no pasó la validación: {error}. Corregila y devolvé el JSON completo.")
         try:
             # Los 2 primeros intentos exigen largo, cifras y duración; el último acepta lo que se pueda arreglar.
-            esc = _validar(llm.chat_json(cfg, sistema, pedido, temperature=0.7), palabras, dur_voz, brief + json.dumps(datos, ensure_ascii=False), estricto=intento < 2)
+            esc = _validar(llm.chat_json(cfg, sistema, pedido, temperature=0.7, paso="escenas"), palabras, dur_voz, brief + json.dumps(datos, ensure_ascii=False), estricto=intento < 2)
             return esc, tiempos(esc, palabras, dur_voz), "llm"
         except EscenasError as exc:
             error = str(exc)

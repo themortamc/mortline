@@ -24,7 +24,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-from . import animado, clips, critica, escenas, guion, musica, publicacion, sfx, subtitulos, temas, video, voz
+from . import animado, clips, critica, escenas, guion, llm, musica, publicacion, sfx, subtitulos, temas, video, voz
 from .config import Config, cargar
 from .historial import Historial
 
@@ -221,7 +221,9 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                 pista_sfx = None if sin_sfx else sfx.pista(eventos, dur_voz + video.COLA, tmp / "sfx.wav")
                 placa = {"ini": inicio_placa, "llamado": _cta(cfg, datos)["placa"], "web": cfg.web,
                          "logo": str(cfg.logo or ""),
-                         "precio": _precio_txt(cfg, producto)}
+                         "precio": _precio_txt(cfg, producto),
+                         # palabras con su segundo: la palabra en pantalla salta cuando la voz la dice
+                         "voz": [[round(w.inicio, 2), w.texto] for w in palabras]}
                 t_r = time.time()
                 mudo = tmp / "mudo.mp4"
                 desb = animado.renderizar(lista, placa, total, cfg.assets, tmp, mudo, estilo=estilo_visual,
@@ -247,7 +249,8 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                 total = _render(visuales, tr_vis, salida)
                 if rondas is None:
                     break
-                c = critica.video(cfg, salida, datos, tmp)
+                asentados = [ini + min(2.0, 0.85 * (fin - ini)) for ini, fin in tr_vis if ini < inicio_placa - 0.4]
+                c = critica.video(cfg, salida, datos, tmp, asentados=asentados + [inicio_placa + 1.0])
                 if c is None:
                     print("   (sin crítico visual: hace falta GEMINI_API_KEY)")
                     break
@@ -255,6 +258,8 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                 rondas.append((c["puntaje"], c, salida, visuales, total))
                 if c["puntaje"] >= critica.UMBRAL_VIDEO:
                     break
+                if len(rondas) > 1 and c["puntaje"] <= rondas[-2][0]:
+                    break  # la corrección no mejoró: otra ronda es ~100 s más y casi nunca sube
             if rondas:
                 nota, c, salida, visuales, total = max(rondas, key=lambda r: r[0])
                 datos["visuales"], datos["critica_video"] = visuales, c
@@ -303,6 +308,9 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
     if os.environ.get("MORTLINE_GIT_PUSH") == "1":
         _guardar_en_github(hist.path)
     print(f"\n✅ Listo en {time.time() - t0:.0f} s · {total:.1f} s de reel\n   {reel}\n   Caption: {final / 'caption.txt'}")
+    if llm.OPUS_GASTO["llamadas"]:
+        print(f"   Opus: {llm.OPUS_GASTO['llamadas']} llamadas (≈ USD {llm.OPUS_GASTO['usd']:.2f} de límite del plan)")
+        llm.OPUS_GASTO.update(llamadas=0, usd=0.0)
     return reel
 
 

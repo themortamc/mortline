@@ -10,3 +10,22 @@ print("OK laxo:",len(escenas._validar(mal,P,5.0,"",False)))
 rep={"escenas":[{"desde":d,"plantilla":"objeto","textos":["Hoy"],"icono":"zap","objeto":"mobile phone"} for d in (0,3,6,9)]}
 try: escenas._validar(rep,P,5.0,"",True); raise SystemExit("debió fallar por objeto repetido")
 except escenas.EscenasError as e: assert "mobile phone" in str(e); print("OK objeto repetido")
+
+
+# 2026-12-08: "cuatro minutos" en el guion y "4 minutos" en pantalla es la misma cifra (antes se rechazaba).
+from mortline.escenas import _cifras
+assert "4" in _cifras("Audios de cuatro minutos") and _cifras("Audios de 4 minutos") <= _cifras("Audios de cuatro minutos")
+print("cifras en letras OK")
+
+
+# 2026-12-08: el gancho (escena 0) tiene que ser un titular corto; un objeto con rótulo chico no frena el scroll.
+from mortline.escenas import _problemas, GANCHO_MAX
+class _P:  # palabra con tiempo, como las de Whisper
+    def __init__(s, t, i): s.texto, s.inicio = t, i
+_pal = [_P(f"p{k}", k * 0.4) for k in range(10)]
+_ok = [{"plantilla": "titular", "textos": ["¿Aún en papel?"], "desde": 0}, {"plantilla": "objeto", "textos": ["x"], "desde": 5}]
+_mal = [{"plantilla": "objeto", "textos": ["x"], "desde": 0}, {"plantilla": "titular", "textos": ["y"], "desde": 5}]
+assert not any("gancho" in p for p in _problemas(_ok, _pal, 4.0, ""))
+assert any("gancho" in p for p in _problemas(_mal, _pal, 4.0, ""))
+assert any("gancho" in p for p in _problemas([{**_ok[0], "textos": ["x" * (GANCHO_MAX + 1)]}, _ok[1]], _pal, 4.0, ""))
+print("gancho OK")

@@ -99,7 +99,7 @@ svg.ic{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke
 .tk{width:720px;background:#FCFBF6;color:#1A1A1A;font-family:CourierX,monospace;font-weight:700;padding:26px 40px 8px;position:relative;margin-top:-10px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.22))}
 .tk .cab{text-align:center;line-height:1.1;padding-bottom:12px;border-bottom:4px dashed #1A1A1A;margin-bottom:12px}
 .tk .fila{display:flex;justify-content:space-between;gap:20px;padding:10px 0;line-height:1.1;border-bottom:3px dotted rgba(26,26,26,.45)}
-.tk .fila .a{flex:1;min-width:0}.tk .fila .b{white-space:nowrap}
+.tk .fila .a{flex:1;min-width:0}.tk .fila .b{max-width:48%;text-align:right}
 .tk .tot{background:#1A1A1A;color:#FCFBF6;margin:16px -40px 0;padding:18px 40px;display:flex;justify-content:space-between;gap:20px;line-height:1.1}
 .tk .zig{position:absolute;left:0;right:0;bottom:-22px;height:22px;background:linear-gradient(135deg,#FCFBF6 50%,transparent 50%) 0 0/24px 24px,linear-gradient(225deg,#FCFBF6 50%,transparent 50%) 0 0/24px 24px}
 .tk .rell{height:22px}
@@ -200,7 +200,7 @@ body.t-palitos .pal.hl::after{height:.08em;bottom:-3px;background:#111}
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const salida=t=>1-Math.pow(1-clamp(t),3);
-let MOV={tipo:"resorte",k:170,c:15,y:70,s:.8,r:0,giro:0},ESCALA=1;
+let VOZ=[];let MOV={tipo:"resorte",k:170,c:15,y:70,s:.8,r:0,giro:0},ESCALA=1;
 // resorte amortiguado: 0 -> 1 con rebote, determinista en función del tiempo
 function spring(t,k=170,c=15){
   if(t<=0)return 0;
@@ -497,7 +497,8 @@ ticket(d,dur){
   div("rell","",tk);div("zig","",tk);
   const px=Math.round(54*Math.min(1,ESCALA+.25)*(filas.length<=2?1.22:1));
   cab.style.fontSize=px+4+"px";filas.forEach(f=>f.style.fontSize=px+"px");tot.style.fontSize=px+8+"px";
-  let n=0;while(tk.offsetHeight>700&&n++<16){const q=parseInt(cab.style.fontSize)-2;cab.style.fontSize=q+"px";filas.forEach(f=>f.style.fontSize=(q-4)+"px");tot.style.fontSize=(q+4)+"px"}
+  const pisa=()=>[...filas,tot].some(f=>[...f.children].some(c=>c.scrollWidth>c.clientWidth+1));  // palabra que no entra en su columna y se encima con la otra
+  let n=0;while((tk.offsetHeight>700||pisa())&&n++<24){const q=parseInt(cab.style.fontSize)-2;cab.style.fontSize=q+"px";filas.forEach(f=>f.style.fontSize=(q-4)+"px");tot.style.fontSize=(q+4)+"px"}
   const H=tk.offsetHeight;
   return {el:z,upd(lt){
     entra(tw,lt,0,{y:20,s:.95});
@@ -709,6 +710,17 @@ palitos:{
 };
 
 let ESC=[],PL=null,RA=null;
+// red de seguridad para todas las plantillas: el texto que no entra en su caja (se cortaría o se encimaría
+// con la columna de al lado) se achica hasta entrar. Las plantillas ya ajustan; esto ataja lo que se les escapa.
+function encajar(raiz){
+  raiz.querySelectorAll(".linea,.t,.tx,.et,.tit,.burb,.num,.a,.b,.cab,.tot,.mc,.ad,.etq").forEach(el=>{
+    if(!el.clientWidth)return;
+    let px=parseFloat(getComputedStyle(el).fontSize),n=0;
+    while((el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+2&&getComputedStyle(el).overflow!=="visible")&&px>24&&n++<30){
+      px=Math.floor(px*.94);el.style.fontSize=px+"px";
+    }
+  });
+}
 function construir(){
   const cont=document.getElementById("escenas");
   DATA.escenas.forEach(e=>{
@@ -716,7 +728,8 @@ function construir(){
     const f=PLANTILLAS[e.plantilla]||PLANTILLAS.titular;
     const dur=e.fin-e.ini;
     const o=f(e,dur);
-    ESC.push({e,raiz,o,dur,hl:[...raiz.querySelectorAll('.pal.hl')]});
+    encajar(raiz);
+    ESC.push({e,raiz,o,dur,hl:[...raiz.querySelectorAll('.pal.hl')],pals:[...raiz.querySelectorAll('.pal')].map(el=>({el,k:norm(el.textContent)}))});
   });
   // placa final
   const p=div("placa","",document.body);p.style.display="block";
@@ -737,6 +750,9 @@ function frame(t){
     const lt=lt0+(i===0?.22:0);   // la primera escena ya viene "en marcha" desde el cuadro 1
     s.hl.forEach(w=>w.style.setProperty('--w',clamp((lt-.35)/.3)));
     s.o.upd(lt);
+    // la palabra que dice la voz, si está en pantalla, salta (texto vivo sincronizado con el audio)
+    if(VOZ.length){const dichas=new Set(VOZ.filter(([v])=>t>=v&&t<v+.32).map(([,w])=>norm(w)).filter(w=>w.length>2));
+      s.pals.forEach(w=>{const on=dichas.has(w.k);w.el.style.scale=on?String(1+.16*Math.sin(Math.PI*clamp((t-(VOZ.find(([v,x])=>norm(x)===w.k&&t>=v&&t<v+.32)||[t])[0])/.32))):"";});}
     // Cámara virtual 3D (reglas medidas en shorts virales): entrada con giro 3D que frena (ease-out),
     // empuje lento constante (nunca un cuadro quieto), leve inclinación alternada, sacudón que cambia de lado
     // cada cuadro en los impactos y salida con giro hacia el otro lado (whip).
@@ -768,7 +784,7 @@ function frame(t){
   }
 }
 async function iniciar(data){
-  window.DATA=data;
+  window.DATA=data;VOZ=(data.placa&&data.placa.voz)||[];
   const T=data.tema;
   Object.entries(T.vars).forEach(([k,v])=>document.body.style.setProperty("--"+k,v));
   document.body.classList.add("t-"+T.nombre);

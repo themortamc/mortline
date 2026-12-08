@@ -13,7 +13,7 @@ hashtags_base = ["#emprendedoresargentinos", "#pymesargentinas", "#mendoza"]
 hashtags_general = ["#comercio", "#negocios"]
 rotacion_ctas = ["whatsapp", "comentario", "whatsapp", "guardar"]
 # formatos = ["mito-verdad", "pregunta"]        # opcional: limitar formatos narrativos
-# estilos_visuales = ["cuaderno", "neon"]      # opcional: limitar estilos visuales
+estilos_visuales = ["pop", "editorial", "neon", "planilla", "palitos"]  # 2026-12-08: los de más vistas en YouTube (minimal, cuaderno, pizarra y ticket rendían menos y el crítico los veía "escolares")
 
 # Temas: a quién o de qué trata cada reel (se combinan con un ángulo y rotan sin repetir).
 [temas]

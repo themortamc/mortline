@@ -6,6 +6,7 @@ determinista y no depende de la velocidad de la máquina. Los cuadros van a ffmp
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -41,7 +42,7 @@ def _pagina(assets: Path, trabajo: Path, logo: str = "") -> Path:
     faces = "".join(f'@font-face{{font-family:"{f}";src:url("{u}")}}' for f, u in fuentes.items() if f != "HankenX")
     faces += (f'@font-face{{font-family:"HankenX";font-weight:800;src:url("{fuentes["HankenX"]}")}}'
               f'@font-face{{font-family:"HankenX";font-weight:600;src:url("{media}")}}')
-    destino = trabajo / "escena.html"
+    destino = trabajo / f"escena-{os.getpid()}.html"  # un archivo por proceso: el render en paralelo los escribía a la vez
     destino.write_text(html.replace("</head>", f"<style>{faces}</style></head>", 1), encoding="utf-8")
     return destino
 
@@ -69,18 +70,11 @@ def _abrir(p, assets: Path, trabajo: Path, escenas: list[dict], placa: dict, est
     return navegador, pagina
 
 
-def renderizar(escenas: list[dict], placa: dict, total: float, assets: Path, trabajo: Path,
-               destino: Path, estilo: str = "minimal", cuadro_portada: tuple[float, Path] | None = None) -> list:
-    """Pinta `total` segundos a 30 fps y los codifica en `destino` (mudo). Devuelve desbordes detectados.
-
-    escenas: [{plantilla, textos, icono, resaltar, ini, fin}] ; placa: {ini, llamado, web, precio}.
-    """
+def _tramo(escenas, placa, assets, trabajo, estilo, i0, i1, destino, revisar, cuadro_portada) -> list:
+    """Pinta los cuadros [i0, i1) con su propio navegador y los codifica en `destino`. Devuelve desbordes."""
     from playwright.sync_api import sync_playwright
 
-    n = int(round(total * FPS))
     desbordes = []
-    # Se revisa cada escena ya asentada (no durante la entrada, que se mueve desde afuera de la pantalla).
-    revisar = {int((e["ini"] + min(2.0, 0.85 * (e["fin"] - e["ini"]))) * FPS) for e in escenas} | {int((placa["ini"] + 1.0) * FPS)}
     with sync_playwright() as p:
         navegador, pagina = _abrir(p, assets, trabajo, escenas, placa, estilo)
         ff = subprocess.Popen(
@@ -89,7 +83,7 @@ def renderizar(escenas: list[dict], placa: dict, total: float, assets: Path, tra
              "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS), str(destino)],
             stdin=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
-            for i in range(n):
+            for i in range(i0, i1):
                 t = i / FPS
                 pagina.evaluate("t => frame(t)", t)
                 if i in revisar:
@@ -104,6 +98,45 @@ def renderizar(escenas: list[dict], placa: dict, total: float, assets: Path, tra
             navegador.close()
         if rc != 0:
             raise RenderError(ff.stderr.read().decode()[-1200:])
+    return desbordes
+
+
+def hilos() -> int:
+    """Navegadores en paralelo para el render (MORTLINE_RENDER_HILOS; por defecto la mitad de los núcleos, hasta 6)."""
+    import os
+    return max(1, int(os.environ.get("MORTLINE_RENDER_HILOS", min(6, (os.cpu_count() or 2) // 2))))
+
+
+def renderizar(escenas: list[dict], placa: dict, total: float, assets: Path, trabajo: Path,
+               destino: Path, estilo: str = "minimal", cuadro_portada: tuple[float, Path] | None = None) -> list:
+    """Pinta `total` segundos a 30 fps y los codifica en `destino` (mudo). Devuelve desbordes detectados.
+
+    escenas: [{plantilla, textos, icono, resaltar, ini, fin}] ; placa: {ini, llamado, web, precio}.
+    Cada cuadro depende solo de t, así que se reparte en tramos con un navegador cada uno y se unen sin recodificar.
+    """
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    n = int(round(total * FPS))
+    # Se revisa cada escena ya asentada (no durante la entrada, que se mueve desde afuera de la pantalla).
+    revisar = {int((e["ini"] + min(2.0, 0.85 * (e["fin"] - e["ini"]))) * FPS) for e in escenas} | {int((placa["ini"] + 1.0) * FPS)}
+    k = min(hilos(), max(1, n // 90))  # tramos de al menos 3 s: abrir un navegador cuesta ~2 s
+    if k == 1:
+        return _tramo(escenas, placa, assets, trabajo, estilo, 0, n, destino, revisar, cuadro_portada)
+    cortes = [n * j // k for j in range(k + 1)]
+    partes = [trabajo / f"tramo{j}.mp4" for j in range(k)]
+    with ProcessPoolExecutor(k, mp_context=multiprocessing.get_context("spawn")) as ex:
+        futs = [ex.submit(_tramo, escenas, placa, assets, trabajo, estilo, cortes[j], cortes[j + 1], partes[j],
+                          revisar, cuadro_portada if j == 0 else None) for j in range(k)]
+        desbordes = [d for f in futs for d in f.result()]
+    lista = trabajo / "tramos.txt"
+    lista.write_text("".join(f"file '{x.resolve()}'\n" for x in partes))
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-nostdin", "-f", "concat", "-safe", "0",
+                        "-i", str(lista), "-c", "copy", str(destino)], capture_output=True, text=True)
+    for x in partes + [lista]:
+        x.unlink(missing_ok=True)
+    if r.returncode != 0:
+        raise RenderError(r.stderr[-1200:])
     return desbordes
 
 

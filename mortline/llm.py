@@ -99,10 +99,47 @@ def chat(cfg: Config, system: str, user: str, temperature: float = 0.9) -> str:
     )
 
 
-def chat_json(cfg: Config, system: str, user: str, temperature: float = 0.9) -> dict:
-    """Pide JSON y lo extrae aunque el modelo lo envuelva en ```json o texto."""
+def usa_opus(paso: str) -> bool:
+    """MORTLINE_OPUS="guion,escenas": esos pasos los escribe Opus (plan de Claude); el resto sigue en FreeLLMAPI."""
+    import os
+    return paso in {x.strip() for x in os.environ.get("MORTLINE_OPUS", "").split(",")}
+
+
+OPUS_GASTO = {"llamadas": 0, "usd": 0.0}
+
+
+def opus(system: str, user: str) -> str:
+    """Opus 5.5 (effort medio) vía `claude -p`, sin herramientas ni configuración del usuario."""
+    import subprocess
+    try:
+        r = subprocess.run(["claude", "-p", "--model", "opus", "--effort", "medium", "--output-format", "json",
+                            "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--system-prompt", system],
+                           input=user, capture_output=True, text=True, timeout=600)
+        d = json.loads(r.stdout)
+    except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
+        raise LLMError(f"Opus no respondió ({exc})") from exc
+    if d.get("is_error") or not d.get("result"):
+        raise LLMError(f"Opus no respondió ({d.get('terminal_reason') or d.get('result', '')[:200]})")
+    OPUS_GASTO["llamadas"] += 1
+    OPUS_GASTO["usd"] += d.get("total_cost_usd") or 0
+    ULTIMO_MODELO[0] = "opus-5.5-medio"
+    return d["result"]
+
+
+def chat_json(cfg: Config, system: str, user: str, temperature: float = 0.9, paso: str = "") -> dict:
+    """Pide JSON y lo extrae aunque el modelo lo envuelva en ```json o texto.
+    Con `paso` en MORTLINE_OPUS lo escribe Opus; si Opus falla (límite del plan), sigue con FreeLLMAPI."""
+    con_opus = bool(paso) and usa_opus(paso)
     for _ in range(3):
-        texto = chat(cfg, system, user, temperature)
+        texto = None
+        if con_opus:
+            try:
+                texto = opus(system, user)
+            except LLMError as exc:
+                print(f"   ({exc}: sigo con FreeLLMAPI)")
+                con_opus = False
+        if texto is None:
+            texto = chat(cfg, system, user, temperature)
         datos = extraer_json(texto)
         if datos is not None:
             return datos
