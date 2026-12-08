@@ -1133,6 +1133,22 @@
       "formato": "mito-verdad",
       "carpeta": "/home/mortamc/Downloads/job/reels/Ferretería pedidos armados por WhatsApp",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0001_ferreterias-el-mito-de-que-el-cliente-de-ferrete"
+    },
+    {
+      "fecha": "2026-12-08T00:13:37",
+      "combo": "distribuidoras/pos/dato-sorprendente",
+      "tema": "Distribuidoras y mayoristas: el cliente que deja de pedir no avisa, y un sistema de registro de ventas con panel te muestra quién dejó de comprarte",
+      "gancho": "El cliente que deja de pedirte nunca te avisa.",
+      "titulo": "¿Qué cliente dejó de comprarte?",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 38.12,
+      "estilo": "animado",
+      "estilo_visual": "palitos",
+      "formato": "dato-sorprendente",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Qué cliente dejó de comprarte",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0008_distribuidoras-y-mayoristas-el-cliente-que-deja-"
     }
   ]
 }
