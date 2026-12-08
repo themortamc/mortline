@@ -1357,6 +1357,22 @@
       "formato": "dato-sorprendente",
       "carpeta": "/home/mortamc/Downloads/job/reels/Pedidos mayoristas después de hora",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0518_distribuidoras-y-mayoristas-los-clientes-arman-e"
+    },
+    {
+      "fecha": "2026-12-08T05:27:47",
+      "combo": "talleres/planillas/pregunta",
+      "tema": "Talleres mecánicos: planillas digitales hechas para el rubro (turnos, presupuestos y caja)",
+      "gancho": "¿Se te juntan tres autos el lunes a las ocho?",
+      "titulo": "Planillas hechas para tu taller",
+      "cta": "guardar",
+      "voz": "",
+      "clips": [],
+      "duracion": 44.27,
+      "estilo": "animado",
+      "estilo_visual": "editorial",
+      "formato": "pregunta",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Planillas hechas para tu taller",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0524_talleres-mecanicos-planillas-digitales-hechas-pa"
     }
   ]
 }
