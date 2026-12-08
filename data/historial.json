@@ -1069,6 +1069,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/Errores al anotar ventas del taller",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-07_2313_talleres-mecanicos-3-errores-al-registrar-ventas"
+    },
+    {
+      "fecha": "2026-12-07T23:33:21",
+      "combo": "barberias/demo/paradoja",
+      "tema": "Barberías y peluquerías: la paradoja de vender menos productos cuando más gente hay, y la demo sin pagar de un catálogo web con sus propios productos en 24 a 72 horas",
+      "gancho": "Cuanto más llena está tu barbería, menos pomadas vendés.",
+      "titulo": "Más clientes, menos pomadas vendidas",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 40.16,
+      "estilo": "animado",
+      "estilo_visual": "planilla",
+      "formato": "paradoja",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Más clientes, menos pomadas vendidas",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-07_2326_barberias-y-peluquerias-la-paradoja-de-vender-me"
     }
   ]
 }
