@@ -22,20 +22,19 @@ Corre en tu PC y alcanza con **una clave gratis de Google AI Studio**.
 ```console
 $ mortline --perfil libre "La historia real del gran incendio de Londres de 1666 y por qué murieron tan pocas personas"
 ● [1/6] Escribiendo el guion con FreeLLMAPI…
-   🧐 guion (ronda 1): …/10 — el crítico reescribe hasta llegar a 8,5 o se queda con la mejor versión
+   🧐 guion (ronda 1): …/10 — el crítico reescribe hasta llegar a 9 o se queda con la mejor versión
 ● [2/6] Grabando la voz con GGNarrator (Puck)…
 ● [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
 ● [4/6] Diseñando las escenas animadas con FreeLLMAPI…
 ● [5/6] Armando el video (cortes, placa final, música, subtítulos)…
-   🧐 video (ronda 1): 3.5/10 — íconos genéricos que no ilustran el drama del incendio
-   🧐 video (ronda 2): 3.8/10 — falta ilustración literal del tema histórico
-   🧐 video (ronda 3): 1.8/10 — texto fragmentado
-   Me quedo con la versión de 3.8/10
+   🧐 video (ronda 1): 8.24/10 — falla: sin_repetir, legible@0.3, ilustra@10.9
+   🧐 video (ronda 2): 9.12/10 — falla: sin_repetir, legible@18.1
+   Me quedo con la versión de 9.12/10
 ● [6/6] Guardando caption, créditos e historial…
-✅ Listo en 698 s · 40.2 s de reel
+✅ Listo en 297 s · 44.5 s de reel
 ```
 
-> Salida real. El crítico es duro a propósito: compara contra los shorts más virales y, si ninguna ronda llega al umbral, gana la mejor.
+> Salida real (2026-12-08). El crítico es una lista de control objetiva: cada falla dice qué chequeo y en qué segundo, y la nota es el % de chequeos que pasan × 10, así que un reel sin fallas saca 10.
 
 
 ---
@@ -45,7 +44,7 @@ $ mortline --perfil libre "La historia real del gran incendio de Londres de 1666
 | | |
 |---|---|
 | 🗣️ **Pedido en texto libre** | `mortline "lo que quieras"`. La IA elige sola el formato narrativo que mejor le sirve a tu idea. |
-| 🧐 **Crítico exigente** | Puntúa el guion (gancho, tensión, claridad, remate, voz, si se comparte) y el video (mira los cuadros: gancho visual, legibilidad, si ilustra, variedad, acabado, edición). Si no llega al umbral, lo rehace con sus correcciones. **Siempre se queda con la mejor versión**, así que nunca sale peor que sin crítico. |
+| 🧐 **Crítico objetivo** | Lista de control, no gusto. Guion: gancho corto y sin saludo, frases cortas, sin frases de IA, largo justo (lo mide el código) y gancho concreto, una idea, ejemplo, remate, un solo llamado y nada inventado (el modelo responde sí/no). Video: gancho titular, escenas ≤ 4 s, sin plantilla repetida, variedad (código) y, cuadro por cuadro, texto legible, ilustra lo que se dice y no está vacío (Gemini mira los cuadros). Nota = % que pasa × 10. Si no llega a 9, lo rehace con las fallas concretas. **Siempre se queda con la mejor versión.** |
 | 🧊 **Objetos 3D** | Más de 1.600 objetos 3D ([Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji), MIT) que entran girando, flotan y tienen sombra. Cada escena muestra lo que se está diciendo. |
 | 🎥 **Cámara 3D virtual** | Las escenas entran girando en perspectiva, la cámara empuja sin parar, se inclina, se sacude en los impactos, hay un destello después del gancho y el fondo se mueve con paralaje. Son reglas medidas en shorts virales. |
 | 🔊 **Sonido sintetizado** | Whoosh en cada corte, golpe en los impactos y campanita en el cierre, generados por código (sin samples ni licencias). Mezcla a -14 LUFS. |
@@ -75,7 +74,7 @@ El reel queda en `reels/<Título>/` con el `.mp4` (1080×1920, H.264 + AAC), el 
 <summary><b>¿Preferís FreeLLMAPI o tu propio TTS?</b></summary>
 
 - **Guion**: con `FREELLMAPI_URL` + `FREELLMAPI_KEY` en el `.env` usa tu instancia de [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) en lugar de Gemini (`MORTLINE_LLM=gemini` fuerza Gemini).
-- **Voz**: con `GGNARRATOR_URL` usa tu deploy de [GGNarrator](https://github.com/themortamc/GGNarrator); si no, Gemini TTS.
+- **Voz**: con `GGNARRATOR_URL` usa tu deploy de [GGNarrator](https://github.com/themortamc/GGNarrator); si no, Gemini TTS. Si GGNarrator responde con error de clave, sigue solo con Gemini TTS.
 - **Varias claves de Gemini**: `GEMINI_API_KEY=clave1,clave2,clave3`. Cuando una devuelve 429 pasa a la siguiente.
 - **El crítico visual** usa siempre Gemini (tiene que *ver* los cuadros), así que necesita `GEMINI_API_KEY`.
 </details>

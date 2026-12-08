@@ -3,8 +3,9 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
 - Perfiles en `perfiles/<nombre>/` (`brief.md` + `perfil.toml`: temas, ángulos, CTAs, web, logo, voz, hashtags). Nada de
   mortups en el código ni en los prompts: va al brief/perfil. Sin rutas fijas de esta PC (defaults dentro del repo; las mías en `.env`).
 - Proveedores: FreeLLMAPI si hay clave (la mía), si no Gemini con `GEMINI_API_KEY` (endpoint OpenAI-compatible);
-  voz: GGNarrator si hay `GGNARRATOR_URL`, si no Gemini TTS directo (`voz.py`).
-- Pruebas: `uv run python tests/test_escenas.py` y `tests/test_formato.py` (el hook Stop solo compila). Para verificar de verdad, generar un reel y mirar cuadros (ffmpeg -> PNG).
+  voz: GGNarrator si hay `GGNARRATOR_URL`, si no Gemini TTS directo (`voz.py`); si GGNarrator falla por clave (4xx), cae solo
+  a Gemini TTS con las claves locales (pasó 2026-12-08: clave vencida en Cloud Run).
+- Pruebas: `for t in tests/test_*.py; do uv run python $t; done` + `uv run python -m mortline.critica` (el hook Stop solo compila). Para verificar de verdad, generar un reel y mirar cuadros (ffmpeg -> PNG).
 - En esta PC: FreeLLMAPI (app de escritorio, puerto 31416; abrir con `freellmapi-app`), voz GGNarrator. Sin claves en el repo.
 - Estilo por defecto `animado`: `animado.py` + `animado/escena.html` (Playwright/Chromium, cuadro a cuadro) y `escenas.py`
   (JSON de escenas del LLM, validación, fallback). `--estilo stock` usa clips libres como antes.
@@ -16,14 +17,19 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
 - Carpetas: final `MORTLINE_SALIDA/<Título>/` (por defecto `reels/`; en esta PC `~/Downloads/job/reels`) (mp4, caption, portada); trabajo `data/trabajo/<fecha>_<slug>/` (guion, voz, créditos; `--rehacer` lo busca por título).
 - Violeta de marca solo en la placa final; fuentes OFL en `assets/fonts/`. Para ver los estilos sin generar un reel: `animado.cuadros(...)`.
 - Estilo `palitos`: muñeco de palitos SVG dibujado por código en `FONDOS.palitos` (poses interpoladas por escena según la plantilla, ocupa y=84..414; el contenido arranca en y>=450). Fuente Permanent Marker (Apache 2.0). Idea tomada de what-if-animation (MIT); no se copió código.
-- Crítico (`critica.py`): guion (texto, umbral 8,5, hasta 3 reescrituras) y video (Gemini mira una hoja de 10 cuadros,
-  umbral 8, hasta 2 re-renders de escenas). Siempre gana la mejor ronda. `--sin-critica` lo apaga. Guarda `critica_*` en guion.json.
+- Crítico (`critica.py`), objetivo desde 2026-12-08: lista de control, nota = % de chequeos que pasan × 10 (todo bien = 10).
+  Guion: `chequeos_guion` (código: gancho ≤14 palabras y sin saludo, frases ≤22, sin frases de IA, largo) + `PREGUNTAS_GUION`
+  (el modelo responde solo true/false). Video: `chequeos_escenas` (código: gancho titular, escenas ≤4 s, sin plantilla repetida
+  seguida, ≥4 plantillas) + `PREGUNTAS_CUADRO` por cuadro (legible / ilustra lo que se dice en ese segundo / lleno), Gemini
+  devuelve los segundos que fallan. Umbral 9 (guion y video), hasta 2 re-renders, siempre gana la mejor ronda. Nunca volver a
+  una rúbrica de gusto (1-10 subjetivo): nunca daba 10 y el plateau era ~5. `--sin-critica` lo apaga. Guarda `critica_*` en guion.json.
 - Objetos 3D: Fluent Emoji 3D (MIT) por nombre Unicode en inglés (`objetos3d.py`, índice `animado/emoji3d.json`, caché
   `data/cache/emoji3d/`); campo `objeto` en cualquier escena y plantilla `objeto`. Cámara 3D virtual en `frame()` de escena.html
   (entrada rotateY, push-in, roll, kick en `dato`/`mito`, flash tras el gancho, paralaje). SFX sintetizados en `sfx.py`.
 
 - Calidad automática: `escenas._problemas` exige (2 primeros intentos) textos ≤ `MAX_CHARS`, cifras que estén en el guion/brief
-  y escenas ≤ 3 s (si no, `_partir` deja fragmentos sueltos). Reel con crítica < `critica.NOTA_MINIMA` (4,5) se borra y se hace otro
+  escenas ≤ 3 s (si no, `_partir` deja fragmentos sueltos) y nunca la misma plantilla dos veces seguidas; si el modelo
+  no pone titular en la escena 0, `_validar_esquema` lo fuerza. Reel con crítica < `critica.NOTA_MINIMA` (6) se borra y se hace otro
   (hasta 2 veces). Prueba: `uv run python tests/test_escenas.py`.
 - Mejora continua (pedido del dueño): cada vez que uses o pruebes el pipeline, ajustalo y pusheá. Registro: `data/criticas.jsonl`
   (cada crítica de video). Antes de tocar algo, contá qué arreglo se repite ahí y convertilo en una barrera en `escenas._problemas`
@@ -32,3 +38,7 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
 - Formatos por vistas reales: `data/vistas_formato.json` (mediana por formato; en esta PC lo arma `publicar/yt_vistas.py`, local y sin
   subir) → `guion.elegir_formato` elige más los que rinden, con piso del 25 % para seguir probando. Tanda semanal en esta PC:
   `publicar/semanal.sh` + temporizador `mortline-semanal.timer` (domingos 10 h; log en `publicar/semanal.log`).
+- Modelos (medido 2026-12-08, crítico objetivo): escenas con FreeLLMAPI 7,9–9,4 y 263–669 s (no respeta ≤3 s → reintentos y rondas);
+  con Opus (`MORTLINE_OPUS=guion,escenas`) 9,4 y 10 en 278–317 s, ≈ USD 0,5 de límite del plan por reel. La tanda semanal usa Opus en
+  guion y escenas (`publicar/semanal.sh`, local). Topes celdas 32 / ticket 28 medidos a ojo en neon y planilla (más se ve mal).
+- Bitácora de pruebas: `bench/tanda*.txt` (salida con tiempos) y `bench/RESULTADOS.md` (resumen por tanda).

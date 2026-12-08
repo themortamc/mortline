@@ -1,0 +1,71 @@
+    0.1s 
+    0.1s ━━━ Reel 1 de 2 ━━━
+    0.1s [38;2;139;44;255m●[0m [1/6] Escribiendo el guion con FreeLLMAPI…
+   55.7s    Tema: Locales de ropa e indumentaria: historia de una dueña tipo que compraba la temporada a ojo, y el sistema de registro de ventas con panel para saber qué talle sale de verdad
+   55.7s    Gancho: Una dueña de local de ropa compraba a ojo.
+   55.7s    Llamado: whatsapp
+   55.7s    Formato: cliente-tipo · estilo visual: planilla · 123 palabras
+   55.7s [38;2;139;44;255m●[0m [2/6] Grabando la voz con GGNarrator (Puck)…
+   58.3s    GGNarrator falló (401); grabo con Gemini TTS directo…
+  115.3s    38.0 s de locución
+  115.3s [38;2;139;44;255m●[0m [2/6] Reutilizo la voz que ya estaba grabada…
+  115.3s    38.0 s de locución
+  115.3s [38;2;139;44;255m●[0m [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
+  128.7s [38;2;139;44;255m●[0m [4/6] Diseñando las escenas animadas con FreeLLMAPI…
+  214.6s    (escenas: escena 14 (celdas): «Cambio de pantalón | registrado» tiene 31 caracteres, máximo 24; reintento)
+  214.6s    18 escenas (llm): titular, objeto, titular, chat, objeto, celdas, objeto, ticket, objeto, pasos, grafico, objeto, flujo, antes_despues, celdas, titular, dato, titular
+  214.6s [38;2;139;44;255m●[0m [5/6] Armando el video (cortes, placa final, música, subtítulos)…
+  276.1s    Render de 1171 cuadros en 44 s
+  276.1s    ⚠ posible desborde: (11.93, 'hoja', 'AB1Camperasstock2Talle Sde sob', 29, 963, 581, 1130)
+  276.1s    ⚠ posible desborde: (11.93, 'c num', '1', 37, 112, 648, 804)
+  276.1s    ⚠ posible desborde: (11.93, 'c num', '2', 34, 109, 802, 958)
+  276.1s    ⚠ posible desborde: (11.93, 'c num', '3', 31, 106, 956, 1112)
+  276.1s    ⚠ posible desborde: (21.07, 'paso', '1Prenda', 36, 966, 509, 733)
+  276.1s    ⚠ posible desborde: (21.07, 'paso', '2Talle', 31, 961, 744, 968)
+  276.1s    🧐 video (ronda 1): 9.41/10 — falla: legible@30.3, ilustra@0.3
+  276.1s       gancho_titular 1 · ritmo 1 · sin_repetir 1 · variedad 1 · legible 9 · ilustra 9 · lleno 10
+  276.1s       - 0.3s: Cambiar la remera y el texto 'Compraba a ojo' por la plantilla de 'Una dueña de local' para ilustrar el inicio.
+  276.1s       - 30.3s: Modificar el texto de la celda de la derecha para que no se corte y diga 'cierra' completo.
+  276.1s    Me quedo con la versión de 9.41/10
+  276.1s [38;2;139;44;255m●[0m [6/6] Guardando caption, créditos e historial…
+  278.2s    Historial guardado en GitHub.
+  278.2s 
+  278.2s ✅ Listo en 278 s · 39.0 s de reel
+  278.2s    /home/mortamc/Downloads/job/reels/Qué talle se vende de verdad/Qué talle se vende de verdad.mp4
+  278.2s    Caption: /home/mortamc/Downloads/job/reels/Qué talle se vende de verdad/caption.txt
+  278.2s    Opus: 4 llamadas (≈ USD 0.41 de límite del plan)
+  278.2s 
+  278.2s ━━━ Reel 2 de 2 ━━━
+  278.2s [38;2;139;44;255m●[0m [1/6] Escribiendo el guion con FreeLLMAPI…
+  328.4s    Tema: Ferreterías: un día antes y después de usar planillas digitales hechas para el rubro (presupuestos, stock, lista de precios y caja)
+  328.4s    Gancho: Presupuesto de obra con calculadora y birome, ¿te suena?
+  328.4s    Llamado: comentario
+  328.4s    Formato: antes-despues · estilo visual: neon · 125 palabras
+  328.4s [38;2;139;44;255m●[0m [2/6] Grabando la voz con GGNarrator (Puck)…
+  328.8s    GGNarrator falló (401); grabo con Gemini TTS directo…
+  360.6s    40.1 s de locución
+  360.6s [38;2;139;44;255m●[0m [2/6] Reutilizo la voz que ya estaba grabada…
+  360.6s    40.1 s de locución
+  360.6s [38;2;139;44;255m●[0m [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
+  375.1s [38;2;139;44;255m●[0m [4/6] Diseñando las escenas animadas con FreeLLMAPI…
+  524.5s    (escenas: escena 3 (ticket): «Lista del albañil | a mano» tiene 26 caracteres, máximo 24; escenas 19 y 20 usan las dos «titular»: cambiá una por otra plantilla (nunca la misma dos veces seguidas); reintento)
+  524.5s    (escenas: escena 4 (celdas): «Lista de precios | estado» tiene 25 caracteres, máximo 24; reintento)
+  524.5s    21 escenas (llm): titular, objeto, titular, ticket, celdas, objeto, chat, objeto, titular, objeto, antes_despues, objeto, flujo, antes_despues, celdas, titular, ticket, grafico, titular, dato, titular
+  524.5s [38;2;139;44;255m●[0m [5/6] Armando el video (cortes, placa final, música, subtítulos)…
+  593.3s    Render de 1232 cuadros en 48 s
+  593.3s    ⚠ posible desborde: (9.6, 'hoja', 'AB1ProductoPrecio2Cementosin a', 36, 972, 580, 1131)
+  593.3s    ⚠ posible desborde: (9.6, 'c cabc num', '', 38, 111, 599, 666)
+  593.3s    ⚠ posible desborde: (9.6, 'c num', '1', 39, 114, 665, 820)
+  593.3s    ⚠ posible desborde: (19.87, 'ad antes', '\n  \n  \n  AntesBirome, calculad', 34, 967, 494, 851)
+  593.3s    ⚠ posible desborde: (19.87, 'ad ahora', '\n  \n  \n  AhoraPlanillas digita', 41, 974, 860, 1218)
+  593.3s    ⚠ posible desborde: (25.73, 'ad antes', '\n  \n  \n  AntesCemento a precio', 33, 966, 494, 851)
+  593.3s    🧐 video (ronda 1): 10.0/10 — pasa todos los chequeos
+  593.3s       gancho_titular 1 · ritmo 1 · sin_repetir 1 · variedad 1 · legible 10 · ilustra 10 · lleno 10
+  593.3s    Me quedo con la versión de 10.0/10
+  593.3s [38;2;139;44;255m●[0m [6/6] Guardando caption, créditos e historial…
+  595.4s    Historial guardado en GitHub.
+  595.4s 
+  595.4s ✅ Listo en 317 s · 41.1 s de reel
+  595.4s    /home/mortamc/Downloads/job/reels/Tu ferretería, antes y después/Tu ferretería, antes y después.mp4
+  595.4s    Caption: /home/mortamc/Downloads/job/reels/Tu ferretería, antes y después/caption.txt
+  595.4s    Opus: 5 llamadas (≈ USD 0.54 de límite del plan)

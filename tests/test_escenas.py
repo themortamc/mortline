@@ -32,3 +32,6 @@ print("gancho OK")
 # Misma plantilla dos veces seguidas: el validador lo marca (el crítico lo resta siempre).
 assert any("seguidas" in p for p in _problemas([_ok[0], {**_ok[0], "desde": _ok[1]["desde"]}], _pal, 4.0, ""))
 assert not any("seguidas" in p for p in _problemas(_ok, _pal, 4.0, ""))
+# 2026-12-08: celdas de hasta 32 y ticket de hasta 28 caracteres se ven bien (medido en neon y planilla); más que eso no.
+from mortline.escenas import MAX_CHARS
+assert MAX_CHARS["celdas"] == 32 and MAX_CHARS["ticket"] == 28

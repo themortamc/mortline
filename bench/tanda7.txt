@@ -1,0 +1,113 @@
+    0.1s 
+    0.1s ━━━ Reel 1 de 2 ━━━
+    0.1s [38;2;139;44;255m●[0m [1/6] Escribiendo el guion con FreeLLMAPI…
+   67.6s    Tema: Barberías y peluquerías: la paradoja de que te escriban a vos y le compren a otro, y el catálogo web con pedidos que llegan armados al WhatsApp
+   67.6s    Gancho: Te piden la cera a vos y la compran enfrente.
+   67.6s    Llamado: whatsapp
+   67.6s    Formato: paradoja · estilo visual: editorial · 121 palabras
+   67.6s [38;2;139;44;255m●[0m [2/6] Grabando la voz con GGNarrator (Puck)…
+   68.0s    GGNarrator falló (401); grabo con Gemini TTS directo…
+   91.5s    37.7 s de locución
+   91.5s [38;2;139;44;255m●[0m [2/6] Reutilizo la voz que ya estaba grabada…
+   91.5s    37.7 s de locución
+   91.5s [38;2;139;44;255m●[0m [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
+  105.4s [38;2;139;44;255m●[0m [4/6] Diseñando las escenas animadas con FreeLLMAPI…
+  116.7s    (escenas: escena 2 dura 7.9 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 27; escena 5 dura 4.9 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 65; escena 6 dura 6.3 s (m; reintento)
+  116.7s    (escenas: escena 3 dura 5.3 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 35; escena 5 dura 4.2 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 62; escena 10 dura 4.0 s (; reintento)
+  116.7s    14 escenas (llm): titular, chat, titular, titular, titular, titular, titular, objeto, flujo, objeto, mito, ticket, titular, dato
+  116.7s [38;2;139;44;255m●[0m [5/6] Armando el video (cortes, placa final, música, subtítulos)…
+  172.9s    Render de 1161 cuadros en 32 s
+  172.9s    ⚠ posible desborde: (10.73, 'pal', 'Otro:', 37, 322, 801, 942)
+  172.9s    ⚠ posible desborde: (16.03, 'pal', 'Ya', 30, 157, 1013, 1150)
+  172.9s    ⚠ posible desborde: (18.93, 'pal hl', 'Vidriera', 14, 546, 937, 1108)
+  172.9s    ⚠ posible desborde: (18.93, 'pal', 'tapada.', 537, 967, 939, 1088)
+  172.9s    ⚠ posible desborde: (31.4, 'mc mito', '\n  MitoVender exige estar en e', 38, 963, 525, 838)
+  172.9s    ⚠ posible desborde: (31.4, 'mc verdad', 'Verdadmostrador todo el día.', 44, 970, 853, 1185)
+  172.9s    🧐 video (ronda 1): 7.06/10 — falla: sin_repetir, legible@7.5, legible@31.4, legible@35.8, ilustra@7.5, ilustra@13.1, ilustra@31.4, ilustra@35.8, lleno@7.5, lleno@35.8
+  172.9s       gancho_titular 1 · ritmo 1 · sin_repetir 0 · variedad 1 · legible 7 · ilustra 6 · lleno 8
+  172.9s       - En el segundo 8.8 se repite la plantilla anterior: usá otra.
+  172.9s       - En el segundo 11.1 se repite la plantilla anterior: usá otra.
+  172.9s       - En el segundo 14.0 se repite la plantilla anterior: usá otra.
+  172.9s       - En el segundo 16.9 se repite la plantilla anterior: usá otra.
+  172.9s       - Minuto 7.5: El texto se mezcla con la frase 'mano Vibra el celular...'. Cambiar texto a '¿Tenés la cera mate?'
+  172.9s [38;2;139;44;255m●[0m [4/6] Rehago las escenas con los arreglos del crítico (ronda 2)…
+  199.0s    (escenas: escenas 3 y 4 usan las dos «objeto»: cambiá una por otra plantilla (nunca la misma dos veces seguidas); escenas 4 y 5 usan las dos «objeto»: cambiá una por otra plantilla (nunca la misma dos veces seg; reintento)
+  199.0s    (escenas: escena 0 (el gancho): tiene que ser «titular» con 1 o 2 líneas de máximo 18 caracteres, la idea del gancho en letras gigantes (sumale un objeto 3D si querés); escenas 2 y 3 usan las dos «titular»: cam; reintento)
+  199.0s    14 escenas (llm): titular, chat, objeto, titular, titular, titular, mito, titular, flujo, titular, titular, objeto, ticket, dato
+  427.6s    Render de 1161 cuadros en 32 s
+  427.6s    ⚠ posible desborde: (10.73, 'pal', 'Otro:', 39, 322, 801, 941)
+  427.6s    ⚠ posible desborde: (13.47, 'pal', 'una', 776, 967, 813, 942)
+  427.6s    ⚠ posible desborde: (13.47, 'pal', 'manda', 611, 970, 938, 1074)
+  427.6s    ⚠ posible desborde: (16.03, 'pal', 'Contestás', 40, 468, 817, 934)
+  427.6s    ⚠ posible desborde: (16.03, 'pal', 'Ya', 32, 158, 926, 1063)
+  427.6s    ⚠ posible desborde: (18.93, 'mc mito', '\n  MitoVidriera tapada.', 38, 963, 568, 795)
+  427.6s    🧐 video (ronda 2): 7.94/10 — falla: sin_repetir, legible@0.3, legible@2.0, ilustra@0.3, ilustra@2.0, ilustra@13.5, ilustra@22.0
+  427.6s       gancho_titular 1 · ritmo 1 · sin_repetir 0 · variedad 1 · legible 8 · ilustra 6 · lleno 10
+  427.6s       - En el segundo 11.5 se repite la plantilla anterior: usá otra.
+  427.6s       - En el segundo 14.0 se repite la plantilla anterior: usá otra.
+  427.6s       - En el segundo 27.2 se repite la plantilla anterior: usá otra.
+  427.6s       - Segundo 0.3: corregir texto 'Pidenen frente' a 'Te piden la cera'.
+  427.6s       - Segundo 2.0: cambiar texto 'Piden en frente. Vos cortas.' por 'enfrente'.
+  427.6s [38;2;139;44;255m●[0m [4/6] Rehago las escenas con los arreglos del crítico (ronda 3)…
+  440.8s    (escenas: escena 2 dura 5.0 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 27; escena 7 dura 4.2 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 82; escena 10 dura 5.1 s (; reintento)
+  440.8s    (escenas: escena 2 dura 5.0 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 27; reintento)
+  440.8s    13 escenas (llm): titular, chat, objeto, objeto, objeto, titular, mito, titular, flujo, objeto, objeto, titular, dato
+  667.6s    Render de 1161 cuadros en 32 s
+  667.6s    ⚠ posible desborde: (16.03, 'pal', 'Contestás', 40, 481, 814, 934)
+  667.6s    ⚠ posible desborde: (16.03, 'pal', 'Ya', 39, 168, 926, 1066)
+  667.6s    ⚠ posible desborde: (18.93, 'mc mito', '\n  MitoVidriera tapada', 38, 963, 568, 795)
+  667.6s    ⚠ posible desborde: (18.93, 'mc verdad', 'VerdadNadie ve sin preguntarte', 43, 970, 811, 1142)
+  667.6s    🧐 video (ronda 3): 7.65/10 — falla: sin_repetir, legible@0.3, legible@2.0, legible@8.2, legible@10.8, legible@16.0, legible@18.9, lleno@18.9
+  667.6s       gancho_titular 1 · ritmo 1 · sin_repetir 0 · variedad 1 · legible 4 · ilustra 10 · lleno 9
+  667.6s       - En el segundo 8.8 se repite la plantilla anterior: usá otra.
+  667.6s       - En el segundo 11.1 se repite la plantilla anterior: usá otra.
+  667.6s       - En el segundo 29.4 se repite la plantilla anterior: usá otra.
+  667.6s       - Segundo 0.3: Modificar el texto para que no se encime con la frase 'en frente' desvanecida en el fondo.
+  667.6s       - Segundo 2.0: Ajustar el espaciado del texto 'Te piden la cera en frente' para evitar superposiciones.
+  667.6s    Me quedo con la versión de 7.94/10
+  667.6s [38;2;139;44;255m●[0m [6/6] Guardando caption, créditos e historial…
+  669.6s    Historial guardado en GitHub.
+  669.6s 
+  669.6s ✅ Listo en 669 s · 38.7 s de reel
+  669.6s    /home/mortamc/Downloads/job/reels/Barberías que pierden ventas por WhatsApp/Barberías que pierden ventas por WhatsApp.mp4
+  669.6s    Caption: /home/mortamc/Downloads/job/reels/Barberías que pierden ventas por WhatsApp/caption.txt
+  669.6s    Opus: 2 llamadas (≈ USD 0.19 de límite del plan)
+  669.6s 
+  669.6s ━━━ Reel 2 de 2 ━━━
+  669.6s [38;2;139;44;255m●[0m [1/6] Escribiendo el guion con FreeLLMAPI…
+  732.8s    Tema: Gimnasios: 3 errores al vender suplementos por WhatsApp, y la demo sin pagar del catálogo web con sus propios productos en 24 a 72 horas
+  732.8s    Gancho: Tres errores que te dejan la proteína juntando polvo.
+  732.8s    Llamado: guardar
+  732.8s    Formato: top3-errores · estilo visual: palitos · 122 palabras
+  732.8s [38;2;139;44;255m●[0m [2/6] Grabando la voz con GGNarrator (Puck)…
+  733.2s    GGNarrator falló (401); grabo con Gemini TTS directo…
+  766.5s    42.5 s de locución
+  766.5s [38;2;139;44;255m●[0m [2/6] Reutilizo la voz que ya estaba grabada…
+  766.5s    42.5 s de locución
+  766.5s [38;2;139;44;255m●[0m [3/6] Sincronizando subtítulos palabra por palabra (Whisper)…
+  780.2s [38;2;139;44;255m●[0m [4/6] Diseñando las escenas animadas con FreeLLMAPI…
+  788.9s    (escenas: escena 0 dura 3.5 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 8; escena 1 dura 3.8 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 16; escena 2 (objeto): «El ; reintento)
+  788.9s    (escenas: escena 3 dura 3.7 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 24; escena 4 dura 3.7 s (máximo 3 s): agregá una escena nueva que arranque en la palabra 36; escena 6: «Precio marz; reintento)
+  788.9s    20 escenas (llm): titular, titular, titular, titular, mito, titular, objeto, titular, titular, objeto, titular, titular, objeto, titular, objeto, titular, titular, titular, grafico, titular
+  788.9s [38;2;139;44;255m●[0m [5/6] Armando el video (cortes, placa final, música, subtítulos)…
+ 1018.5s    Render de 1306 cuadros en 34 s
+ 1018.5s    ⚠ posible desborde: (3.2, 'pal hl', 'juntando', 30, 576, 890, 1041)
+ 1018.5s    ⚠ posible desborde: (21.0, 'pal', 'perdidos', 559, 968, 976, 1089)
+ 1018.5s    ⚠ posible desborde: (31.8, 'pal', 'propios', 38, 364, 970, 1079)
+ 1018.5s    ⚠ posible desborde: (36.33, 'pal hl', 'pruebes', 35, 478, 955, 1098)
+ 1018.5s    ⚠ posible desborde: (41.17, 'pal', 'Para', 30, 244, 971, 1076)
+ 1018.5s    🧐 video (ronda 1): 9.41/10 — falla: sin_repetir, ilustra@1.6
+ 1018.5s       gancho_titular 1 · ritmo 1 · sin_repetir 0 · variedad 1 · legible 10 · ilustra 9 · lleno 10
+ 1018.5s       - En el segundo 1.9 se repite la plantilla anterior: usá otra.
+ 1018.5s       - En el segundo 3.5 se repite la plantilla anterior: usá otra.
+ 1018.5s       - En el segundo 5.4 se repite la plantilla anterior: usá otra.
+ 1018.5s       - En el segundo 15.4 se repite la plantilla anterior: usá otra.
+ 1018.5s       - En el segundo 21.3 se repite la plantilla anterior: usá otra.
+ 1018.5s    Me quedo con la versión de 9.41/10
+ 1018.5s [38;2;139;44;255m●[0m [6/6] Guardando caption, créditos e historial…
+ 1020.4s    Historial guardado en GitHub.
+ 1020.4s 
+ 1020.4s ✅ Listo en 351 s · 43.5 s de reel
+ 1020.4s    /home/mortamc/Downloads/job/reels/Suplementos en tu gimnasio 3 errores/Suplementos en tu gimnasio 3 errores.mp4
+ 1020.4s    Caption: /home/mortamc/Downloads/job/reels/Suplementos en tu gimnasio 3 errores/caption.txt
+ 1020.4s    Opus: 2 llamadas (≈ USD 0.17 de límite del plan)

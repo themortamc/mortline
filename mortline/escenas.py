@@ -24,7 +24,7 @@ PLANTILLAS = {
     "objeto": (1, 2, "sparkles"),    # objeto 3D grande que flota y gira + 1 o 2 líneas cortas
 }
 MAX_CHARS = {"objeto": 26, "titular": 28, "pasos": 26, "flujo": 22, "dato": 28, "chat": 34, "grafico": 22,
-             "mito": 40, "antes_despues": 40, "ticket": 24, "celdas": 24}
+             "mito": 40, "antes_despues": 40, "ticket": 28, "celdas": 32}
 ALIAS = {"titulo": "titular", "texto": "titular", "paso": "pasos", "dato": "dato", "datos": "dato", "numero": "dato",
          "número": "dato", "flujos": "flujo", "graficos": "grafico", "gráfico": "grafico", "barras": "grafico",
          "whatsapp": "chat", "conversacion": "chat", "antes-despues": "antes_despues", "antesdespues": "antes_despues",
