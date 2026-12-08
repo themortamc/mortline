@@ -1101,6 +1101,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Cuotas de gimnasio en un cuaderno",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-07_2334_gimnasios-historia-de-un-dueno-tipo-que-llevaba-"
+    },
+    {
+      "fecha": "2026-12-07T23:55:29",
+      "combo": "indumentaria/pos/antes-despues",
+      "tema": "Locales de ropa e indumentaria: un día antes y después de tener un sistema de registro de ventas y un panel de ventas",
+      "gancho": "¿Cerrás el sábado sin saber qué remera se vendió más?",
+      "titulo": "Ventas de indumentaria: antes y después",
+      "cta": "guardar",
+      "voz": "",
+      "clips": [],
+      "duracion": 36.18,
+      "estilo": "animado",
+      "estilo_visual": "cuaderno",
+      "formato": "antes-despues",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Ventas de indumentaria antes y después",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-07_2351_locales-de-ropa-e-indumentaria-un-dia-antes-y-de"
     }
   ]
 }
