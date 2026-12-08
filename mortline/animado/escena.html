@@ -291,13 +291,13 @@ titular(d,dur){
 objeto(d,dur){
   const z=div("zona","",RA);
   const caja=div("","",z);caja.style.cssText="display:flex;flex-direction:column;align-items:center;perspective:900px";
-  const img=d.obj3d?`<img class="obj3d" src="${d.obj3d}" style="width:520px;height:520px">`:`<div class="badge"><div class="i">${icono(d.icono,"sparkles")}</div></div>`;
+  const img=d.obj3d?`<img class="obj3d" src="${d.obj3d}" style="width:440px;height:440px">`:`<div class="badge"><div class="i">${icono(d.icono,"sparkles")}</div></div>`;
   const ob=div("",img,caja);
   const so=div("sombra3d","",caja);so.style.width="380px";
   const o3=ob.querySelector(".obj3d");
   const cont=div("","",z);cont.style.cssText="width:900px;display:flex;flex-direction:column;align-items:center;margin-top:14px";
   const ws=[];
-  (d.textos||[]).slice(0,2).forEach((t,i,a)=>{const l=div("linea","",cont);ws.push(...palabras(l,t,d.resaltar,i===a.length-1));ajustar(l,820,150,a.length===1?128:104,46)});
+  (d.textos||[]).slice(0,2).forEach((t,i,a)=>{const l=div("linea","",cont);ws.push(...palabras(l,t,d.resaltar,i===a.length-1));ajustar(l,880,140,a.length===1?132:112,64)});  // rótulo legible en el celular: mínimo 64 px
   return {el:z,upd(lt){
     const p=spring(lt,170,14);
     ob.style.transform=`translateY(${(1-p)*-220+10*Math.sin(lt*2.4)}px) scale(${.4+.6*p})`;
@@ -713,6 +713,8 @@ let ESC=[],PL=null,RA=null;
 // red de seguridad para todas las plantillas: el texto que no entra en su caja (se cortaría o se encimaría
 // con la columna de al lado) se achica hasta entrar. Las plantillas ya ajustan; esto ataja lo que se les escapa.
 function encajar(raiz){
+  // si el contenido se pasa de la zona (800 px de alto), se achica entero: si no, baja y se encima con los subtítulos
+  raiz.querySelectorAll(".zona").forEach(z=>{const h=z.scrollHeight;if(h>z.clientHeight+2)z.style.zoom=(z.clientHeight/h).toFixed(3)});
   raiz.querySelectorAll(".linea,.t,.tx,.et,.tit,.burb,.num,.a,.b,.cab,.tot,.mc,.ad,.etq").forEach(el=>{
     if(!el.clientWidth)return;
     let px=parseFloat(getComputedStyle(el).fontSize),n=0;

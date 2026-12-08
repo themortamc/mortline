@@ -131,8 +131,8 @@ def _validar_esquema(d, palabras, dur_voz: float, brief: str = "", estricto: boo
     """Valida el JSON del modelo contra el esquema y los tiempos. Corrige lo menor; falla en lo grave."""
     iconos = set(animado.iconos_disponibles())
     esc = d.get("escenas") if isinstance(d, dict) else None
-    if not isinstance(esc, list) or not 4 <= len(esc) <= 20:
-        raise EscenasError("tiene que haber entre 4 y 20 escenas")
+    if not isinstance(esc, list) or not 4 <= len(esc) <= 24:  # 45 s con escenas de ≤3 s piden hasta ~22
+        raise EscenasError("tiene que haber entre 4 y 24 escenas")
     out, previo = [], -1
     for i, e in enumerate(esc):
         if not isinstance(e, dict):

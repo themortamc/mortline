@@ -102,7 +102,7 @@ VISUAL = {
                      card="#FFFFFF", cardb="#C6C9CE", cli="#F1F3F4", track="#E3E5E8",
                      rc="8px", bw="2px", sh="0 6px 18px rgba(32,33,36,.14)", df="PoppinsS", bf="SpaceX", dpeso="600",
                      mov=dict(tipo="borrado", y=0, giro=0)),
-    "neon": dict(esc=0.72, bg="#070B1C", fg="#F3FBFF", mut="#7FD9F0", acc="#00E5FF", onacc="#06101C", hl="#FF3CAC",
+    "neon": dict(esc=0.85, bg="#070B1C", fg="#F3FBFF", mut="#7FD9F0", acc="#00E5FF", onacc="#06101C", hl="#FF3CAC",
                  card="rgba(0,229,255,.06)", cardb="#00E5FF", cli="rgba(0,229,255,.12)", track="rgba(0,229,255,.18)",
                  rc="14px", bw="3px", sh="0 0 28px rgba(0,229,255,.55)", df="BungeeX", bf="PoppinsM", dpeso="400",
                  mov=dict(tipo="parpadeo", y=0, giro=0)),
