@@ -1325,6 +1325,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Qué talle se vende de verdad",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0507_locales-de-ropa-e-indumentaria-historia-de-una-d"
+    },
+    {
+      "fecha": "2026-12-08T05:16:06",
+      "combo": "ferreterias/planillas/antes-despues",
+      "tema": "Ferreterías: un día antes y después de usar planillas digitales hechas para el rubro (presupuestos, stock, lista de precios y caja)",
+      "gancho": "Presupuesto de obra con calculadora y birome, ¿te suena?",
+      "titulo": "Tu ferretería, antes y después",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 41.06,
+      "estilo": "animado",
+      "estilo_visual": "neon",
+      "formato": "antes-despues",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Tu ferretería, antes y después",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0511_ferreterias-un-dia-antes-y-despues-de-usar-plani"
     }
   ]
 }
