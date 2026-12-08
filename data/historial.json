@@ -1117,6 +1117,22 @@
       "formato": "antes-despues",
       "carpeta": "/home/mortamc/Downloads/job/reels/Ventas de indumentaria antes y después",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-07_2351_locales-de-ropa-e-indumentaria-un-dia-antes-y-de"
+    },
+    {
+      "fecha": "2026-12-08T00:07:11",
+      "combo": "ferreterias/catalogo/mito-verdad",
+      "tema": "Ferreterías: el mito de que el cliente de ferretería no compra por internet, y el catálogo web con pedidos que llegan armados al WhatsApp",
+      "gancho": "\"Mi cliente no compra por internet\", dice el ferretero.",
+      "titulo": "Ferretería: pedidos armados por WhatsApp",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 41.3,
+      "estilo": "animado",
+      "estilo_visual": "editorial",
+      "formato": "mito-verdad",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Ferretería pedidos armados por WhatsApp",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0001_ferreterias-el-mito-de-que-el-cliente-de-ferrete"
     }
   ]
 }
