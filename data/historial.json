@@ -1309,6 +1309,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/Suplementos en tu gimnasio 3 errores",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0432_gimnasios-3-errores-al-vender-suplementos-por-wh"
+    },
+    {
+      "fecha": "2026-12-08T05:10:49",
+      "combo": "indumentaria/pos/cliente-tipo",
+      "tema": "Locales de ropa e indumentaria: historia de una dueña tipo que compraba la temporada a ojo, y el sistema de registro de ventas con panel para saber qué talle sale de verdad",
+      "gancho": "Una dueña de local de ropa compraba a ojo.",
+      "titulo": "¿Qué talle se vende de verdad?",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 39.02,
+      "estilo": "animado",
+      "estilo_visual": "planilla",
+      "formato": "cliente-tipo",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Qué talle se vende de verdad",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0507_locales-de-ropa-e-indumentaria-historia-de-una-d"
     }
   ]
 }
