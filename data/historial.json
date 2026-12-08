@@ -1341,6 +1341,22 @@
       "formato": "antes-despues",
       "carpeta": "/home/mortamc/Downloads/job/reels/Tu ferretería, antes y después",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0511_ferreterias-un-dia-antes-y-despues-de-usar-plani"
+    },
+    {
+      "fecha": "2026-12-08T05:23:03",
+      "combo": "distribuidoras/catalogo/dato-sorprendente",
+      "tema": "Distribuidoras y mayoristas: los clientes arman el pedido de noche, cuando la distribuidora ya cerró, y el catálogo web hace que el pedido llegue armado al WhatsApp",
+      "gancho": "Tus clientes te hacen el pedido cuando vos ya cerraste.",
+      "titulo": "Pedidos mayoristas después de hora",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 42.7,
+      "estilo": "animado",
+      "estilo_visual": "pop",
+      "formato": "dato-sorprendente",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Pedidos mayoristas después de hora",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0518_distribuidoras-y-mayoristas-los-clientes-arman-e"
     }
   ]
 }
