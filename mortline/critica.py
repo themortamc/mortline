@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -16,53 +17,105 @@ import requests
 from . import llm
 from .config import GEMINI_URL, Config
 
-UMBRAL_GUION = 8.5
-UMBRAL_VIDEO = 8.0
-NOTA_MINIMA = 4.5  # debajo de esto el reel se descarta y se hace otro con tema nuevo (hasta 2 veces)
+UMBRAL_GUION = 9.0   # notas objetivas: % de chequeos que pasan × 10; un reel sin fallas saca 10
+UMBRAL_VIDEO = 9.0
+NOTA_MINIMA = 6.0  # debajo de esto el reel se descarta y se hace otro con tema nuevo (hasta 2 veces)
 
-RUBRICA_GUION = """Sos el editor más exigente de un canal de shorts con millones de vistas. Puntuás de 1 a 10 sin regalar
-nada: 9-10 = está al nivel de los shorts más virales del mundo; 7 = correcto pero olvidable; 5 = la gente swipea.
-Criterios (cada uno 1-10):
-- gancho: la primera frase se entiende en 1 segundo y obliga a quedarse (paradoja, dato absurdo pero real,
-  algo que le pasa al espectador). Nada de "Hola", "Hoy te cuento", ni preguntas genéricas.
-- tension: cada frase abre una pregunta nueva o sube la apuesta; hay escalada y un giro; no hay relleno ni frases
-  que valgan para cualquier tema.
-- claridad: una sola idea central, explicada con algo concreto o una analogía cotidiana; se entiende sin conocer el tema.
-- remate: el final paga lo que prometió el gancho, con una vuelta corta o irónica; el llamado es uno solo y breve.
-- voz: suena hablado y natural para la audiencia del brief (no leído, no publicitario, sin frases de IA).
-- compartible: alguien lo mandaría a un amigo o lo guardaría.
-- fidelidad: respeta el brief y el pedido (no inventa datos, cifras ni testimonios).
-"puntaje" = promedio. "arreglos": 2 a 5 cambios concretos y accionables (qué frase, qué poner en su lugar).
-Respondé SOLO JSON: {"criterios": {"gancho": n, ...}, "puntaje": n, "veredicto": "una línea", "arreglos": ["..."]}"""
+# Lista de control, no gusto: cada ítem se cumple o no. Lo medible lo chequea el código; el modelo solo responde
+# preguntas de sí/no que se pueden verificar leyendo el texto o mirando el cuadro.
+PREGUNTAS_GUION = {
+    "gancho_concreto": "¿La primera frase tiene una cifra, una contradicción o una situación concreta que vive el espectador?",
+    "una_idea": "¿Todas las frases (menos el llamado final) tratan la misma idea central?",
+    "ejemplo": "¿Hay al menos un ejemplo concreto o una comparación con algo cotidiano?",
+    "sin_relleno": "¿Cada frase aporta algo nuevo (un dato, paso o consecuencia) y ninguna repite otra con otras palabras?",
+    "remate": "¿La frase anterior al llamado responde o cierra lo que planteó la primera frase?",
+    "un_llamado": "¿Hay exactamente un llamado a la acción y está en la última frase?",
+    "fiel": "¿Todas las cifras, nombres y testimonios están en el brief o el pedido, o son de conocimiento general?",
+}
+RUBRICA_GUION = ("Revisás un guion de short con una lista de control. Respondé cada pregunta con true o false según se "
+                 "cumpla literalmente; no opines de calidad ni de gusto.\n"
+                 + "\n".join(f"- {k}: {q}" for k, q in PREGUNTAS_GUION.items())
+                 + '\nPara cada false, un arreglo concreto (qué frase cambiar y por cuál).\n'
+                 'Respondé SOLO JSON: {"checks": {"gancho_concreto": true, ...}, "arreglos": ["..."]}')
 
-RUBRICA_VIDEO = """Sos director de edición de un canal de shorts animados con millones de vistas (nivel Kurzgesagt,
-Zack D. Films, Johnny Harris en vertical). Te paso cuadros de un reel vertical en orden (con su segundo) y el guion.
-Puntuás de 1 a 10 sin regalar nada (9-10 = indistinguible de un short viral profesional).
-Criterios (cada uno 1-10):
-- gancho_visual: el primer cuadro frena el scroll (texto grande, contraste, una idea).
-- legibilidad: todo el texto se lee en un celular, nada cortado, tapado ni encimado con los subtítulos.
-- ilustra: cada cuadro muestra literalmente lo que se dice en ese momento (no decoración genérica).
-- variedad: cambia la composición entre cortes; no parece la misma plantilla repetida.
-- acabado: jerarquía, alineación, márgenes y colores de nivel profesional.
-- edicion: ritmo de cortes y movimiento (se nota cámara/entradas), cierre limpio.
-"puntaje" = promedio. "arreglos": 2 a 5 cambios concretos para las ESCENAS (qué segundo, qué plantilla o texto
-usar en su lugar; textos más cortos; qué ilustrar). No pidas cambios de voz ni de guion.
-Respondé SOLO JSON: {"criterios": {"gancho_visual": n, ...}, "puntaje": n, "veredicto": "una línea", "arreglos": ["..."]}"""
+PREGUNTAS_CUADRO = {
+    "legible": "todo el texto entra completo en el cuadro: no está cortado por un borde ni encimado con otro texto o con los subtítulos",
+    "ilustra": "lo que se ve (objeto, número, palabra o ícono principal) corresponde a algo de lo que se dice en ese momento",
+    "lleno": "hay un elemento principal claro que ocupa al menos un tercio del cuadro (no está casi vacío)",
+}
+RUBRICA_VIDEO = ("Revisás cuadros de un reel vertical (en orden, con su segundo arriba a la izquierda) con una lista de control. "
+                 "Para cada cuadro chequeá:\n" + "\n".join(f"- {k}: {q}" for k, q in PREGUNTAS_CUADRO.items())
+                 + "\nLos subtítulos de abajo no cuentan como texto cortado si se leen enteros. No opines de estilo ni de gusto.\n"
+                 "Listá en cada clave los segundos de los cuadros que NO cumplen (lista vacía si todos cumplen) y un arreglo "
+                 "concreto por falla para las ESCENAS (qué segundo, qué texto o plantilla poner). No pidas cambios de voz ni de guion.\n"
+                 'Respondé SOLO JSON: {"fallas": {"legible": [], "ilustra": [], "lleno": []}, "arreglos": ["..."]}')
+
+SALUDOS = re.compile(r"^(hola|buen[oa]s|hoy (te|les|vamos)|en este video|bienvenid)", re.I)
+FRASES_IA = ("en el mundo de", "no es solo", "sumergite", "sumérgete", "descubrí cómo", "en resumen", "clave del éxito",
+             "llevá tu negocio al siguiente nivel", "imaginá un mundo")
 
 
-def _puntaje(d: dict) -> float:
-    try:
-        return float(d.get("puntaje") or sum(d["criterios"].values()) / len(d["criterios"]))
-    except (KeyError, TypeError, ValueError, ZeroDivisionError):
-        return 0.0
+def _resultado(checks: dict[str, bool], arreglos: list[str]) -> dict:
+    """Nota = % de chequeos que pasan × 10: objetiva y alcanzable (todo bien = 10)."""
+    fallan = [k for k, v in checks.items() if not v]
+    return {"criterios": {k: int(bool(v)) for k, v in checks.items()},
+            "puntaje": round(10 * (len(checks) - len(fallan)) / max(1, len(checks)), 2),
+            "veredicto": "falla: " + ", ".join(fallan) if fallan else "pasa todos los chequeos",
+            "arreglos": arreglos}
+
+
+def chequeos_guion(datos: dict) -> tuple[dict[str, bool], list[str]]:
+    """Lo medible del guion, sin modelo."""
+    from .guion import RANGO_PALABRAS, contar_palabras
+    textos = [e["texto"] for e in datos["escenas"]]
+    frases = [f for f in re.split(r"(?<=[.!?¿¡])\s+", " ".join(textos)) if f.strip()]
+    primera = frases[0] if frases else ""
+    n = contar_palabras(datos)
+    largas = [f for f in frases if len(re.findall(r"\w+", f)) > 22]
+    ia = [x for x in FRASES_IA if x in " ".join(textos).lower()]
+    checks = {"gancho_corto": len(re.findall(r"\w+", primera)) <= 14,
+              "gancho_sin_saludo": not SALUDOS.match(primera.strip(" ¿¡")),
+              "frases_cortas": not largas,
+              "sin_frases_ia": not ia,
+              "largo": RANGO_PALABRAS[0] - 6 <= n <= RANGO_PALABRAS[1] + 6}
+    arreglos = ([f"La primera frase tiene más de 14 palabras: acortala a una idea («{primera}»)."] * (not checks["gancho_corto"])
+                + ["Sacá el saludo o la introducción del arranque: empezá directo con el dato."] * (not checks["gancho_sin_saludo"])
+                + [f"Partí esta frase en dos (más de 22 palabras): «{f}»" for f in largas[:2]]
+                + [f"Sacá la frase hecha «{x}»." for x in ia]
+                + [f"Tiene {n} palabras; tiene que quedar entre {RANGO_PALABRAS[0]} y {RANGO_PALABRAS[1]}."] * (not checks["largo"]))
+    return checks, arreglos
 
 
 def guion(cfg: Config, datos: dict, brief: str, pedido: str) -> dict:
+    checks, arreglos = chequeos_guion(datos)
     texto = "\n".join(f"{i + 1}. {e['texto']}" for i, e in enumerate(datos["escenas"]))
     d = llm.chat_json(cfg, RUBRICA_GUION + "\n\nBrief:\n" + brief,
-                      f"Pedido: {pedido}\nTítulo en pantalla: {datos.get('titulo', '')}\n\nGuion:\n{texto}", temperature=0.2)
-    d["puntaje"] = round(_puntaje(d), 2)
-    return d
+                      f"Pedido: {pedido}\nTítulo en pantalla: {datos.get('titulo', '')}\n\nGuion:\n{texto}", temperature=0)
+    resp = d.get("checks") or {}
+    checks.update({k: resp.get(k) is True for k in PREGUNTAS_GUION})
+    return _resultado(checks, arreglos + [str(a) for a in d.get("arreglos") or []])
+
+
+def chequeos_escenas(visuales: list[dict], tramos: list[tuple[float, float]], fin_voz: float) -> tuple[dict[str, bool], list[str]]:
+    """Lo medible del armado visual, sin modelo: gancho, ritmo y variedad."""
+    pl = [v["plantilla"] for v in visuales]
+    largas = [round(a, 1) for a, b in tramos if a < fin_voz - 0.4 and min(b, fin_voz) - a > 4.0]
+    repes = [round(tramos[i][0], 1) for i in range(1, len(pl)) if pl[i] == pl[i - 1]]
+    checks = {"gancho_titular": bool(pl) and pl[0] == "titular",
+              "ritmo": not largas,
+              "sin_repetir": not repes,
+              "variedad": len(set(pl)) >= min(4, len(pl))}
+    arreglos = (["La escena 0 tiene que ser «titular»."] * (not checks["gancho_titular"])
+                + [f"La escena del segundo {t} dura más de 4 s: partila en dos." for t in largas]
+                + [f"En el segundo {t} se repite la plantilla anterior: usá otra." for t in repes]
+                + ["Usá al menos 4 plantillas distintas."] * (not checks["variedad"]))
+    return checks, arreglos
+
+
+assert chequeos_escenas([{"plantilla": p} for p in ("titular", "lista", "objeto", "cifra")],
+                        [(0, 2), (2, 4), (4, 6), (6, 8)], 8)[0] == dict.fromkeys(("gancho_titular", "ritmo", "sin_repetir", "variedad"), True)
+assert not chequeos_escenas([{"plantilla": "lista"}] * 2, [(0, 5), (5, 7)], 7)[0]["ritmo"]
+assert _resultado({"a": True, "b": False}, [])["puntaje"] == 5.0
 
 
 def elegir_tiempos(asentados: list[float], n: int = 10) -> list[float]:
@@ -101,15 +154,19 @@ def _tira(reel: Path, destino: Path, n: int = 10, asentados: list[float] | None 
     return destino, tiempos
 
 
-def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[float] | None = None) -> dict | None:
+def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[float] | None = None,
+          escenas: tuple[list[dict], list[tuple[float, float]], float] | None = None, palabras: list | None = None) -> dict | None:
     """Un modelo con visión mira una hoja de cuadros del reel: primero el proveedor de texto (FreeLLMAPI elige
     un modelo con visión), y Gemini directo de respaldo. Si ninguno responde, devuelve None."""
     if not cfg.llm_key and not cfg.gemini_keys:
         return None
     tira, tiempos = _tira(reel, trabajo / "tira.jpg", asentados=asentados)
     b64 = base64.b64encode(tira.read_bytes()).decode()
-    guion_txt = " ".join(e["texto"] for e in datos["escenas"])
-    usuario = [{"type": "text", "text": f"Cuadros (izq→der, arriba→abajo) en los segundos {tiempos}.\nGuion: {guion_txt}"},
+    if palabras:  # lo que se dice alrededor de cada cuadro, para que "ilustra" se pueda verificar
+        dicho = "\n".join(f"{t}s: " + " ".join(p.texto for p in palabras if t - 2.0 <= p.inicio <= t + 0.5) for t in tiempos)
+    else:
+        dicho = "Guion: " + " ".join(e["texto"] for e in datos["escenas"])
+    usuario = [{"type": "text", "text": f"Cuadros (izq→der, arriba→abajo) en los segundos {tiempos}.\nLo que se dice:\n{dicho}"},
                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}}]
     ultimo = ""
     # Gemini primero: juez fijo y parejo. FreeLLMAPI rota modelos y al mismo reel le daba 3,5 y 5,5 (2026-12-08).
@@ -126,9 +183,8 @@ def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[f
                                                  {"role": "user", "content": usuario}]}, timeout=180)
             if r.status_code == 200:
                 d = llm.extraer_json(r.json()["choices"][0]["message"]["content"] or "")
-                if d:
-                    d["puntaje"] = round(_puntaje(d), 2)
-                    return d
+                if d and isinstance(d.get("fallas"), dict):
+                    return _resultado_video(d, tiempos, escenas)
             if r.status_code == 429 and url == GEMINI_URL:
                 llm.clave_gemini(cfg, rotar=True)
             ultimo = f"HTTP {r.status_code}: {r.text[:150]}"
@@ -138,6 +194,28 @@ def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[f
     return None
 
 
+def _resultado_video(d: dict, tiempos: list[float], escenas) -> dict:
+    """Un chequeo por cuadro y pregunta (+ los del armado): cada falla resta lo mismo."""
+    checks, arreglos = chequeos_escenas(*escenas) if escenas else ({}, [])
+    for k in PREGUNTAS_CUADRO:
+        malos = _segundos(d["fallas"].get(k))
+        checks.update({f"{k}@{t}": t not in malos for t in tiempos})
+    r = _resultado(checks, arreglos + [str(a) for a in d.get("arreglos") or []])
+    r["criterios"] = {k: v for k, v in r["criterios"].items() if "@" not in k} | {
+        k: sum(r["criterios"][f"{k}@{t}"] for t in tiempos) for k in PREGUNTAS_CUADRO}
+    return r
+
+
+def _segundos(lista) -> set[float]:
+    out = set()
+    for t in lista or []:
+        try:
+            out.add(round(float(str(t).rstrip("s")), 1))
+        except ValueError:
+            pass
+    return out
+
+
 def mostrar(nombre: str, d: dict) -> None:
     crit = " · ".join(f"{k} {v}" for k, v in (d.get("criterios") or {}).items())
     print(f"   🧐 {nombre}: {d['puntaje']}/10 — {d.get('veredicto', '')}\n      {crit}")
@@ -145,8 +223,11 @@ def mostrar(nombre: str, d: dict) -> None:
         print(f"      - {a}")
 
 
-if __name__ == "__main__":  # autochequeo del promedio
-    assert _puntaje({"criterios": {"a": 8, "b": 9}}) == 8.5
-    assert _puntaje({"puntaje": "7.5"}) == 7.5
-    assert _puntaje({}) == 0.0
-    print("ok", json.dumps(RUBRICA_GUION[:20]))
+if __name__ == "__main__":  # autochequeo: un guion prolijo pasa todo lo medible; fallas por cuadro restan parejo
+    bueno = {"escenas": [{"texto": "Tu almacén pierde plata cada vez que redondeás un precio. " + "Una frase corta de prueba acá. " * 9},
+                         {"texto": "Probá anotar los precios exactos. " + "Una frase corta de prueba acá. " * 9 + "Seguinos para más."}]}
+    assert all(chequeos_guion(bueno)[0].values()), chequeos_guion(bueno)
+    assert not chequeos_guion({"escenas": [{"texto": "Hola, hoy te cuento algo."}]})[0]["gancho_sin_saludo"]
+    r = _resultado_video({"fallas": {"legible": ["2.0s"], "ilustra": [], "lleno": []}}, [0.3, 2.0], None)
+    assert r["puntaje"] == round(10 * 5 / 6, 2) and r["criterios"]["legible"] == 1, r
+    print("ok")

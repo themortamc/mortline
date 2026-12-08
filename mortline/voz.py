@@ -76,6 +76,11 @@ def generar(cfg: Config, texto: str, destino: Path, voz: str | None = None) -> f
                 print(f"   {nombre} está al límite de pedidos; espero {20 * (intento + 1)} s…", flush=True)
                 time.sleep(20 * (intento + 1))
                 continue
+            if codigo in (400, 401, 403, 404) and usa_gg and cfg.gemini_keys:
+                # GGNarrator con su clave vencida (pasó 2026-12-08): misma voz con Gemini TTS directo.
+                print(f"   GGNarrator falló ({codigo}); grabo con Gemini TTS directo…", flush=True)
+                usa_gg, nombre = False, "Gemini TTS"
+                continue
             if codigo in (400, 401, 403, 404):
                 break  # clave o modelo inválidos: reintentar no sirve
         except (requests.RequestException, KeyError, IndexError, ValueError) as exc:

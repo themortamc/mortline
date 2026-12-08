@@ -122,6 +122,8 @@ def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str) -> list[st
     if esc and (esc[0]["plantilla"] != "titular" or len(esc[0]["textos"]) > 2 or any(len(t) > GANCHO_MAX for t in esc[0]["textos"])):
         out.append(f"escena 0 (el gancho): tiene que ser «titular» con 1 o 2 líneas de máximo {GANCHO_MAX} caracteres, "
                    "la idea del gancho en letras gigantes (sumale un objeto 3D si querés)")
+    out += [f"escenas {i - 1} y {i} usan las dos «{e['plantilla']}»: cambiá una por otra plantilla (nunca la misma dos veces seguidas)"
+            for i, e in enumerate(esc) if i and e["plantilla"] == esc[i - 1]["plantilla"]][:3]
     usos = collections.Counter(e["objeto"].lower() for e in esc if e.get("objeto"))
     out += [f"el objeto «{o}» aparece {n} veces: máximo 2, usá otros del rubro" for o, n in usos.items() if n > 2]
     return out
@@ -167,6 +169,9 @@ def _validar_esquema(d, palabras, dur_voz: float, brief: str = "", estricto: boo
                     "iconos": lista_iconos, "resaltar": [str(r) for r in resaltar][:3], "objeto": objeto.strip()[:40]})
     if out[0]["desde"] != 0:
         out[0]["desde"] = 0
+    if out[0]["plantilla"] != "titular":  # el gancho siempre en letras gigantes, aunque el modelo no lo respete
+        out[0] = {**out[0], "plantilla": "titular", "textos": [t[:GANCHO_MAX].rsplit(" ", 1)[0] if len(t) > GANCHO_MAX else t
+                                                              for t in out[0]["textos"][:2]]}
     if estricto and (prob := _problemas(out, palabras, dur_voz, brief)):
         raise EscenasError("; ".join(prob[:8]))
     return out

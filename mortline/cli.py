@@ -250,7 +250,8 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                 if rondas is None:
                     break
                 asentados = [ini + min(2.0, 0.85 * (fin - ini)) for ini, fin in tr_vis if ini < inicio_placa - 0.4]
-                c = critica.video(cfg, salida, datos, tmp, asentados=asentados + [inicio_placa + 1.0])
+                c = critica.video(cfg, salida, datos, tmp, asentados=asentados + [inicio_placa + 1.0],
+                                  escenas=(visuales, tr_vis, inicio_placa), palabras=palabras)
                 if c is None:
                     print("   (sin crítico visual: hace falta GEMINI_API_KEY)")
                     break
