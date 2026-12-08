@@ -1181,6 +1181,22 @@
       "formato": "paradoja",
       "carpeta": "/home/mortamc/Downloads/job/reels/Por qué tu agenda tiene huecos",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0023_consultorios-y-clinicas-la-paradoja-de-atender-m"
+    },
+    {
+      "fecha": "2026-12-08T00:37:13",
+      "combo": "kioscos/demo/pregunta",
+      "tema": "Kioscos y almacenes: la demo sin pagar de un catálogo web con sus propios productos en 24 a 72 horas, para dejar de pasar precios por chat",
+      "gancho": "¿Te mandan audios preguntando si tenés pan lactal?",
+      "titulo": "Kiosco o almacén sin pasar precios",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 38.19,
+      "estilo": "animado",
+      "estilo_visual": "pop",
+      "formato": "pregunta",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Kiosco o almacén sin pasar precios",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0032_kioscos-y-almacenes-la-demo-sin-pagar-de-un-cata"
     }
   ]
 }
