@@ -1389,6 +1389,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/Caja de barbería 3 errores",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-08_0538_barberias-y-peluquerias-los-3-errores-mas-comune"
+    },
+    {
+      "fecha": "2026-12-13T10:06:44",
+      "combo": "distribuidoras/demo/tutorial-3-pasos",
+      "tema": "Distribuidoras y mayoristas: 3 pasos para dejar lista tu lista de productos, y la demo sin pagar con tus propios productos en 24 a 72 horas",
+      "gancho": "El pedido te llega en una foto del cuaderno.",
+      "titulo": "Pedidos mayoristas sin transcribir nada",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 45.03,
+      "estilo": "animado",
+      "estilo_visual": "planilla",
+      "formato": "tutorial-3-pasos",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Pedidos mayoristas sin transcribir nada",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-13_1000_distribuidoras-y-mayoristas-3-pasos-para-dejar-l"
     }
   ]
 }
