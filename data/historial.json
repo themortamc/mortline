@@ -1437,6 +1437,22 @@
       "formato": "antes-despues",
       "carpeta": "/home/mortamc/Downloads/job/reels/Anuncios para kioscos y almacenes",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-13_1013_kioscos-y-almacenes-un-dia-antes-y-despues-de-ha"
+    },
+    {
+      "fecha": "2026-12-13T10:24:29",
+      "combo": "repuestos/planillas/pregunta",
+      "tema": "Casas de repuestos de autos y motos: planillas digitales hechas para el rubro (lista de precios por código, stock, ventas y caja)",
+      "gancho": "¿Buscás en tres listas de proveedores para pasar un precio?",
+      "titulo": "Planillas para casas de repuestos",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 46.33,
+      "estilo": "animado",
+      "estilo_visual": "editorial",
+      "formato": "pregunta",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Planillas para casas de repuestos",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-13_1020_casas-de-repuestos-de-autos-y-motos-planillas-di"
     }
   ]
 }
