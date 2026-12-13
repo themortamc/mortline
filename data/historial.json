@@ -1469,6 +1469,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/3 errores con anuncios del taller",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-13_1025_talleres-mecanicos-los-3-errores-mas-comunes-al-"
+    },
+    {
+      "fecha": "2026-12-13T10:35:06",
+      "combo": "clinicas/demo/paradoja",
+      "tema": "Consultorios y clínicas: la secretaria contesta todo el día y la agenda igual tiene huecos. La demo sin pagar con sus propias prestaciones en 24 a 72 horas",
+      "gancho": "Tu secretaria contesta WhatsApp todo el día y sobran turnos.",
+      "titulo": "Mucho WhatsApp, agenda con huecos",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 47.45,
+      "estilo": "animado",
+      "estilo_visual": "planilla",
+      "formato": "paradoja",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Mucho WhatsApp, agenda con huecos",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-13_1031_consultorios-y-clinicas-la-secretaria-contesta-t"
     }
   ]
 }
