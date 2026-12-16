@@ -22,16 +22,21 @@ PLANTILLAS = {
     "ticket": (3, 5, "receipt"),     # [encabezado, renglón..., total] con "detalle | valor"
     "celdas": (2, 5, "file-spreadsheet"),  # filas de planilla "etiqueta | valor" que se llenan
     "objeto": (1, 2, "sparkles"),    # objeto 3D grande que flota y gira + 1 o 2 líneas cortas
+    "demo": (2, 4, "store"),         # el producto en uso: catálogo en el celular -> pedido armado al WhatsApp del dueño
 }
 MAX_CHARS = {"objeto": 26, "titular": 28, "pasos": 26, "flujo": 22, "dato": 28, "chat": 34, "grafico": 22,
-             "mito": 40, "antes_despues": 40, "ticket": 28, "celdas": 32}
+             "mito": 40, "antes_despues": 40, "ticket": 28, "celdas": 32, "demo": 24}
 ALIAS = {"titulo": "titular", "texto": "titular", "paso": "pasos", "dato": "dato", "datos": "dato", "numero": "dato",
          "número": "dato", "flujos": "flujo", "graficos": "grafico", "gráfico": "grafico", "barras": "grafico",
          "whatsapp": "chat", "conversacion": "chat", "antes-despues": "antes_despues", "antesdespues": "antes_despues",
          "antes/despues": "antes_despues", "mito_verdad": "mito", "mito-verdad": "mito", "recibo": "ticket",
-         "planilla": "celdas", "celda": "celdas", "tabla": "celdas"}
+         "planilla": "celdas", "celda": "celdas", "tabla": "celdas", "catalogo": "demo", "catálogo": "demo", "pedido": "demo"}
 MAX_SEG = 2.9    # un corte como mucho cada ~3 s
 MIN_SEG = 0.9
+DEMO_SEG = (3.0, 6.0)  # la demo necesita tiempo para verse: catálogo, toques y el pedido que llega
+# Ángulos donde lo que se vende es el pedido por catálogo: ahí el reel tiene que mostrarlo funcionando (ver el producto en uso
+# sube la intención de compra: Elder y Krishna 2012). Investigación 2026-12-15 en el brain.
+ANGULOS_DEMO = {"catalogo", "demo", "menu-qr"}
 
 PROMPT = """Sos director de motion graphics de reels verticales explicativos. Recibís el guion hablado con cada
 palabra numerada y el segundo en que se dice, el FORMATO narrativo del reel y el ESTILO visual activo (paleta,
@@ -48,12 +53,13 @@ Plantillas disponibles (campo "plantilla"):
 - antes_despues: panel partido. "textos": [cómo era antes (máx 8 palabras), cómo es ahora (máx 8 palabras)].
 - ticket: ticket que se imprime. "textos": [encabezado corto, 1 a 3 renglones "detalle | valor", total "Total | valor"]. Sin precios reales inventados: usá cantidades o pedidos ("Pedido 1 | armado").
 - objeto: un OBJETO 3D grande en el centro que flota y gira (lo que se nombra: el sol, un celular, una bolsa de plata). "textos": 1 o 2 líneas cortas (máx 26 caracteres). "objeto" obligatorio. Es la plantilla más visual: usala seguido cuando se nombra algo concreto (no en el gancho).
+- demo: EL PRODUCTO FUNCIONANDO en un celular: catálogo del negocio, el cliente toca "+" en cada producto, toca "Pedir por WhatsApp" y al dueño le llega el pedido armado. "textos": [nombre del negocio genérico del rubro (máx 24 caracteres, ej. "Ferretería del barrio", "Rotisería La Esquina"; nunca un cliente real), 1 a 3 productos típicos del rubro "producto | cantidad" (ej. "Tornillos 8 mm | 2")]. "objeto" = un producto del rubro. Dura entre 3 y 6 s: arrancala donde la voz cuenta cómo pide el cliente o cómo te llega el pedido.
 - celdas: planilla con celdas que se llenan. "textos": 2 a 5 filas "etiqueta | valor" (la primera puede ser el encabezado). Sin cifras de ventas inventadas.
 
 Reglas:
-- Cada escena tiene "desde": el NÚMERO de la primera palabra del guion con la que arranca. La primera escena arranca en 0 y es el gancho, visible desde el primer cuadro: SIEMPRE «titular», 1 o 2 líneas de máximo 18 caracteres, la idea en letras gigantes (con objeto 3D si suma).
-- Una escena cada ~2 a 2,8 s (para una voz de ~34 s son entre 12 y 16 escenas). NINGUNA puede durar más de 3 s: el "desde" de la escena siguiente tiene que estar a menos de 3 s del de la actual. Una frase larga se reparte en 2 escenas.
-- Seguí el FORMATO: usá las plantillas que se sugieren para ese formato. Variá: no repitas la misma plantilla dos veces seguidas y usá al menos 5 distintas.
+- Cada escena tiene "desde": el NÚMERO de la primera palabra del guion con la que arranca. La primera escena arranca en 0 y es el gancho, visible desde el primer cuadro: SIEMPRE «titular», 1 o 2 líneas de máximo 18 caracteres, la idea en letras gigantes (con objeto 3D si suma). Tiene que decir PARA QUIÉN es (el rubro: "Ferreterías", "Tu rotisería") y el problema o resultado: quien la ve medio segundo sabe si le habla a él.
+- Una escena cada ~2 a 2,8 s (para una voz de ~19 s son entre 6 y 9 escenas). NINGUNA puede durar más de 3 s (salvo «demo», de 3 a 6 s): el "desde" de la escena siguiente tiene que estar a menos de 3 s del de la actual. Una frase larga se reparte en 2 escenas.
+- Seguí el FORMATO: usá las plantillas que se sugieren para ese formato. Variá: no repitas la misma plantilla dos veces seguidas y usá al menos 4 distintas.
 - La escena del remate (la frase justo después de una pausa "...") es una escena propia, limpia y fuerte: un titular corto.
 - Quien habla es quien describe el brief: respetá su persona (singular o plural) y su forma de hablar en los textos de pantalla.
 - Los textos en pantalla resumen o refuerzan lo que se dice, no copian la frase entera. Mismo idioma y voz que el brief, ortografía perfecta con tildes, sin emojis, sin números de teléfono.
@@ -76,9 +82,9 @@ class EscenasError(ValueError):
     pass
 
 
-def _validar(d, palabras, dur_voz: float, brief: str = "", estricto: bool = False) -> list[dict]:
+def _validar(d, palabras, dur_voz: float, brief: str = "", estricto: bool = False, exigir_demo: bool = False) -> list[dict]:
     try:
-        esc = _validar_esquema(d, palabras, dur_voz, brief, estricto)
+        esc = _validar_esquema(d, palabras, dur_voz, brief, estricto, exigir_demo)
     except (TypeError, AttributeError, KeyError) as exc:  # el modelo devolvió algo con otra forma
         raise EscenasError(f"formato inesperado ({exc})")
     return _partir(esc, palabras, dur_voz)
@@ -98,7 +104,7 @@ def _cifras(t: str) -> set[str]:
 GANCHO_MAX = 18
 
 
-def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str) -> list[str]:
+def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str, exigir_demo: bool = False) -> list[str]:
     """Lo que el crítico marcaba siempre: textos largos (se cortan o salen chiquitos), cifras inventadas
     y escenas de más de 3 s (se parten en fragmentos sueltos)."""
     fuente = _cifras(" ".join(p.texto for p in palabras) + " " + brief)
@@ -113,7 +119,10 @@ def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str) -> list[st
                 out.append(f"escena {i}: «{t}» usa cifras que no están en el guion ni en el brief ({', '.join(sorted(raras))})")
         fin = esc[i + 1]["desde"] if i + 1 < len(esc) else None
         dur = (palabras[fin].inicio if fin is not None else dur_voz) - palabras[e["desde"]].inicio
-        if dur > MAX_SEG + 0.5:
+        if e["plantilla"] == "demo":
+            if not DEMO_SEG[0] - 0.3 <= dur <= DEMO_SEG[1] + 0.3:
+                out.append(f"escena {i} («demo») dura {dur:.1f} s: tiene que durar entre {DEMO_SEG[0]:.0f} y {DEMO_SEG[1]:.0f} s (mové el «desde» de la siguiente)")
+        elif dur > MAX_SEG + 0.5:
             t0 = palabras[e["desde"]].inicio
             corte = next((w for w in range(e["desde"] + 1, fin or len(palabras)) if palabras[w].inicio - t0 > MAX_SEG - 0.3), None)
             out.append(f"escena {i} dura {dur:.1f} s (máximo 3 s): agregá una escena nueva que arranque en la palabra {corte}"
@@ -124,12 +133,15 @@ def _problemas(esc: list[dict], palabras, dur_voz: float, brief: str) -> list[st
                    "la idea del gancho en letras gigantes (sumale un objeto 3D si querés)")
     out += [f"escenas {i - 1} y {i} usan las dos «{e['plantilla']}»: cambiá una por otra plantilla (nunca la misma dos veces seguidas)"
             for i, e in enumerate(esc) if i and e["plantilla"] == esc[i - 1]["plantilla"]][:3]
+    if exigir_demo and not any(e["plantilla"] == "demo" for e in esc):
+        out.append("falta una escena «demo» (el producto funcionando: catálogo -> pedido armado al WhatsApp) de 3 a 6 s, "
+                   "donde la voz cuenta cómo pide el cliente o cómo le llega el pedido")
     usos = collections.Counter(e["objeto"].lower() for e in esc if e.get("objeto"))
     out += [f"el objeto «{o}» aparece {n} veces: máximo 2, usá otros del rubro" for o, n in usos.items() if n > 2]
     return out
 
 
-def _validar_esquema(d, palabras, dur_voz: float, brief: str = "", estricto: bool = False) -> list[dict]:
+def _validar_esquema(d, palabras, dur_voz: float, brief: str = "", estricto: bool = False, exigir_demo: bool = False) -> list[dict]:
     """Valida el JSON del modelo contra el esquema y los tiempos. Corrige lo menor; falla en lo grave."""
     iconos = set(animado.iconos_disponibles())
     esc = d.get("escenas") if isinstance(d, dict) else None
@@ -172,7 +184,7 @@ def _validar_esquema(d, palabras, dur_voz: float, brief: str = "", estricto: boo
     if out[0]["plantilla"] != "titular":  # el gancho siempre en letras gigantes, aunque el modelo no lo respete
         out[0] = {**out[0], "plantilla": "titular", "textos": [t[:GANCHO_MAX].rsplit(" ", 1)[0] if len(t) > GANCHO_MAX else t
                                                               for t in out[0]["textos"][:2]]}
-    if estricto and (prob := _problemas(out, palabras, dur_voz, brief)):
+    if estricto and (prob := _problemas(out, palabras, dur_voz, brief, exigir_demo)):
         raise EscenasError("; ".join(prob[:8]))
     return out
 
@@ -194,7 +206,7 @@ def _partir(esc: list[dict], palabras, dur_voz: float) -> list[dict]:
         t0 = palabras[ini_i].inicio
         t1 = palabras[fin_i].inicio if fin_i < len(palabras) else dur_voz
         n = int((t1 - t0) / MAX_SEG) + (1 if (t1 - t0) % MAX_SEG > 0.4 else 0)
-        if t1 - t0 <= MAX_SEG + 0.1 or n < 2:
+        if t1 - t0 <= MAX_SEG + 0.1 or n < 2 or (e["plantilla"] == "demo" and t1 - t0 <= DEMO_SEG[1] + 0.3):
             continue
         cortes = []
         for j in range(1, n):
@@ -240,11 +252,14 @@ def generar(cfg: Config, datos: dict, palabras, dur_voz: float,
     brief = cfg.marca.read_text(encoding="utf-8")
     sistema = PROMPT.format(iconos=", ".join(animado.iconos_disponibles())) + "\n\nBrief de la marca o canal:\n" + brief
     fmt = datos.get("formato")
+    combo = (datos.get("combo") or "").split("/")
+    exigir_demo = len(combo) == 3 and combo[1] in ANGULOS_DEMO
     sug = guion.formatos(cfg).get(fmt, {}).get("escenas", "")
     usuario = ("Guion (número, segundo, palabra):\n" + _guion_numerado(palabras) +
                f"\n\nDuración de la voz: {dur_voz:.1f} s. Título del reel: {datos.get('titulo', '')}"
                f"\nFORMATO: {fmt or 'libre'}. Escenas sugeridas: {sug}"
-               f"\nESTILO visual: {datos.get('estilo_visual', '')}")
+               f"\nESTILO visual: {datos.get('estilo_visual', '')}"
+               + ("\nOBLIGATORIO: una escena «demo» (el producto funcionando)." if exigir_demo else ""))
     if arreglos:  # correcciones del crítico visual sobre la versión anterior
         usuario += ("\n\nEl director revisó la versión anterior y pidió estos cambios (aplicalos todos):\n- "
                     + "\n- ".join(arreglos) + "\nVersión anterior: " + json.dumps(datos.get("visuales", []), ensure_ascii=False))
@@ -254,7 +269,7 @@ def generar(cfg: Config, datos: dict, palabras, dur_voz: float,
             usuario + f"\n\nTu respuesta anterior no pasó la validación: {error}. Corregila y devolvé el JSON completo.")
         try:
             # Los 2 primeros intentos exigen largo, cifras y duración; el último acepta lo que se pueda arreglar.
-            esc = _validar(llm.chat_json(cfg, sistema, pedido, temperature=0.7, paso="escenas"), palabras, dur_voz, brief + json.dumps(datos, ensure_ascii=False), estricto=intento < 2)
+            esc = _validar(llm.chat_json(cfg, sistema, pedido, temperature=0.7, paso="escenas"), palabras, dur_voz, brief + json.dumps(datos, ensure_ascii=False), estricto=intento < 2, exigir_demo=exigir_demo)
             return esc, tiempos(esc, palabras, dur_voz), "llm"
         except EscenasError as exc:
             error = str(exc)

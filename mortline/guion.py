@@ -105,17 +105,22 @@ def elegir_cta(cfg: Config, hist: Historial) -> str:
     return rot[len(hist.reels) % len(rot)]
 
 
-SISTEMA = """Sos guionista de reels verticales de 30 a 40 segundos para Instagram y TikTok.
+SISTEMA = """Sos guionista de reels verticales de 15 a 22 segundos para Instagram y TikTok.
 Escribís para la marca o el canal descripto en el brief y respetás TODAS sus reglas (idioma, voz, persona, qué se puede decir).
 
 {brief}
 
 Reglas del guion (pensadas para el algoritmo de Reels/TikTok/Shorts: que lo vean completo y lo compartan):
-- Entre 105 y 122 palabras en total. El narrador dice unas 3,2 palabras por segundo: con menos de 100 palabras el reel no llega a 30 s y se descarta.
+- Entre 48 y 62 palabras en total (el narrador dice unas 3 palabras por segundo). Corto a propósito: en TikTok la gente
+  se va a los 3–7 s y casi nadie llegaba al final de los reels de 35 s (datos reales 2026-12-15).
   Cada frase aporta algo nuevo (ejemplo, detalle concreto del tema, consecuencia); nada de relleno.
 - La primera escena es el gancho hablado, dicho en el primer segundo: máximo 10 palabras, concreto del tema, que genere curiosidad o
   identificación inmediata ("me pasa"). Nada de saludos ni presentaciones ("Hola, soy...").
-- 9 a 12 escenas. Cada escena es 1 o 2 frases cortas. Cada escena aporta algo nuevo: no rellenes.
+  En las primeras palabras dice PARA QUIÉN es (el rubro: "Si tenés una ferretería...", "Rotiserías:") y el problema o el
+  resultado concreto: en 2 segundos el dueño tiene que saber que le habla a él y qué gana.
+- Mostrá cómo funciona, no lo describas en abstracto: contá el momento concreto (el cliente elige, toca pedir, al dueño le
+  llega el pedido armado) para que se lo pueda imaginar en su negocio.
+- 5 a 7 escenas. Cada escena es 1 o 2 frases cortas. Cada escena aporta algo nuevo: no rellenes.
 - Seguí la estructura del formato narrativo que se pide, con la marca (si el brief vende algo) recién hacia el final y el llamado como cierre.
   Antes del remate o del giro poné una pausa con "..." (el silencio hace que se escuche mejor).
 - Tiene que ser útil o muy identificable, algo que la audiencia quiera mandarle a otra persona.
@@ -124,7 +129,7 @@ Reglas del guion (pensadas para el algoritmo de Reels/TikTok/Shorts: que lo vean
 - Variá el largo de las frases como se habla: al menos 2 frases muy cortas de golpe (de 2 a 6 palabras, por ejemplo "Pasa todos los días." o "Y no cierra.") entre las más largas. Todas del mismo largo suena a lectura.
 - Escribí los números como se dicen ("24 a 72 horas", no "24-72 hs").
 - "titulo": texto que se ve arriba en pantalla los primeros 3 segundos, máximo 6 palabras.
-  Complementa el gancho hablado (no lo repite palabra por palabra) y nombra el tema o el problema.
+  Complementa el gancho hablado (no lo repite palabra por palabra) y nombra el rubro.
 - "buscar" es una búsqueda EN INGLÉS de 2 o 3 palabras para un banco de videos de stock.
   La PRIMERA palabra es siempre el sujeto o lugar que tiene que verse (barber, kitchen, cashier, mechanic,
   phone, store), y después el detalle: "barber cutting hair", "kitchen chef cooking", "phone typing message".
@@ -134,7 +139,7 @@ Reglas del guion (pensadas para el algoritmo de Reels/TikTok/Shorts: que lo vean
   del que se habla (ej. barbería: "barber shop", "barber cutting hair"; ferretería: "tools shop", "tools shelf", "screws bolts"
   — nunca "hardware", que trae computadoras).
 - "caption": 1 a 3 frases, con la voz del brief, que incluyan las palabras que la audiencia buscaría
-  (ej: "catálogo web para ferretería", "vender por WhatsApp"), y una línea final que invite a
+  (ej: "catálogo web para ferretería en Mendoza", "vender por WhatsApp"), y una línea final que invite a
   mandárselo a alguien a quien le sirva.
 - "hashtags": 3 a 5, específicos (tema, audiencia, ciudad/país si aplica). Nada de #viral ni #fyp.
 
@@ -146,9 +151,9 @@ Respondé SOLO con este JSON:
 EDITOR = """Sos editor de guiones de reels. Recibís un guion en JSON y el brief de la marca.
 Revisalo y devolvé el MISMO formato JSON corregido:
 - Que respete el brief (sin datos inventados, sin frases de IA, con el idioma, la voz y la persona que pide el brief).
-- Que tenga entre 105 y 125 palabras sumando todas las escenas (menos de 100 no alcanza los 30 s).
+- Que tenga entre 48 y 62 palabras sumando todas las escenas (es un reel de 15 a 22 s).
 - Que el "titulo" tenga máximo 6 palabras y no repita literal el gancho hablado.
-- Que el gancho (primera escena) sea específico del tema, genere curiosidad (no genérico) y tenga máximo 10 palabras.
+- Que el gancho (primera escena) sea específico del tema, nombre el rubro, genere curiosidad (no genérico) y tenga máximo 10 palabras.
 - Que suene hablado, natural, como lo diría la persona que habla según el brief, no leído.
 - Que cada "buscar" sea concreto, filmable y en inglés, de 2 o 3 palabras comunes (ej: "hardware store", "cashier counter").
 - Si una escena tiene "buscar": "CAPTURA", dejala exactamente así (ahí va la captura de la planilla).
@@ -167,11 +172,15 @@ Brief:
 
 
 def vistas_formato(cfg: Config) -> dict[str, float]:
-    """Mediana de vistas reales por formato (`datos/vistas_formato.json`, lo arma un lector de la plataforma). Vacío si no hay."""
-    try:
-        return json.loads((cfg.datos / "vistas_formato.json").read_text()).get("formatos", {})
-    except (OSError, ValueError):
-        return {}
+    """Rendimiento real por formato: primero la retención de TikTok (`retencion_formato.json`, % visto), si no la mediana
+    de vistas (`vistas_formato.json`). Lo arma un lector de la plataforma. Vacío si no hay."""
+    for nombre in ("retencion_formato.json", "vistas_formato.json"):
+        try:
+            if d := json.loads((cfg.datos / nombre).read_text()).get("formatos"):
+                return d
+        except (OSError, ValueError):
+            pass
+    return {}
 
 
 def elegir_formato(cfg: Config, hist: Historial, forzado: str | None = None, ultimos: int = 4) -> str:
@@ -215,9 +224,11 @@ def contar_palabras(datos: dict) -> int:
     return sum(len(re.findall(r"\w+", e["texto"])) for e in datos["escenas"])
 
 
-MIN_VOZ = 30.0           # segundos de locución mínimos
-PALABRAS_SEG = 3.2       # velocidad real medida de GGNarrator (palabras por segundo)
-RANGO_PALABRAS = (104, 126)
+MIN_VOZ = 15.0           # segundos de locución mínimos (2026-12-15: de 30 a 15; ver Investigaciones/2026-12-15 Reels que conviertan)
+PALABRAS_SEG = 2.9       # velocidad medida de Gemini TTS (palabras por segundo)
+RANGO_PALABRAS = (48, 64)
+OBJETIVO_PALABRAS = 56
+VEL_MIN = 2.5            # palabras/s: más lento se regraba (el crítico pide 2,6–3,8)
 
 
 def _cierre_producto(datos: dict, hist: Historial) -> None:
@@ -238,7 +249,7 @@ def _cierre_producto(datos: dict, hist: Historial) -> None:
     datos["gancho"] = datos["escenas"][0]["texto"]
 
 
-def _ajustar_largo(cfg: Config, brief: str, datos: dict, minimo: int, maximo: int, objetivo: int = 112) -> dict:
+def _ajustar_largo(cfg: Config, brief: str, datos: dict, minimo: int, maximo: int, objetivo: int = OBJETIVO_PALABRAS) -> dict:
     """Lleva el guion al largo pedido (hasta 3 intentos) y se queda con el mejor: los modelos gratis suelen acortar."""
     mejor = datos
     for _ in range(3):
@@ -250,7 +261,7 @@ def _ajustar_largo(cfg: Config, brief: str, datos: dict, minimo: int, maximo: in
         if n < minimo:
             falta = objetivo - n
             pedido = (f"Este guion tiene {n} palabras y necesito {objetivo}: agregale unas {falta} palabras. "
-                      f"Sumá {max(2, falta // 11)} escenas nuevas de 10 a 15 palabras cada una en el medio (ejemplos concretos "
+                      f"Sumá {max(1, falta // 9)} escenas nuevas de 6 a 10 palabras cada una en el medio (ejemplos concretos "
                       "del rubro, una consecuencia, un detalle útil, sin cifras inventadas) y no toques el gancho ni el llamado "
                       "final. Devolvé el JSON completo, con todas las escenas:\n")
         else:
@@ -267,8 +278,8 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
     if ampliar:
         previo, dur = ampliar
         n = contar_palabras(previo)
-        objetivo = min(max(int(37 * n / dur) if dur else 112, n + 12), 130)
-        datos = _ajustar_largo(cfg, brief, previo, objetivo - 4, 128, objetivo)
+        objetivo = min(max(int(19 * n / dur) if dur else OBJETIVO_PALABRAS, n + 6), 70)
+        datos = _ajustar_largo(cfg, brief, previo, objetivo - 4, 72, objetivo)
         _validar(datos, estilo)
         for k in ("combo", "cta", "formato", "modelo"):
             datos[k] = previo.get(k)
@@ -355,7 +366,7 @@ def _criticar(cfg: Config, brief: str, pedido: str, datos: dict, estilo: str, ro
         if c["puntaje"] >= critica.UMBRAL_GUION or ronda == rondas:
             break
         arreglo = ("Reescribí este guion aplicando TODOS estos arreglos del editor jefe, manteniendo el formato JSON, "
-                   f"el largo (~112 palabras) y el llamado final:\n- " + "\n- ".join(c.get("arreglos") or [])
+                   f"el largo (~56 palabras) y el llamado final:\n- " + "\n- ".join(c.get("arreglos") or [])
                    + "\n\nGuion:\n" + _dump(datos))
         try:
             nuevo = llm.chat_json(cfg, SISTEMA.format(brief=brief), pedido + "\n\n" + arreglo, temperature=0.8)

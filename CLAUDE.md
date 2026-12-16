@@ -13,7 +13,12 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
   de subtítulos no se pisan (contenido entre y=450 y y=1250 y x=50..950, subtítulos en y=1420, zona segura: no usar los últimos ~380 px ni los 120 px de la derecha).
 - Estilos visuales en `temas.py` (variables CSS + movimiento + subtítulos ASS) y su fondo/tratamiento en `escena.html` (`FONDOS`, bloques `body.t-<estilo>`).
   Formatos narrativos en `guion.FORMATOS` (+ `formatos_extra` del perfil) (estructura + escenas sugeridas). Ambos rotan sin repetir los últimos 4 (`historial.json`: `estilo_visual`, `formato`).
-- Voz mínima 30 s (GGNarrator ~3,2 palabras/s; guion de 100–120 palabras); si no llega se reescribe el guion hasta 2 veces y si no, error.
+- Reels CORTOS desde 2026-12-15: voz mínima 15 s, guion de 48–64 palabras (~19 s). Motivo: datos de TikTok Studio, la gente se va a los
+  3–7 s y casi nadie veía el final de los de 35–45 s (detalle en ~/brain/Investigaciones/2026-12-15 Reels que conviertan.md).
+- Venta, no solo prolijidad: el gancho nombra el rubro; plantilla `demo` (catálogo en el celular -> pedido armado al WhatsApp,
+  3 a 6 s) obligatoria en ángulos `escenas.ANGULOS_DEMO`; pastilla fija con el llamado (`pastilla` en [ctas] del perfil) desde 1,5 s;
+  crítico con `para_quien`, `se_imagina` y `producto_visible`. Formatos se eligen por retención de TikTok
+  (`publicar/tiktok_retencion.py` -> `data/retencion_formato.json`, local) antes que por vistas de YouTube.
 - Carpetas: final `MORTLINE_SALIDA/<Título>/` (por defecto `reels/`; en esta PC `~/Downloads/job/reels`) (mp4, caption, portada); trabajo `data/trabajo/<fecha>_<slug>/` (guion, voz, créditos; `--rehacer` lo busca por título).
 - Violeta de marca solo en la placa final; fuentes OFL en `assets/fonts/`. Para ver los estilos sin generar un reel: `animado.cuadros(...)`.
 - Estilo `palitos`: muñeco de palitos SVG dibujado por código en `FONDOS.palitos` (poses interpoladas por escena según la plantilla, ocupa y=84..414; el contenido arranca en y>=450). Fuente Permanent Marker (Apache 2.0). Idea tomada de what-if-animation (MIT); no se copió código.

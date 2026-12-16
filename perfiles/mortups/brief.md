@@ -29,6 +29,9 @@ talleres mecánicos, gimnasios, clínicas y distribuidoras. Lo ven en el celular
 
 ## Prohibido
 - Inventar testimonios, clientes, logos, cifras de ventas, porcentajes o resultados.
+- Contar una historia como si Lautaro ya lo hubiera hecho para alguien ("le armé", "un cliente mío", "un ferretero de Maipú
+  me pidió") salvo Todo y Más o Repuestos San Isidro. La historia de un dueño tipo va como situación típica e hipotética:
+  "Pensá en una ferretería que...", "Si tenés una rotisería y...", sin nombre de barrio que la haga parecer real.
 - Prometer resultados garantizados ("vas a duplicar tus ventas").
 - Decir precios concretos (cambian; si hace falta: "los precios están en la web").
 - Sonar a publicidad de radio vieja, a gurú de marketing o a texto hecho con IA:
@@ -40,6 +43,13 @@ talleres mecánicos, gimnasios, clínicas y distribuidoras. Lo ven en el celular
 "ordenador", "vosotros", "coger", "guay", "chévere", "bacán", "bolilla", "socio" (si no es socio de verdad).
 Voseo siempre, nunca tuteo: "te perdés", "tenés", "podés", "sabés" (nunca "te pierdes", "tienes", "puedes", "sabes").
 Nada de palabras inventadas. Si una expresión no la diría un comerciante de Mendoza, cambiala.
+
+## Para que venda (datos reales de TikTok, 2026-12-15)
+- La gente se va a los 3–7 s: el gancho dice en las primeras palabras PARA QUIÉN es (el rubro) y qué gana.
+- Mostrá el producto funcionando con un momento concreto: el cliente elige en el catálogo, toca "Pedir por WhatsApp"
+  y al dueño le llega el pedido armado. Que el dueño se imagine su propio negocio recibiendo eso.
+- Es un servicio para comercios de Mendoza: podés nombrar Mendoza cuando suene natural ("acá en Mendoza").
+- Un solo mensaje por reel, corto (15 a 22 s).
 
 ## Variedad (cada reel tiene que sentirse distinto)
 - Variá el ángulo, el ejemplo y el rubro: no repitas la misma situación ni el mismo gancho de los reels anteriores.

@@ -31,6 +31,9 @@ PREGUNTAS_GUION = {
     "remate": "¿La frase anterior al llamado responde o cierra lo que planteó la primera frase?",
     "un_llamado": "¿Hay exactamente un llamado a la acción y está en la última frase?",
     "fiel": "¿Todas las cifras, nombres y testimonios están en el brief o el pedido, o son de conocimiento general?",
+    # Persuasión (2026-12-15): la gente se va a los 3–7 s; tiene que saber al toque si le habla a él y qué gana.
+    "para_quien": "¿En las primeras 6 palabras del guion (o en el título) se nombra el rubro o a quién le habla?",
+    "se_imagina": "¿Se cuenta un momento concreto de uso (qué hace el cliente y qué le llega o qué deja de hacer el dueño) que se pueda imaginar, y no solo beneficios abstractos?",
 }
 RUBRICA_GUION = ("Revisás un guion de short con una lista de control. Respondé cada pregunta con true o false según se "
                  "cumpla literalmente; no opines de calidad ni de gusto.\n"
@@ -102,21 +105,26 @@ def guion(cfg: Config, datos: dict, brief: str, pedido: str) -> dict:
 def chequeos_escenas(visuales: list[dict], tramos: list[tuple[float, float]], fin_voz: float) -> tuple[dict[str, bool], list[str]]:
     """Lo medible del armado visual, sin modelo: gancho, ritmo y variedad."""
     pl = [v["plantilla"] for v in visuales]
-    largas = [round(a, 1) for a, b in tramos if a < fin_voz - 0.4 and min(b, fin_voz) - a > 3.2]
+    largas = [round(a, 1) for (a, b), v in zip(tramos, visuales)
+              if a < fin_voz - 0.4 and min(b, fin_voz) - a > (6.3 if v["plantilla"] == "demo" else 3.2)]
     repes = [round(tramos[i][0], 1) for i in range(1, len(pl)) if pl[i] == pl[i - 1]]
     checks = {"gancho_titular": bool(pl) and pl[0] == "titular",
               "ritmo": not largas,
               "sin_repetir": not repes,
-              "variedad": len(set(pl)) >= min(4, len(pl))}
+              "variedad": len(set(pl)) >= min(4, len(pl)),
+              # el producto se ve (demo, conversación, planilla o ticket), no solo frases y emojis
+              "producto_visible": bool(set(pl) & {"demo", "chat", "celdas", "ticket"})}
     arreglos = (["La escena 0 tiene que ser «titular»."] * (not checks["gancho_titular"])
                 + [f"La escena del segundo {t} dura más de 3 s: partila en dos." for t in largas]
                 + [f"En el segundo {t} se repite la plantilla anterior: usá otra." for t in repes]
-                + ["Usá al menos 4 plantillas distintas."] * (not checks["variedad"]))
+                + ["Usá al menos 4 plantillas distintas."] * (not checks["variedad"])
+                + ["Mostrá el producto: sumá una escena «demo» (o «chat», «celdas» o «ticket»)."] * (not checks["producto_visible"]))
     return checks, arreglos
 
 
 assert chequeos_escenas([{"plantilla": p} for p in ("titular", "lista", "objeto", "cifra")],
-                        [(0, 2), (2, 4), (4, 6), (6, 8)], 8)[0] == dict.fromkeys(("gancho_titular", "ritmo", "sin_repetir", "variedad"), True)
+                        [(0, 2), (2, 4), (4, 6), (6, 8)], 8)[0] == {**dict.fromkeys(("gancho_titular", "ritmo", "sin_repetir", "variedad"), True), "producto_visible": False}
+assert chequeos_escenas([{"plantilla": p} for p in ("titular", "demo", "objeto", "chat")], [(0, 2), (2, 7.5), (7.5, 9), (9, 11)], 11)[0]["ritmo"]
 assert not chequeos_escenas([{"plantilla": "lista"}] * 2, [(0, 5), (5, 7)], 7)[0]["ritmo"]
 assert _resultado({"a": True, "b": False}, [])["puntaje"] == 5.0
 
@@ -266,8 +274,8 @@ def mostrar(nombre: str, d: dict) -> None:
 
 
 if __name__ == "__main__":  # autochequeo: un guion prolijo pasa todo lo medible; fallas por cuadro restan parejo
-    bueno = {"escenas": [{"texto": "Tu almacén pierde plata cada vez que redondeás un precio. " + "Una frase corta de prueba acá. " * 9},
-                         {"texto": "Probá anotar los precios exactos. " + "Una frase corta de prueba acá. " * 9 + "Seguinos para más."}]}
+    bueno = {"escenas": [{"texto": "Tu almacén pierde plata cada vez que redondeás un precio. " + "Una frase corta de prueba acá. " * 3},
+                         {"texto": "Probá anotar los precios exactos. " + "Una frase corta de prueba acá. " * 3 + "Seguinos para más."}]}
     assert all(chequeos_guion(bueno)[0].values()), chequeos_guion(bueno)
     assert not chequeos_guion({"escenas": [{"texto": "Hola, hoy te cuento algo."}]})[0]["gancho_sin_saludo"]
     r = _resultado_video({"fallas": {"legible": ["2.0s"], "ilustra": [], "lleno": []}}, [0.3, 2.0], None)

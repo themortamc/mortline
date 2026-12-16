@@ -103,6 +103,16 @@ def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None
             _recortar_silencio(trabajo / ".tmp" / "voz_cruda.wav", trabajo / "voz.wav")
             dur = video.duracion(trabajo / "voz.wav")
             print(f"   {dur:.1f} s de locución")
+            n_pal = guion.contar_palabras(datos)
+            if n_pal / dur < guion.VEL_MIN:  # Gemini TTS a veces sale muy lenta (2,2 pal/s): una regrabación, me quedo con la más ágil
+                print(f"   (voz lenta: {n_pal / dur:.1f} palabras/s; la grabo de nuevo)")
+                otra = trabajo / ".tmp" / "voz_otra.wav"
+                voz.generar(cfg, guion.texto_locucion(datos), trabajo / ".tmp" / "voz_cruda2.wav", voz_nombre)
+                _recortar_silencio(trabajo / ".tmp" / "voz_cruda2.wav", otra)
+                if (d2 := video.duracion(otra)) < dur:
+                    shutil.move(otra, trabajo / "voz.wav")
+                    dur = d2
+                    print(f"   {dur:.1f} s de locución")
             if dur >= guion.MIN_VOZ:
                 break
             if intento == 2:
@@ -220,6 +230,7 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                            for i, v in enumerate(lista) if i > 0] + [(inicio_placa, "placa")]
                 pista_sfx = None if sin_sfx else sfx.pista(eventos, dur_voz + video.COLA, tmp / "sfx.wav")
                 placa = {"ini": inicio_placa, "llamado": _cta(cfg, datos)["placa"], "web": cfg.web,
+                         "pastilla": _cta(cfg, datos).get("pastilla", ""),  # llamado fijo durante el reel (la mayoría se va antes del final)
                          "logo": str(cfg.logo or ""),
                          "precio": _precio_txt(cfg, producto),
                          # palabras con su segundo: la palabra en pantalla salta cuando la voz la dice

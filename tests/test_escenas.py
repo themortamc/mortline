@@ -35,3 +35,19 @@ assert not any("seguidas" in p for p in _problemas(_ok, _pal, 4.0, ""))
 # 2026-12-08: celdas de hasta 32 y ticket de hasta 28 caracteres se ven bien (medido en neon y planilla); más que eso no.
 from mortline.escenas import MAX_CHARS
 assert MAX_CHARS["celdas"] == 32 and MAX_CHARS["ticket"] == 28
+
+
+# 2026-12-15: reels de catálogo/demo/menú tienen que mostrar el producto funcionando (escena «demo» de 3 a 6 s).
+_larga = [_P(f"p{k}", k * 0.4) for k in range(30)]  # 12 s de voz
+_sin_demo = [{"plantilla": "titular", "textos": ["Ferreterías"], "desde": 0}, {"plantilla": "chat", "textos": ["a", "b"], "desde": 6},
+             {"plantilla": "titular", "textos": ["c"], "desde": 12}, {"plantilla": "objeto", "textos": ["d"], "desde": 18}, {"plantilla": "titular", "textos": ["e"], "desde": 24}]
+assert any("«demo»" in p for p in _problemas(_sin_demo, _larga, 12.0, "", exigir_demo=True))
+assert not any("«demo»" in p for p in _problemas(_sin_demo, _larga, 12.0, "", exigir_demo=False))
+_con_demo = [_sin_demo[0], {"plantilla": "demo", "textos": ["Ferretería del barrio", "Tornillos | 2"], "desde": 6},
+             {"plantilla": "titular", "textos": ["c"], "desde": 18}, {"plantilla": "objeto", "textos": ["d"], "desde": 24}]
+assert not any("demo" in p or "dura" in p for p in _problemas(_con_demo, _larga, 12.0, "", exigir_demo=True))  # 4,8 s de demo está bien
+_demo_corta = [_sin_demo[0], {**_con_demo[1], "desde": 6}, {"plantilla": "titular", "textos": ["c"], "desde": 9}]
+assert any("«demo»" in p and "dura" in p for p in _problemas(_demo_corta, _larga, 12.0, "", exigir_demo=True))  # 1,2 s no alcanza
+_partida = escenas._partir([{**e, "icono": "zap", "iconos": [], "resaltar": []} for e in _con_demo], _larga, 12.0)
+assert [(e["plantilla"], e["desde"]) for e in _partida][1:3] == [("demo", 6), ("titular", 18)]  # la demo no se parte
+print("demo OK")

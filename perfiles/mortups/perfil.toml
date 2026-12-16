@@ -9,11 +9,11 @@ subí el tono en las preguntas y bajalo al cerrar cada afirmación. \
 Ritmo general ágil de reel (unas 3 palabras por segundo, nunca lento): las frases cortas van con golpe, \
 el dato clave apenas más marcado, lo descriptivo más rápido. Sonreí en el cierre. Nada de locutor de radio ni tono de publicidad exagerado."""
 # Frase final del caption para que lo compartan; {tema} = el texto del tema (hasta el primer " y ").
-compartir = "Mandáselo a alguien que tenga {tema}."
-compartir_general = "Mandáselo a alguien que tenga un negocio."
+compartir = "Mandáselo a alguien que tenga {tema} en Mendoza."
+compartir_general = "Mandáselo a alguien que tenga un negocio en Mendoza."
 hashtags_base = ["#emprendedoresargentinos", "#pymesargentinas", "#mendoza"]
 hashtags_general = ["#comercio", "#negocios"]
-rotacion_ctas = ["whatsapp", "comentario", "whatsapp", "guardar"]
+rotacion_ctas = ["whatsapp", "comentario"]  # 2026-12-15: sin "guardar"; cada reel pide el contacto (0 contactos hasta ahora)
 # formatos = ["mito-verdad", "pregunta"]        # opcional: limitar formatos narrativos
 estilos_visuales = ["pop", "editorial", "neon", "planilla", "palitos"]  # 2026-12-08: los de más vistas en YouTube (minimal, cuaderno, pizarra y ticket rendían menos y el crítico los veía "escolares")
 
@@ -65,14 +65,17 @@ general = ["#comercio", "#negocios"]
 [ctas.whatsapp]
 voz = "invitá a escribir por WhatsApp para pedir la demo gratis (el link está en el perfil)"
 placa = "Pedí tu demo gratis por WhatsApp"
+pastilla = "Demo gratis · link en el perfil"
 caption = "Pedí tu demo gratis por WhatsApp: el link está en el perfil."
 
 [ctas.comentario]
 voz = "pedí que comenten la palabra DEMO y que Lautaro le escribe para armarle la suya"
 placa = "Comentá DEMO y te escribo"
+pastilla = "Comentá DEMO y te la armo"
 caption = "Comentá DEMO y te escribo para armarte la tuya."
 
 [ctas.guardar]
 voz = "pedí que lo guarden para tenerlo a mano y que sigan la cuenta para más consejos así"
 placa = "Guardalo y seguime"
+pastilla = "Demo gratis · link en el perfil"
 caption = "Guardalo para tenerlo a mano y seguime para más ideas así."
