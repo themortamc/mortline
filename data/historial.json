@@ -1517,6 +1517,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Anuncios para ferreterías de barrio",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-15_2256_ferreterias-historia-de-un-ferretero-tipo-cuyos-"
+    },
+    {
+      "fecha": "2026-12-15T23:03:01",
+      "combo": "gastronomia/catalogo/antes-despues",
+      "tema": "Restaurantes, rotiserías y bares: un domingo antes y después de tener catálogo web con pedidos que llegan armados al WhatsApp",
+      "gancho": "Rotiserías: un domingo con talonario y otro sin anotar nada.",
+      "titulo": "Rotisería en domingo: antes y después",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 28.73,
+      "estilo": "animado",
+      "estilo_visual": "editorial",
+      "formato": "antes-despues",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Rotisería en domingo antes y después",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-15_2259_restaurantes-rotiserias-y-bares-un-domingo-antes"
     }
   ]
 }
