@@ -1565,6 +1565,22 @@
       "formato": "pregunta",
       "carpeta": "/home/mortamc/Downloads/job/reels/Local de ropa pedidos ya armados",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-20_1003_locales-de-ropa-e-indumentaria-dejar-de-mandar-v"
+    },
+    {
+      "fecha": "2026-12-20T10:10:30",
+      "combo": "clinicas/planillas/tutorial-3-pasos",
+      "tema": "Consultorios y clínicas: tutorial de 3 pasos con planillas digitales hechas para el rubro (turnos confirmados, cobros por obra social o particular, pacientes que faltan)",
+      "gancho": "Consultorios: ¿sabés cuántos pacientes te faltaron este mes?",
+      "titulo": "Planillas para consultorios y clínicas",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 27.21,
+      "estilo": "animado",
+      "estilo_visual": "neon",
+      "formato": "tutorial-3-pasos",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Planillas para consultorios y clínicas",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-20_1007_consultorios-y-clinicas-tutorial-de-3-pasos-con-"
     }
   ]
 }
