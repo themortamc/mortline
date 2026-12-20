@@ -1629,6 +1629,22 @@
       "formato": "paradoja",
       "carpeta": "/home/mortamc/Downloads/job/reels/Ferretería saber qué reponer a tiempo",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-20_1015_ferreterias-lo-que-mas-se-vende-es-lo-que-siempr"
+    },
+    {
+      "fecha": "2026-12-20T10:20:08",
+      "combo": "kioscos/planillas/cliente-tipo",
+      "tema": "Kioscos y almacenes: historia de un almacenero tipo con la lista de precios en un cuaderno tachado y la caja que no cierra, y las planillas digitales hechas para el rubro (precios, caja y stock)",
+      "gancho": "Kioscos y almacenes: ¿cobraste la yerba al precio viejo?",
+      "titulo": "Almacén: precios y caja al día",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 22.39,
+      "estilo": "animado",
+      "estilo_visual": "planilla",
+      "formato": "cliente-tipo",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Almacén precios y caja al día",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-20_1018_kioscos-y-almacenes-historia-de-un-almacenero-ti"
     }
   ]
 }
