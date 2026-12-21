@@ -1677,6 +1677,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Caja diaria para kioscos y almacenes",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1332_kioscos-y-almacenes-la-planilla-de-caja-del-dia-"
+    },
+    {
+      "fecha": "2026-12-21T13:41:51",
+      "combo": "kioscos/planillas/cliente-tipo",
+      "tema": "Kioscos y almacenes: la planilla de caja del día que, venta por venta, te muestra el total por efectivo, transferencia y Mercado Pago y la ganancia",
+      "gancho": "Kiosco o almacén: ¿tu plata del día está en tres lados?",
+      "titulo": "Cerrar la caja sin calculadora",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 23.89,
+      "estilo": "animado",
+      "estilo_visual": "editorial",
+      "formato": "cliente-tipo",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Cerrar la caja sin calculadora",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1339_kioscos-y-almacenes-la-planilla-de-caja-del-dia-"
     }
   ]
 }
