@@ -7,6 +7,7 @@ y las señales de ranking de Reels/TikTok/Shorts (retención del primer segundo,
 from __future__ import annotations
 
 import base64
+import dataclasses
 import json
 import re
 import subprocess
@@ -19,7 +20,18 @@ from .config import GEMINI_URL, Config
 
 UMBRAL_GUION = 9.0   # notas objetivas: % de chequeos que pasan × 10; un reel sin fallas saca 10
 UMBRAL_VIDEO = 9.0
-NOTA_MINIMA = 6.0  # debajo de esto el reel se descarta y se hace otro con tema nuevo (hasta 2 veces)
+NOTA_MINIMA = 8.0  # debajo de esto el reel se descarta y se hace otro con tema nuevo (hasta 2 veces). Era 6: pasaban reels confusos (2026-12-21)
+# Fallas que ninguna nota compensa (2026-12-21: un 9,5 dejó pasar un texto fuera de la zona segura): obligan a otra ronda
+# y, si siguen en la mejor, el reel se descarta. La voz no se arregla rehaciendo escenas: esa se avisa aparte.
+DUROS = ("producto_real", "zona_segura", "sin_pegadas")
+
+
+def fallas_duras(c: dict | None) -> list[str]:
+    return [k for k in DUROS if c and (c.get("criterios") or {}).get(k) == 0]  # criterios: 1 = pasa, 0 = falla
+
+
+def aprobado(c: dict | None) -> bool:
+    return bool(c) and c["puntaje"] >= UMBRAL_VIDEO and not fallas_duras(c)
 
 # Lista de control, no gusto: cada ítem se cumple o no. Lo medible lo chequea el código; el modelo solo responde
 # preguntas de sí/no que se pueden verificar leyendo el texto o mirando el cuadro.
@@ -34,6 +46,10 @@ PREGUNTAS_GUION = {
     # Persuasión (2026-12-15): la gente se va a los 3–7 s; tiene que saber al toque si le habla a él y qué gana.
     "para_quien": "¿En las primeras 6 palabras del guion (o en el título) se nombra el rubro o a quién le habla?",
     "se_imagina": "¿Se cuenta un momento concreto de uso (qué hace el cliente y qué le llega o qué deja de hacer el dueño) que se pueda imaginar, y no solo beneficios abstractos?",
+    # 2026-12-21 (el dueño: "es confuso, así no vende"): hablarle a él y decir qué hace el producto, no contar la vida de otro.
+    "le_habla": "¿Le habla directo al dueño del negocio en segunda persona (vos, tu negocio, cobraste) en TODAS las frases, sin contar la historia de un tercero («un almacenero», «pensá en un almacén», «cuenta la caja»)?",
+    "que_hace": "¿Dice con palabras concretas qué hace el producto: qué cargás y qué te muestra o calcula (ej. «cargás la venta y te da el total del día»), y no solo «una planilla para tu rubro»?",
+    "coincide_producto": "Si el pedido dice qué planilla se ve en pantalla, ¿lo que el guion dice que hace el producto es eso mismo y no otra función? (si el pedido no nombra ninguna planilla en pantalla, true)",
 }
 RUBRICA_GUION = ("Revisás un guion de short con una lista de control. Respondé cada pregunta con true o false según se "
                  "cumpla literalmente; no opines de calidad ni de gusto.\n"
@@ -95,30 +111,44 @@ def chequeos_guion(datos: dict) -> tuple[dict[str, bool], list[str]]:
 def guion(cfg: Config, datos: dict, brief: str, pedido: str) -> dict:
     checks, arreglos = chequeos_guion(datos)
     texto = "\n".join(f"{i + 1}. {e['texto']}" for i, e in enumerate(datos["escenas"]))
-    d = llm.chat_json(cfg, RUBRICA_GUION + "\n\nBrief:\n" + brief,
-                      f"Pedido: {pedido}\nTítulo en pantalla: {datos.get('titulo', '')}\n\nGuion:\n{texto}", temperature=0)
+    sis, usu = (RUBRICA_GUION + "\n\nBrief:\n" + brief,
+                f"Pedido: {pedido}\nTítulo en pantalla: {datos.get('titulo', '')}\n\nGuion:\n{texto}")
+    try:
+        d = llm.chat_json(cfg, sis, usu, temperature=0)
+    except llm.LLMError:
+        if not cfg.gemini_keys or cfg.llm_proveedor == "gemini":
+            raise
+        # FreeLLMAPI cerrado (2026-12-21): el guion pasaba sin revisar. Gemini directo de juez, como en el crítico de video.
+        gem = dataclasses.replace(cfg, llm_proveedor="gemini", llm_url=GEMINI_URL,
+                                  llm_modelos=("gemini-flash-latest", "gemini-flash-lite-latest"), llm_model="gemini-flash-latest")
+        d = llm.chat_json(gem, sis, usu, temperature=0)
     resp = d.get("checks") or {}
     checks.update({k: resp.get(k) is True for k in PREGUNTAS_GUION})
     return _resultado(checks, arreglos + [str(a) for a in d.get("arreglos") or []])
 
 
-def chequeos_escenas(visuales: list[dict], tramos: list[tuple[float, float]], fin_voz: float) -> tuple[dict[str, bool], list[str]]:
+def chequeos_escenas(visuales: list[dict], tramos: list[tuple[float, float]], fin_voz: float,
+                     exigir_producto: bool = False) -> tuple[dict[str, bool], list[str]]:
     """Lo medible del armado visual, sin modelo: gancho, ritmo y variedad."""
     pl = [v["plantilla"] for v in visuales]
     largas = [round(a, 1) for (a, b), v in zip(tramos, visuales)
-              if a < fin_voz - 0.4 and min(b, fin_voz) - a > (6.3 if v["plantilla"] == "demo" else 3.2)]
+              if a < fin_voz - 0.4 and min(b, fin_voz) - a > {"demo": 6.3, "producto": 7.3}.get(v["plantilla"], 3.2)]
     repes = [round(tramos[i][0], 1) for i in range(1, len(pl)) if pl[i] == pl[i - 1]]
     checks = {"gancho_titular": bool(pl) and pl[0] == "titular",
               "ritmo": not largas,
               "sin_repetir": not repes,
               "variedad": len(set(pl)) >= min(4, len(pl)),
               # el producto se ve (demo, conversación, planilla o ticket), no solo frases y emojis
-              "producto_visible": bool(set(pl) & {"demo", "chat", "celdas", "ticket"})}
+              "producto_visible": bool(set(pl) & {"demo", "chat", "celdas", "ticket", "producto"})}
+    if exigir_producto:  # una tabla inventada no cuenta: tiene que verse la captura real, al menos 4 s
+        reales = [min(b, fin_voz) - a for (a, b), v in zip(tramos, visuales) if v["plantilla"] == "producto" and v.get("capturas")]
+        checks["producto_real"] = bool(reales) and max(reales) >= 3.7
     arreglos = (["La escena 0 tiene que ser «titular»."] * (not checks["gancho_titular"])
                 + [f"La escena del segundo {t} dura más de 3 s: partila en dos." for t in largas]
                 + [f"En el segundo {t} se repite la plantilla anterior: usá otra." for t in repes]
                 + ["Usá al menos 4 plantillas distintas."] * (not checks["variedad"])
-                + ["Mostrá el producto: sumá una escena «demo» (o «chat», «celdas» o «ticket»)."] * (not checks["producto_visible"]))
+                + ["Mostrá el producto: sumá una escena «demo» (o «chat», «celdas» o «ticket»)."] * (not checks["producto_visible"])
+                + ["Sumá una escena «producto» de 4 a 7 s con la captura real de la planilla."] * (checks.get("producto_real") is False))
     return checks, arreglos
 
 
@@ -196,7 +226,9 @@ def video(cfg: Config, reel: Path, datos: dict, trabajo: Path, asentados: list[f
             if r.status_code == 200:
                 d = llm.extraer_json(r.json()["choices"][0]["message"]["content"] or "")
                 if d and isinstance(d.get("fallas"), dict):
-                    return _resultado_video(d, tiempos, escenas, chequeos_render(reel, render, palabras))
+                    med, arr = chequeos_render(reel, render, palabras)
+                    mv, av = chequeos_voz(datos)
+                    return _resultado_video(d, tiempos, escenas, (med | mv, arr + av))
             if r.status_code == 429 and url == GEMINI_URL:
                 llm.clave_gemini(cfg, rotar=True)
             ultimo = f"HTTP {r.status_code}: {r.text[:150]}"
@@ -241,6 +273,21 @@ def chequeos_render(reel: Path | None, render: list | None, palabras: list | Non
 
 assert chequeos_render(None, [(1.5, "pegadas", "la lista", 3)], None)[0] == {"sin_pegadas": False, "zona_segura": True}
 assert chequeos_render(None, [], None)[0] == {"sin_pegadas": True, "zona_segura": True}
+
+
+def chequeos_voz(datos: dict) -> tuple[dict[str, bool], list[str]]:
+    """La voz tiene que salir de GGNarrator (dirección de actuación): Gemini TTS directo sonó robótico (2026-12-21)."""
+    prov = datos.get("voz_proveedor")
+    if prov is None:  # reels viejos sin el dato: no se puede medir
+        return {}, []
+    ok = prov == "GGNarrator"
+    return {"voz_natural": ok}, [] if ok else [f"La voz salió con {prov or 'un respaldo'}, no con GGNarrator: revisá GGNARRATOR_URL en .env."]
+
+
+assert fallas_duras({"puntaje": 9.5, "criterios": {"zona_segura": 0, "voz_natural": 0}}) == ["zona_segura"]
+assert not aprobado({"puntaje": 9.5, "criterios": {"zona_segura": 0}}) and aprobado({"puntaje": 9.0, "criterios": {"zona_segura": 1}})
+assert chequeos_voz({"voz_proveedor": "Gemini TTS"})[0] == {"voz_natural": False}
+assert chequeos_voz({"voz_proveedor": "GGNarrator"})[0] == {"voz_natural": True} and chequeos_voz({}) == ({}, [])
 
 
 def _resultado_video(d: dict, tiempos: list[float], escenas, medidas=({}, [])) -> dict:

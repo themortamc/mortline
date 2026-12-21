@@ -156,7 +156,7 @@ def _limpio(t: str) -> str:
 
 
 def escribir_ass(palabras: list[Palabra], destino: Path, hasta: float, titulo: str = "",
-                 estilo: str | None = None) -> None:
+                 estilo: str | None = None, mudos: list[tuple[float, float]] = ()) -> None:
     """Un evento por palabra: el grupo visible con la palabra que se dice en violeta y con 'pop'."""
     cab = f"""[Script Info]
 ScriptType: v4.00+
@@ -192,7 +192,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             "Dialogue: 1,0:00:00.00," + _t(min(3.0, hasta)) + r",Titulo,,0,0,0,,{\fad(120,220)\move(84,366,84,330,0,260)}" + t
         )
     pos = r"{\an5\pos(540,1420)}"
-    grupos = _grupos([p for p in palabras if p.inicio < hasta])
+    # Mientras hay un titular grande, sin subtítulos: dos textos con la misma frase compiten (2026-12-21, "confuso").
+    grupos = [g for g in _grupos([p for p in palabras if p.inicio < hasta])
+              if not any(a - 0.05 <= g[0].inicio < b for a, b in mudos)]
     for gi, grupo in enumerate(grupos):
         # Nunca encimar dos grupos: el grupo termina cuando empieza el siguiente.
         siguiente = grupos[gi + 1][0].inicio if gi + 1 < len(grupos) else hasta

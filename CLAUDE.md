@@ -6,7 +6,8 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
   voz: GGNarrator si hay `GGNARRATOR_URL`, si no Gemini TTS directo (`voz.py`); si GGNarrator falla por clave (4xx), cae solo
   a Gemini TTS con las claves locales (pasó 2026-12-08: clave vencida en Cloud Run).
 - Pruebas: `for t in tests/test_*.py; do uv run python $t; done` + `uv run python -m mortline.critica` (el hook Stop solo compila). Para verificar de verdad, generar un reel y mirar cuadros (ffmpeg -> PNG).
-- En esta PC: FreeLLMAPI (app de escritorio, puerto 31416; abrir con `freellmapi-app`), voz GGNarrator. Sin claves en el repo.
+- En esta PC: FreeLLMAPI (app de escritorio, puerto 31416; abrir con `freellmapi-app`), voz GGNarrator LOCAL (`ggnarrator.service` de systemd --user,
+  ~/repos/GGNarrator en http://127.0.0.1:31417, clave en ~/.config/ggnarrator.env; forzado a 127.0.0.1 con ~/.local/share/ggnarrator/solo-local.mjs). Sin claves en el repo.
 - Estilo por defecto `animado`: `animado.py` + `animado/escena.html` (Playwright/Chromium, cuadro a cuadro) y `escenas.py`
   (JSON de escenas del LLM, validación, fallback). `--estilo stock` usa clips libres como antes.
 - Al tocar `escena.html`: medir texto solo con el elemento ya en el DOM y visible (si no, mide 0); zona de contenido y 1420 px
@@ -16,7 +17,7 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
 - Reels CORTOS desde 2026-12-15: voz mínima 15 s, guion de 48–64 palabras (~19 s). Motivo: datos de TikTok Studio, la gente se va a los
   3–7 s y casi nadie veía el final de los de 35–45 s (detalle en ~/brain/Investigaciones/2026-12-15 Reels que conviertan.md).
 - Venta, no solo prolijidad: el gancho nombra el rubro; plantilla `demo` (catálogo en el celular -> pedido armado al WhatsApp,
-  3 a 6 s) obligatoria en ángulos `escenas.ANGULOS_DEMO`; pastilla fija con el llamado (`pastilla` en [ctas] del perfil) desde 1,5 s;
+  3 a 6 s) obligatoria en ángulos `escenas.ANGULOS_DEMO`; pastilla con el llamado (`pastilla` en [ctas] del perfil) solo en los últimos ~3 s antes de la placa (2026-12-21: desde el segundo 2 vendía antes de contar el problema);
   crítico con `para_quien`, `se_imagina` y `producto_visible`. Formatos se eligen por retención de TikTok
   (`publicar/tiktok_retencion.py` -> `data/retencion_formato.json`, local) antes que por vistas de YouTube.
 - Carpetas: final `MORTLINE_SALIDA/<Título>/` (por defecto `reels/`; en esta PC `~/Downloads/job/reels`) (mp4, caption, portada); trabajo `data/trabajo/<fecha>_<slug>/` (guion, voz, créditos; `--rehacer` lo busca por título).
@@ -41,11 +42,17 @@ Pipeline de reels para cualquier marca/temática (Python 3.11+, uv, ffmpeg). Com
   (validación + prueba en tests/test_escenas.py), no solo en el prompt. 2026-12-04: lo más repetido era íconos genéricos (26/66),
   después textos cortados (15) y chicos (12) → barreras de largo, cifras, ≤3 s y objeto ≤2 veces.
 - Formatos por vistas reales: `data/vistas_formato.json` (mediana por formato; en esta PC lo arma `publicar/yt_vistas.py`, local y sin
-  subir) → `guion.elegir_formato` elige más los que rinden, con piso del 25 % para seguir probando. Tanda semanal en esta PC:
-  `publicar/semanal.sh` + temporizador `mortline-semanal.timer` (domingos 10 h; log en `publicar/semanal.log`).
+  subir) → `guion.elegir_formato` elige más los que rinden, con piso del 25 % para seguir probando. Tanda en esta PC:
+  `publicar/semanal.sh` SOLO a pedido del dueño (timer `mortline-semanal.timer` deshabilitado 2026-12-21; no reactivarlo).
 - Modelos (medido 2026-12-08, crítico objetivo): escenas con FreeLLMAPI 7,9–9,4 y 263–669 s (no respeta ≤3 s → reintentos y rondas);
   con Opus (`MORTLINE_OPUS=guion,escenas`) 9,4 y 10 en 278–317 s, ≈ USD 0,5 de límite del plan por reel. La tanda semanal usa Opus en
   guion y escenas (`publicar/semanal.sh`, local). Topes celdas 32 / ticket 28 medidos a ojo en neon y planilla (más se ve mal).
 - Bitácora de pruebas: `bench/tanda*.txt` (salida con tiempos) y `bench/RESULTADOS.md` (resumen por tanda).
 - El gancho (escena 0) se dibuja ya completo desde el cuadro 0 (`frame`: lt + 1,2 s); el primer cuadro es lo que ve la gente al pasar.
 - Crítico de video: además del VLM, chequeos medidos del render (`critica.chequeos_render`: pegadas, zona segura, LUFS, velocidad de voz). Detalle en bench/RESULTADOS.md.
+- Producto real (2026-12-21, el dueño vio un reel "confuso, así no vende"): en los ángulos de `[producto_real]` del perfil
+  (mortups: `planillas`) es obligatoria la escena `producto` (4 a 7 s) con la captura REAL de `[capturas]` (tema -> slug o hoja puntual
+  `slug-2`; PNG de productos-mortups/capturas.py). La captura va a todo el ancho y baja hasta los totales. Una tabla `celdas` inventada
+  no cuenta: el crítico exige `producto_real`. Mientras hay un `titular` en pantalla no hay subtítulos (dos textos competían).
+  Guion: el crítico exige `le_habla` (segunda persona, nunca la historia de un tercero) y `que_hace` (qué cargás y qué te muestra).
+  Voz: `voz.ULTIMO` queda en `guion.json` como `voz_proveedor`; el crítico exige GGNarrator (`voz_natural`). NOTA_MINIMA subió a 8.

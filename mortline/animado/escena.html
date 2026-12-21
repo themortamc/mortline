@@ -135,6 +135,10 @@ svg.ic{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke
 .hoja .sel::after{content:"";position:absolute;right:-12px;bottom:-12px;width:18px;height:18px;background:var(--acc);border:3px solid #fff}
 .hoja .ult .c:not(.num){background:color-mix(in srgb,var(--acc) 16%,#fff)}
 .hoja .rell{height:0}
+/* producto: la captura REAL del producto (planilla de verdad) en una tarjeta con zoom lento */
+.prod{position:relative;width:860px;height:600px;background:#fff;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.28);overflow:hidden;margin:22px 0;flex:none}
+.prod img{position:absolute;left:0;top:0;height:auto;max-width:none}
+.prod-dato{background:var(--acc);color:var(--onacc);font-family:HankenX,sans-serif;font-weight:800;font-size:40px;padding:12px 30px;border-radius:40px;white-space:nowrap}
 .pastilla{position:absolute;left:50%;top:1272px;transform:translateX(-50%);display:none;align-items:center;gap:14px;background:#25D366;color:#fff;font-family:HankenX,sans-serif;font-weight:800;font-size:38px;padding:14px 34px;border-radius:44px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5}
 .pastilla svg{width:40px;height:40px}
 /* placa final: acá y solo acá va el violeta de la marca */
@@ -396,6 +400,32 @@ dato(d,dur){
     entra(num,lt,0,{y:30,s:.7,k:220,c:16});
     entra(et,lt,.35,{y:40,s:.9});
     aro.style.transform=`scale(${1+.02*Math.sin(lt*2.5)})`;
+  }};
+},
+// producto real: [qué se ve, (dato que se lee en la captura)] + d.capturas (1 o 2 PNG). La captura va a todo el ancho
+// (legible en el celular) y, si es más alta que la tarjeta, baja despacio hasta el final (donde suelen estar los totales).
+producto(d,dur){
+  const z=div("zona","",RA);
+  const tx=d.textos||[];
+  const tit=div("linea","",z);palabras(tit,tx[0]||"",d.resaltar,true);tit.style.fontSize="64px";tit.style.whiteSpace="nowrap";
+  const card=div("prod","",z);
+  const imgs=(d.capturas||[]).slice(0,2).map(u=>{const im=document.createElement("img");im.src=u;card.appendChild(im);return im});
+  const dato=tx[1]?div("prod-dato","",z):null;if(dato)dato.textContent=tx[1];
+  const mitad=imgs.length>1?Math.max(2,dur*.5):1e9;
+  return {el:z,upd(lt){
+    entra(tit,lt,0,{y:30});entra(card,lt,.12,{y:80,s:.92});
+    imgs.forEach((im,k)=>{
+      const vis=imgs.length<2||(k?lt>=mitad:lt<mitad);
+      im.style.display=vis?"block":"none";
+      if(!vis||!im.naturalWidth)return;
+      // al 85 % de su tamaño real como mínimo (achicada a 860 px la letra no se lee en el celular) y recorre la hoja
+      const ancho=Math.max(860,.85*im.naturalWidth),alto=im.naturalHeight*ancho/im.naturalWidth,caja=Math.min(PROD_ALTO,alto);
+      im.style.width=ancho+"px";card.style.height=caja+"px";
+      const t0=k?mitad:0,t1=k||imgs.length<2?dur:mitad;
+      const f=salida(clamp((lt-t0-1.1)/Math.max(1,t1-t0-1.5)));  // 1,1 s quieta en el arranque (título de la hoja y el dato que se carga) y después recorre
+      im.style.transform=`translate(${-(ancho-860)*f}px,${-(alto-caja)*f}px)`;  // va hacia abajo a la derecha (los totales): nunca quieta
+    });
+    if(dato)entra(dato,lt,.7,{y:30});
   }};
 },
 // demo del producto: [nombre del negocio, "producto | cantidad" x1-3]. Catálogo -> toca + -> Pedir por WhatsApp -> le llega armado al dueño.
@@ -746,7 +776,7 @@ palitos:{
     const p=e.plantilla;
     if(p==="mito"||p==="antes_despues")return "frustrado";
     if(p==="chat"||p==="demo")return "celular";
-    if(p==="ticket"||p==="celdas")return "mostrador";
+    if(p==="ticket"||p==="celdas"||p==="producto")return "mostrador";
     if(p==="dato"||p==="grafico")return "senalando";
     if(p==="titular")return i===0?"pensando":(i>=n-1?"celebrando":(i%2?"senalando":"parado"));
     return i%2?"senalando":"parado";
@@ -801,6 +831,7 @@ function encajar(raiz){
     }
   });
 }
+const PROD_ALTO=600;
 function construir(){
   const cont=document.getElementById("escenas");
   DATA.escenas.forEach(e=>{
@@ -856,7 +887,7 @@ function frame(t){
   const idx=ESC.reduce((k,s,i)=>t>=s.e.ini?i:k,0), pf=ESC[idx]?salida((t-ESC[idx].e.ini)/.5):1;
   const px=x=>((x*37)%5-2)*9;
   document.getElementById("fondo").style.transform=`translate(${lerp(px(idx-1),px(idx),pf)}px,${lerp(px(idx+2),px(idx+3),pf)*.6}px) scale(1.03)`;
-  if(PS){const enDemo=ESC.some(x=>x.e.plantilla==="demo"&&t>=x.e.ini-.1&&t<x.e.fin+.12);const v=t>=1.5&&t<PL.ini&&!enDemo;/* la demo ya tiene su botón de WhatsApp */PS.style.display=v?"flex":"none";if(v){const p=spring(t-1.5,200,14);PS.style.opacity=clamp((t-1.5)/.15);PS.style.transform=`translateX(-50%) translateY(${(1-p)*40}px) scale(${1+.03*Math.sin(t*4)})`}}
+  if(PS){const t0=Math.max(1.5,PL.ini-3.2);/* 2026-12-21: la pastilla solo al final; desde el segundo 2 vendía antes de contar el problema */const enDemo=ESC.some(x=>x.e.plantilla==="demo"&&t>=x.e.ini-.1&&t<x.e.fin+.12);const v=t>=t0&&t<PL.ini&&!enDemo;/* la demo ya tiene su botón de WhatsApp */PS.style.display=v?"flex":"none";if(v){const p=spring(t-t0,200,14);PS.style.opacity=clamp((t-t0)/.15);PS.style.transform=`translateX(-50%) translateY(${(1-p)*40}px) scale(${1+.03*Math.sin(t*4)})`}}
   const pe=PL.el,tp=t-PL.ini;
   pe.style.display=tp>=0?"block":"none";
   if(tp>=0){

@@ -67,6 +67,8 @@ def _abrir(p, assets: Path, trabajo: Path, escenas: list[dict], placa: dict, est
     pagina.evaluate("d => iniciar(d)", {"escenas": escenas, "placa": placa, "iconos": _iconos(), "tema": tema,
                                         "fuentes": {f: 1 for f in tema["fuentes"]}})
     pagina.evaluate("document.fonts.ready.then(() => 0)")
+    # capturas y objetos 3D cargados antes del primer cuadro (si no, la escena «producto» sale en blanco)
+    pagina.evaluate("Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r })))")
     return navegador, pagina
 
 

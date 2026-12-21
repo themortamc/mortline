@@ -79,3 +79,20 @@ voz = "pedí que lo guarden para tenerlo a mano y que sigan la cuenta para más 
 placa = "Guardalo y seguime"
 pastilla = "Demo gratis · link en el perfil"
 caption = "Guardalo para tenerlo a mano y seguime para más ideas así."
+
+# Captura real del producto por tema: archivo (<archivo>.png en MORTLINE_CAPTURAS) y qué muestra esa hoja. En los ángulos de
+# [producto_real] el reel tiene que mostrarla (escena «producto») y el guion cuenta lo que hace ESA hoja, no otra (2026-12-21:
+# un reel de stock mostraba la caja y no se entendía). Tema sin captura legible = sin escena producto (distribuidoras).
+[capturas]
+kioscos = { archivo = "caja-y-vencimientos-kiosco-2", que = "la caja del día: cargás cada venta y te da el total del día por forma de pago (efectivo, transferencia, Mercado Pago) y la ganancia" }
+ferreterias = { archivo = "lista-de-precios-ferreteria-2", que = "el buscador de la lista de precios: escribís «tornillo» y te muestra código, medida, marca y precio final" }
+repuestos = { archivo = "stock-de-repuestos-1", que = "el buscador de repuestos: buscás por código, OEM, marca o vehículo y ves ubicación, stock y si está sin stock" }
+gastronomia = { archivo = "costeo-de-platos-2", que = "el simulador de aumentos: elegís el insumo que sube y cuánto, y te dice qué platos tenés que subir y a qué precio" }
+indumentaria = { archivo = "stock-por-talle-y-color-1", que = "la grilla por modelo: elegís la prenda y ves cuántas quedan y cuántas vendiste de cada talle y color" }
+barberias = { archivo = "caja-con-comision-por-barbero-1", que = "el cierre del día: por barbero, servicios, cobrado, comisión, propinas y cuánto pagarle, y lo que queda para el local" }
+talleres = { archivo = "presupuesto-de-taller-1", que = "el presupuesto de reparación: cliente, auto, patente, repuestos con precio y el total, listo para mandar" }
+gimnasios = { archivo = "cuotas-y-vencimientos-gimnasio-1", que = "los vencimientos: qué socios tienen la cuota vencida y hace cuántos días, para mandarles el recordatorio por WhatsApp" }
+clinicas = { archivo = "agenda-de-turnos-1", que = "la agenda de la semana por profesional, con los turnos de cada día y cada horario" }
+
+[producto_real]
+angulos = ["planillas"]  # "pos" es otro producto (sistema): no mostrar una planilla ahí

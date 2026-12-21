@@ -100,6 +100,7 @@ def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None
             (trabajo / "guion.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
             _paso(2, f"Grabando la voz con {voz.proveedor(cfg)} ({voz_nombre or cfg.voz})…")
             voz.generar(cfg, guion.texto_locucion(datos), trabajo / ".tmp" / "voz_cruda.wav", voz_nombre)
+            datos["voz_proveedor"] = voz.ULTIMO
             _recortar_silencio(trabajo / ".tmp" / "voz_cruda.wav", trabajo / "voz.wav")
             dur = video.duracion(trabajo / "voz.wav")
             print(f"   {dur:.1f} s de locución")
@@ -124,6 +125,11 @@ def hacer_reel(cfg: Config, hist: Historial, tema: str | None, rubro: str | None
         reel = _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, estilo=estilo, estilo_visual=ev,
                       sin_sfx=sin_sfx, sin_critica=sin_critica)
         nota = (datos.get("critica_video") or {}).get("puntaje")
+        if duras := critica.fallas_duras(datos.get("critica_video")):
+            shutil.rmtree(reel.parent, ignore_errors=True)
+            raise ReelFlojo(f"falla dura del crítico ({', '.join(duras)}): lo descarto")
+        if (datos.get("critica_video") or {}).get("criterios", {}).get("voz_natural") == 0:
+            print("   ⚠ VOZ ROBÓTICA: salió con Gemini TTS directo. Configurá GGNARRATOR_URL en .env antes de publicar este reel.")
         if nota is not None and nota < critica.NOTA_MINIMA:
             shutil.rmtree(reel.parent, ignore_errors=True)
             raise ReelFlojo(f"el crítico le dio {nota}/10 (mínimo {critica.NOTA_MINIMA}): lo descarto")
@@ -147,6 +153,7 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
     else:
         _paso(2, f"Grabando la voz con {voz.proveedor(cfg)} ({voz_nombre or cfg.voz})…")
         voz.generar(cfg, guion.texto_locucion(datos), tmp / "voz_cruda.wav", voz_nombre)
+        datos["voz_proveedor"] = voz.ULTIMO
         _recortar_silencio(tmp / "voz_cruda.wav", audio)
     dur_voz = video.duracion(audio)
     print(f"   {dur_voz:.1f} s de locución")
@@ -214,8 +221,10 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
             if viejo != reel:
                 viejo.unlink()
         if estilo == "animado":
-            subtitulos.escribir_ass(palabras, ass, hasta=inicio_placa, titulo="", estilo=estilo_visual)
             def _render(visuales, tr_vis, salida):
+                # subtítulos por ronda: solo en escenas sin frase propia (si no, dos textos compiten)
+                subtitulos.escribir_ass(palabras, ass, hasta=inicio_placa, titulo="", estilo=estilo_visual,
+                                        mudos=[t for t, v in zip(tr_vis, visuales) if v["plantilla"] not in escenas.CON_SUBTITULOS])
                 total = dur_voz + video.COLA
                 lista = []
                 for v, (ini, fin) in zip(visuales, tr_vis):
@@ -263,19 +272,20 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                     break
                 asentados = [ini + min(2.0, 0.85 * (fin - ini)) for ini, fin in tr_vis if ini < inicio_placa - 0.4]
                 c = critica.video(cfg, salida, datos, tmp, asentados=asentados + [inicio_placa + 1.0],
-                                  escenas=(visuales, tr_vis, inicio_placa), palabras=palabras,
+                                  escenas=(visuales, tr_vis, inicio_placa, bool(escenas.capturas(cfg, datos))), palabras=palabras,
                                   render=render)
                 if c is None:
                     print("   (sin crítico visual: hace falta GEMINI_API_KEY)")
                     break
                 critica.mostrar(f"video (ronda {ronda + 1})", c)
                 rondas.append((c["puntaje"], c, salida, visuales, total))
-                if c["puntaje"] >= critica.UMBRAL_VIDEO:
+                if critica.aprobado(c):
                     break
-                if len(rondas) > 1 and c["puntaje"] <= rondas[-2][0]:
+                if len(rondas) > 1 and c["puntaje"] <= rondas[-2][0] and not critica.fallas_duras(c):
                     break  # la corrección no mejoró: otra ronda es ~100 s más y casi nunca sube
             if rondas:
-                nota, c, salida, visuales, total = max(rondas, key=lambda r: r[0])
+                # gana la mejor ronda sin fallas duras (si todas tienen, la de mejor nota, y después se descarta)
+                nota, c, salida, visuales, total = max(rondas, key=lambda r: (not critica.fallas_duras(r[1]), r[0]))
                 datos["visuales"], datos["critica_video"] = visuales, c
                 # Barrera para mejorar el pipeline: cada crítica queda registrada para buscar problemas que se repiten.
                 with open(cfg.datos / "criticas.jsonl", "a", encoding="utf-8") as fh:
@@ -414,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg = cargar(args.perfil)
     hist = Historial(cfg.datos, cfg.perfil["nombre"])
     args.estilo = args.estilo or cfg.perfil.get("estilo", "animado")
-    if args.rubro and args.rubro not in cfg.perfil["temas"]:
+    if args.rubro and args.rubro.split("/")[0] not in cfg.perfil["temas"]:
         ap.error(f"el perfil {cfg.perfil['nombre']} no tiene el tema «{args.rubro}»: " + ", ".join(cfg.perfil["temas"]))
     if args.formato and args.formato not in guion.formatos(cfg):
         ap.error(f"formato desconocido «{args.formato}»: " + ", ".join(guion.formatos(cfg)))

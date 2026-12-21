@@ -50,6 +50,9 @@ def _a_wav(pcm: bytes, destino: Path) -> float:
     return len(pcm) / 48000
 
 
+ULTIMO = ""  # proveedor con el que salió la última voz
+
+
 def generar(cfg: Config, texto: str, destino: Path, voz: str | None = None) -> float:
     if not cfg.ggnarrator_url and not cfg.gemini_key:
         raise VozError("Falta con qué grabar la voz: poné GEMINI_API_KEY (Google AI Studio) o GGNARRATOR_URL en el .env.")
@@ -61,6 +64,8 @@ def generar(cfg: Config, texto: str, destino: Path, voz: str | None = None) -> f
         try:
             res = (_ggnarrator if usa_gg else _gemini)(cfg, texto, estilo, voz or cfg.voz)
             if isinstance(res[0], bytes):
+                global ULTIMO
+                ULTIMO = nombre  # el crítico exige GGNarrator: Gemini TTS directo suena robótico
                 if usa_gg:
                     destino.write_bytes(res[0])
                     return res[1]

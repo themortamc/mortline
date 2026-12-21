@@ -23,7 +23,7 @@ FORMATOS = {
         guion="Los 3 errores más comunes que comete la audiencia con el tema, dichos como 'primer error', 'segundo error', 'tercer error', cada uno concreto, y qué hacer en cambio.",
         escenas="Gancho titular con el número; una escena 'titular' por error (con 'Error 1', 'Error 2'...) o 'mito'; 'pasos' para resumir; remate titular."),
     "cliente-tipo": dict(
-        guion="Historia breve de una persona tipo de la audiencia (genérica, sin nombre propio, sin cifras inventadas): su situación, el problema, qué cambió y cómo le fue (cualitativo).",
+        guion="El día del espectador contado EN SEGUNDA PERSONA (vos, sin nombre propio ni cifras inventadas): su problema de todos los días, qué hace el producto concretamente (qué cargás y qué te muestra) y qué cambia. Nunca la historia de un tercero («un almacenero», «pensá en…»): le hablás a él (2026-12-21).",
         escenas="'chat' para el cliente que pregunta, 'antes_despues', 'ticket' o 'flujo' para lo que cambió; remate titular."),
     "antes-despues": dict(
         guion="Contraste de un día antes y después (de aplicarlo, saberlo o tenerlo); dos o tres contrastes concretos, uno por frase.",
@@ -203,6 +203,11 @@ def elegir_combo(cfg: Config, hist: Historial, formato: str, rubro: str | None =
     usados = hist.combos_usados()
     temas, angulos = cfg.perfil["temas"], cfg.perfil["angulos"]
     solo_en = cfg.perfil.get("solo_en", {})
+    if rubro and "/" in rubro:  # «tema/ángulo»: combinación puntual (para rehacer o probar un caso)
+        r, sv = rubro.split("/", 1)
+        if r not in temas or sv not in angulos:
+            raise ValueError(f"«{rubro}» no existe. Temas: {', '.join(temas)}. Ángulos: {', '.join(angulos)}")
+        return r, sv
     if rubro and rubro not in temas:
         raise ValueError(f"El perfil no tiene el tema «{rubro}». Opciones: " + ", ".join(temas))
     rubros = [rubro] if rubro else list(temas)
@@ -307,13 +312,17 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
         r, sv = elegir_combo(cfg, hist, formato, rubro)
         combo = f"{r}/{sv}/{formato}"
         pedido = f"Tema (para quién o de qué): {cfg.perfil['temas'][r]}.\nQué mostrar o contar: {cfg.perfil['angulos'][sv]}."
+        cap = cfg.perfil.get("capturas", {}).get(r) if sv in cfg.perfil.get("producto_real", {}).get("angulos", []) else None
+        if isinstance(cap, dict) and cap.get("que") and (cfg.capturas / f"{cap.get('archivo')}.png").exists():  # el reel muestra esa hoja real: el guion cuenta lo que hace ELLA
+            pedido += (f"\nEn pantalla se va a ver la planilla real: {cap['que']}. El guion cuenta lo que hace ESA hoja "
+                       "(qué cargás y qué te muestra), no otra función de la planilla.")
     if f:
         pedido += f"\nFormato narrativo ({formato}): {f['guion']}"
     else:
         pedido += ("\nElegí el formato narrativo que mejor sirva al pedido y poné su nombre en \"formato\":\n"
                    + "\n".join(f"- {k}: {v['guion']}" for k, v in fmts.items()))
     if formato == "cliente-tipo":
-        pedido += "\nLa persona de la historia es genérica (sin nombre propio ni cifras), salvo lo que permita el brief."
+        pedido += "\nContalo en segunda persona, como el día del que mira (sin nombre propio ni cifras), salvo lo que permita el brief."
     cta = "producto" if producto else elegir_cta(cfg, hist)
     pedido += f"\nLlamado final (última escena): {ctas(cfg)[cta]['voz']}."
     previos = hist.ganchos(30)
@@ -333,9 +342,10 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
     )
     datos = _ajustar_largo(cfg, brief, datos, *RANGO_PALABRAS)
     _validar(datos, estilo)
-    # Con Opus no se usa el bucle crítico+reescritura de FreeLLMAPI: en la prueba del 2026-12-07 lo empeoraba.
-    if criticar and not llm.usa_opus("guion"):
-        datos = _criticar(cfg, brief, pedido, datos, estilo)
+    # Con Opus, una sola ronda de corrección (en la prueba del 2026-12-07 el bucle largo lo empeoraba), pero el crítico corre
+    # siempre: sin él pasaban guiones en tercera persona o que no decían qué hace el producto (2026-12-21).
+    if criticar:
+        datos = _criticar(cfg, brief, pedido, datos, estilo, rondas=1 if llm.usa_opus("guion") else 3)
     datos["formato_elegido"] = elegido
     if producto:
         _cierre_producto(datos, hist)
@@ -356,8 +366,8 @@ def _criticar(cfg: Config, brief: str, pedido: str, datos: dict, estilo: str, ro
         try:
             c = critica.guion(cfg, datos, brief, pedido)
         except llm.LLMError as exc:
-            print(f"   (crítico de guion no respondió: {exc})")
-            return mejor
+            # sin crítico no sale ningún reel: antes seguía sin revisar y pasaban guiones confusos (2026-12-21)
+            raise RuntimeError(f"El crítico de guion no respondió (ni FreeLLMAPI ni Gemini): {exc}") from exc
         critica.mostrar(f"guion (ronda {ronda + 1})", c)
         datos["critica_guion"] = c
         largo_ok = RANGO_PALABRAS[0] - 6 <= contar_palabras(datos) <= RANGO_PALABRAS[1] + 6

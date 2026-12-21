@@ -51,3 +51,59 @@ assert any("«demo»" in p and "dura" in p for p in _problemas(_demo_corta, _lar
 _partida = escenas._partir([{**e, "icono": "zap", "iconos": [], "resaltar": []} for e in _con_demo], _larga, 12.0)
 assert [(e["plantilla"], e["desde"]) for e in _partida][1:3] == [("demo", 6), ("titular", 18)]  # la demo no se parte
 print("demo OK")
+
+
+# 2026-12-21: en reels de planillas tiene que verse la CAPTURA REAL (escena «producto», 4 a 7 s); una tabla inventada no alcanza.
+_prod = [_sin_demo[0], {"plantilla": "producto", "textos": ["Tu caja del día"], "desde": 6},
+         {"plantilla": "titular", "textos": ["c"], "desde": 18}, {"plantilla": "objeto", "textos": ["d"], "desde": 24}]
+assert any("«producto»" in p for p in _problemas(_sin_demo, _larga, 12.0, "", exigir_producto=True))  # falta
+assert not any("producto" in p or "dura" in p for p in _problemas(_prod, _larga, 12.0, "", exigir_producto=True))  # 4,8 s OK
+assert any("solo va cuando hay captura" in p for p in _problemas(_prod, _larga, 12.0, "", exigir_producto=False))
+_prod_corta = [_sin_demo[0], {**_prod[1], "desde": 6}, {"plantilla": "titular", "textos": ["c"], "desde": 10}]
+assert any("«producto»" in p and "dura" in p for p in _problemas(_prod_corta, _larga, 12.0, "", exigir_producto=True))  # 1,6 s
+_partida = escenas._partir([{**e, "icono": "zap", "iconos": [], "resaltar": []} for e in _prod], _larga, 12.0)
+assert [(e["plantilla"], e["desde"]) for e in _partida][1:3] == [("producto", 6), ("titular", 18)]  # no se parte
+from mortline import critica
+_v = [{"plantilla": p} for p in ("titular", "producto", "objeto", "chat")]
+_tr = [(0, 2), (2, 7.5), (7.5, 9), (9, 11)]
+assert critica.chequeos_escenas(_v, _tr, 11, exigir_producto=True)[0]["producto_real"] is False  # sin capturas cargadas
+_v[1]["capturas"] = ["file:///x.png"]
+_c = critica.chequeos_escenas(_v, _tr, 11, exigir_producto=True)[0]
+assert _c["producto_real"] and _c["ritmo"], _c  # 5,5 s de producto real no rompe el ritmo
+assert "producto_real" not in critica.chequeos_escenas(_v, _tr, 11)[0]
+print("producto real OK")
+
+# Captura por perfil: el ángulo «planillas» la pide; «catalogo» no. El perfil puede elegir una hoja puntual.
+from mortline import config as _config
+_cfg = _config.cargar("mortups")
+if _cfg.capturas.exists():  # en otra PC sin productos-mortups no hay capturas
+    _k = escenas.capturas(_cfg, {"combo": "kioscos/planillas/cliente-tipo"})
+    assert [p.name for p in _k] == ["caja-y-vencimientos-kiosco-2.png"], _k
+    assert "caja del día" in escenas.que_muestra(_cfg, {"combo": "kioscos/planillas/cliente-tipo"})
+    assert escenas.capturas(_cfg, {"combo": "distribuidoras/planillas/x"}) == []  # sin captura legible: no se exige
+    assert escenas.capturas(_cfg, {"combo": "kioscos/catalogo/cliente-tipo"}) == []
+    assert len(escenas.capturas(_cfg, {"combo": "ferreterias/planillas/x"})) == 1
+    print("capturas por perfil OK")
+
+# Subtítulos: mientras hay un titular grande, se callan (dos textos con la misma frase confundían).
+import tempfile
+from pathlib import Path
+from mortline import subtitulos
+_ws = [subtitulos.Palabra(texto=w, inicio=i * 0.5, fin=i * 0.5 + 0.4, escena=0) for i, w in enumerate("uno dos tres cuatro cinco seis".split())]
+_f = Path(tempfile.mkdtemp()) / "s.ass"
+subtitulos.escribir_ass(_ws, _f, hasta=3.0, mudos=[(0.0, 1.4)])
+_txt = _f.read_text(encoding="utf-8")
+assert "uno" not in _txt and "cuatro" in _txt, _txt[-300:]
+print("subtítulos mudos OK")
+# Con la planilla real en pantalla, una tabla «celdas» inventada al lado la repite y se ve falsa (reel del 2026-12-21).
+assert any("«celdas»" in p for p in _problemas(_prod[:2] + [{"plantilla": "celdas", "textos": ["a | b", "c | d"], "desde": 18}], _larga, 12.0, "", exigir_producto=True))
+assert not any("«celdas»" in p for p in _problemas(_prod, _larga, 12.0, "", exigir_producto=True))
+print("sin celdas inventadas OK")
+# gem 2026-12-21: en las rondas del crítico la escena «producto» se rehacía sin captura (salía en blanco).
+_e = [{"plantilla": "producto", "textos": ["x"]}, {"plantilla": "titular", "textos": ["y"]}]
+escenas._poner_capturas(_e, [Path("/tmp/a.png")])
+assert _e[0]["capturas"] == ["file:///tmp/a.png"] and "capturas" not in _e[1]
+_e = [{"plantilla": "producto", "textos": ["x"]}]
+escenas._poner_capturas(_e, [])
+assert _e[0]["plantilla"] == "titular"
+print("capturas en cada ronda OK")
