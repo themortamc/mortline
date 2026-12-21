@@ -887,7 +887,7 @@ function frame(t){
   const idx=ESC.reduce((k,s,i)=>t>=s.e.ini?i:k,0), pf=ESC[idx]?salida((t-ESC[idx].e.ini)/.5):1;
   const px=x=>((x*37)%5-2)*9;
   document.getElementById("fondo").style.transform=`translate(${lerp(px(idx-1),px(idx),pf)}px,${lerp(px(idx+2),px(idx+3),pf)*.6}px) scale(1.03)`;
-  if(PS){const t0=Math.max(1.5,PL.ini-3.2);/* 2026-12-21: la pastilla solo al final; desde el segundo 2 vendía antes de contar el problema */const enDemo=ESC.some(x=>x.e.plantilla==="demo"&&t>=x.e.ini-.1&&t<x.e.fin+.12);const v=t>=t0&&t<PL.ini&&!enDemo;/* la demo ya tiene su botón de WhatsApp */PS.style.display=v?"flex":"none";if(v){const p=spring(t-t0,200,14);PS.style.opacity=clamp((t-t0)/.15);PS.style.transform=`translateX(-50%) translateY(${(1-p)*40}px) scale(${1+.03*Math.sin(t*4)})`}}
+  if(PS){const t0=Math.max(1.5,PL.ini-3.2);/* 2026-12-21: la pastilla solo al final; desde el segundo 2 vendía antes de contar el problema */const enDemo=ESC.some(x=>x.e.plantilla==="demo"&&t>=x.e.ini-.1&&t<x.e.fin+.12);const v=t>=t0&&t<PL.ini&&!enDemo;/* la demo ya tiene su botón de WhatsApp */PS.style.display=v?"flex":"none";for(const d of document.querySelectorAll(".prod-dato"))d.style.visibility=v?"hidden":"";/* dos pastillas apiladas se veían cargadas */if(v){const p=spring(t-t0,200,14);PS.style.opacity=clamp((t-t0)/.15);PS.style.transform=`translateX(-50%) translateY(${(1-p)*40}px) scale(${1+.03*Math.sin(t*4)})`}}
   const pe=PL.el,tp=t-PL.ini;
   pe.style.display=tp>=0?"block":"none";
   if(tp>=0){
