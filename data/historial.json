@@ -1757,6 +1757,22 @@
       "formato": "mito-verdad",
       "carpeta": "/home/mortamc/Downloads/job/reels/Tu lista de precios de ferretería",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1406_ferreterias-la-planilla-digital-de-lista-de-prec"
+    },
+    {
+      "fecha": "2026-12-21T14:21:38",
+      "combo": "ferreterias/planillas/problema-solucion",
+      "tema": "Ferreterías: el cliente esperando en el mostrador mientras buscás un precio, y la planilla de lista de precios con buscador que te muestra código, medida, marca y precio final",
+      "gancho": "Ferreterías: te preguntan un precio y se arma fila.",
+      "titulo": "Lista de precios para ferreterías",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 24.51,
+      "estilo": "animado",
+      "estilo_visual": "editorial",
+      "formato": "problema-solucion",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Lista de precios para ferreterías",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1414_ferreterias-el-cliente-esperando-en-el-mostrador"
     }
   ]
 }
