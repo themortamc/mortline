@@ -1725,6 +1725,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Kiosco y almacén caja por turno",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1352_kioscos-y-almacenes-el-cambio-de-turno-sin-saber"
+    },
+    {
+      "fecha": "2026-12-21T14:03:25",
+      "combo": "kioscos/planillas/cliente-tipo",
+      "tema": "Kioscos y almacenes: la planilla de caja del día, donde cargás cada venta con su forma de pago y ves el total por efectivo, transferencia y Mercado Pago, más la ganancia",
+      "gancho": "Kioscos y almacenes: ¿cuánto te dejó la gaseosa de recién?",
+      "titulo": "Caja del kiosco, venta por venta",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 22.9,
+      "estilo": "animado",
+      "estilo_visual": "neon",
+      "formato": "cliente-tipo",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Caja del kiosco, venta por venta",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1401_kioscos-y-almacenes-la-planilla-de-caja-del-dia-"
     }
   ]
 }
