@@ -1709,6 +1709,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Kioscos la caja sin cuaderno",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1347_kioscos-y-almacenes-la-planilla-de-caja-del-dia-"
+    },
+    {
+      "fecha": "2026-12-21T13:54:50",
+      "combo": "kioscos/planillas/cliente-tipo",
+      "tema": "Kioscos y almacenes: el cambio de turno sin saber cuánto entró, y la planilla de caja del día que suma cada venta por efectivo, transferencia y Mercado Pago, con la ganancia",
+      "gancho": "Kiosco o almacén: ¿sabés cuánto entró esta mañana?",
+      "titulo": "Kiosco y almacén: caja por turno",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 21.89,
+      "estilo": "animado",
+      "estilo_visual": "planilla",
+      "formato": "cliente-tipo",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Kiosco y almacén caja por turno",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1352_kioscos-y-almacenes-el-cambio-de-turno-sin-saber"
     }
   ]
 }
