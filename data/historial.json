@@ -1645,6 +1645,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Almacén precios y caja al día",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-20_1018_kioscos-y-almacenes-historia-de-un-almacenero-ti"
+    },
+    {
+      "fecha": "2026-12-21T13:29:05",
+      "combo": "kioscos/planillas/cliente-tipo",
+      "tema": "Kioscos y almacenes: el día que llega el preventista y pedís a ojo, y la planilla digital de stock hecha para el rubro que te muestra qué se está terminando",
+      "gancho": "Kioscos y almacenes: ¿llega el preventista y pedís a ojo?",
+      "titulo": "Kiosco: pedile al preventista sin adivinar",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 20.49,
+      "estilo": "animado",
+      "estilo_visual": "neon",
+      "formato": "cliente-tipo",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Kiosco pedile al preventista sin adivinar",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1327_kioscos-y-almacenes-el-dia-que-llega-el-preventi"
     }
   ]
 }
