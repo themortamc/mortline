@@ -1773,6 +1773,22 @@
       "formato": "problema-solucion",
       "carpeta": "/home/mortamc/Downloads/job/reels/Lista de precios para ferreterías",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1414_ferreterias-el-cliente-esperando-en-el-mostrador"
+    },
+    {
+      "fecha": "2026-12-21T14:26:29",
+      "combo": "ferreterias/planillas/tutorial-3-pasos",
+      "tema": "Ferreterías: tutorial de 3 pasos para usar la planilla de lista de precios con buscador, donde cargás cada producto y al escribir «tornillo» te muestra código, medida, marca y precio final",
+      "gancho": "Ferretería: tres pasos y no revolvés más la lista impresa.",
+      "titulo": "Lista de precios con buscador",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 26.05,
+      "estilo": "animado",
+      "estilo_visual": "palitos",
+      "formato": "tutorial-3-pasos",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Lista de precios con buscador",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1422_ferreterias-tutorial-de-3-pasos-para-usar-la-pla"
     }
   ]
 }
