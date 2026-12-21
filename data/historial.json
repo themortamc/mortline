@@ -1741,6 +1741,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Caja del kiosco, venta por venta",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1401_kioscos-y-almacenes-la-planilla-de-caja-del-dia-"
+    },
+    {
+      "fecha": "2026-12-21T14:14:16",
+      "combo": "ferreterias/planillas/mito-verdad",
+      "tema": "Ferreterías: la planilla digital de lista de precios con buscador, donde escribís el producto y te muestra código, medida, marca y precio final",
+      "gancho": "Ferreteros: dicen que una planilla con mil productos no sirve.",
+      "titulo": "Tu lista de precios de ferretería",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 22.79,
+      "estilo": "animado",
+      "estilo_visual": "pop",
+      "formato": "mito-verdad",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Tu lista de precios de ferretería",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1406_ferreterias-la-planilla-digital-de-lista-de-prec"
     }
   ]
 }
