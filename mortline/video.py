@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import shutil
 import subprocess
@@ -28,6 +29,38 @@ def _ff(args: list[str], limite: int = 600) -> None:
         raise VideoError(f"ffmpeg tardó más de {limite} s y se cortó (paso: {args[-1]}).")
     if r.returncode != 0:
         raise VideoError(r.stderr.strip()[-1500:])
+
+
+# el limitador baja los picos sueltos (plosivas, golpes) para que loudnorm pueda subir el total hasta -14
+LOUDNORM = "alimiter=limit=0.5:attack=1:release=50:level=false,loudnorm=I=-14:TP=-1.5:LRA=11"
+
+
+def _medir(path: Path, filtro: str = "loudnorm=I=-14:TP=-1.5:LRA=11") -> dict:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-af", f"{filtro}:print_format=json",
+                        "-f", "null", "-"], capture_output=True, text=True, timeout=120)
+    return json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+
+
+def _normalizar(entrada: Path, salida: Path) -> None:
+    """Loudnorm en dos pasadas y control final: el audio tiene que quedar en -16..-12 LUFS con pico <= -1 dBTP
+    (con una sola pasada la voz de GGNarrator quedaba en -16,5 y fallaba sonido_estandar)."""
+    try:
+        m = _medir(entrada, LOUDNORM)
+        filtro = (f"{LOUDNORM}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+                  f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}")
+    except (ValueError, KeyError):
+        filtro = LOUDNORM  # sin medición: una pasada, como antes
+    _ff(["-i", str(entrada), "-af", filtro, "-ar", "48000", str(salida)], limite=180)
+    try:
+        f = _medir(salida)
+        falta = -14.0 - float(f["input_i"])
+    except (ValueError, KeyError):
+        return
+    if abs(falta) > 1.0 or float(f["input_tp"]) > -1.0:  # corrección final: ganancia exacta + limitador a -2 dBFS (margen para el pico real)
+        tmp = salida.with_name(salida.stem + "_ok.wav")
+        _ff(["-i", str(salida), "-af", f"volume={falta:.2f}dB,alimiter=limit=0.79:attack=1:release=50:level=false",
+             "-ar", "48000", str(tmp)], limite=120)
+        tmp.replace(salida)
 
 
 def duracion(path: Path) -> float:
@@ -193,7 +226,9 @@ def mezclar(*, mudo: Path, voz: Path, ass: Path, musica: Path | None, assets: Pa
     # 1) Audio aparte y con duración fija: la música en bucle se corta en la ENTRADA (-t),
     #    así ningún stream queda infinito (antes eso podía colgar a ffmpeg).
     mezcla = trabajo / "mezcla.wav"
-    voz_f = f"[0:a]aresample=48000,apad=whole_dur={total:.3f}[voz]"
+    # compresión 4:1 de locución: la voz de GGNarrator es muy dinámica y sin esto quedaba en -16,5 LUFS (2026-12-21)
+    voz_f = (f"[0:a]aresample=48000,acompressor=threshold=-26dB:ratio=4:attack=3:release=80:makeup=6,"
+             f"apad=whole_dur={total:.3f}[voz]")
     entradas, filtros, pistas = ["-i", str(voz)], [voz_f], ["[voz]"]
     if musica:
         entradas += ["-stream_loop", "-1", "-t", f"{total:.3f}", "-i", str(musica)]
@@ -205,8 +240,10 @@ def mezclar(*, mudo: Path, voz: Path, ass: Path, musica: Path | None, assets: Pa
         filtros.append(f"[{len(pistas)}:a]aresample=48000,volume=0.6[fx]")
         pistas.append("[fx]")
     mix = (f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0," if len(pistas) > 1 else "[voz]")
-    filtros.append(f"{mix}loudnorm=I=-14:TP=-1.5:LRA=11[a]")
-    _ff([*entradas, "-filter_complex", ";".join(filtros), "-map", "[a]", "-ar", "48000", str(mezcla)], limite=180)
+    filtros.append(f"{mix}anull[a]")
+    cruda = trabajo / "mezcla_cruda.wav"
+    _ff([*entradas, "-filter_complex", ";".join(filtros), "-map", "[a]", "-ar", "48000", str(cruda)], limite=180)
+    _normalizar(cruda, mezcla)
 
     # 2) Video final: subtítulos quemados + la mezcla.
     _ff(["-i", str(mudo), "-i", str(mezcla), "-vf", vf, "-map", "0:v", "-map", "1:a",

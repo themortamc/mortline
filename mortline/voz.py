@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import subprocess
 import time
 import wave
 from pathlib import Path
@@ -68,8 +69,8 @@ def generar(cfg: Config, texto: str, destino: Path, voz: str | None = None) -> f
                 ULTIMO = nombre  # el crítico exige GGNarrator: Gemini TTS directo suena robótico
                 if usa_gg:
                     destino.write_bytes(res[0])
-                    return res[1]
-                return _a_wav(res[0], destino)
+                    return _a_ritmo(destino, texto, res[1])
+                return _a_ritmo(destino, texto, _a_wav(res[0], destino))
             codigo, cuerpo = res
             ultimo = f"HTTP {codigo}: {cuerpo[:300]}"
             if codigo == 429 and not usa_gg and len(cfg.gemini_keys) > 1 and intento < len(cfg.gemini_keys) - 1:
@@ -92,6 +93,22 @@ def generar(cfg: Config, texto: str, destino: Path, voz: str | None = None) -> f
             ultimo = str(exc)
         time.sleep(5 * (intento + 1))
     raise VozError(f"{nombre} falló: {ultimo}")
+
+
+RITMO_MIN, RITMO_OBJETIVO, ACELERAR_MAX = 2.8, 2.95, 1.15
+
+
+def _a_ritmo(wav: Path, texto: str, dur: float) -> float:
+    """GGNarrator con prosodia lee a ~2,5 palabras/s y el reel pide 2,6-3,8: se acelera hasta 15 % sin cambiar el tono."""
+    pps = len(texto.split()) / dur if dur else 0
+    if not pps or pps >= RITMO_MIN:
+        return dur
+    f = min(ACELERAR_MAX, RITMO_OBJETIVO / pps)
+    tmp = wav.with_name(wav.stem + "_ritmo.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-nostdin", "-i", str(wav), "-af", f"atempo={f:.4f}", str(tmp)],
+                   check=True, timeout=120)
+    tmp.replace(wav)
+    return dur / f
 
 
 def proveedor(cfg: Config) -> str:
