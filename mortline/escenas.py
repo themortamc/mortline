@@ -292,6 +292,8 @@ def generar(cfg: Config, datos: dict, palabras, dur_voz: float,
             # Los 2 primeros intentos exigen largo, cifras y duración; el último acepta lo que se pueda arreglar.
             esc = _validar(llm.chat_json(cfg, sistema, pedido, temperature=0.7, paso="escenas"), palabras, dur_voz, brief + json.dumps(datos, ensure_ascii=False), estricto=intento < 2, exigir_demo=exigir_demo, exigir_producto=exigir_producto)
             _poner_capturas(esc, caps)
+            for e in esc:
+                e["consulta"] = combo[0] in cfg.perfil.get("demo_consulta", [])
             return esc, tiempos(esc, palabras, dur_voz), "llm"
         except EscenasError as exc:
             error = str(exc)

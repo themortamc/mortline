@@ -100,7 +100,9 @@ def datos_producto(cfg: Config, slug: str) -> dict:
     raise ValueError(f"No existe el producto «{slug}». Opciones: " + ", ".join(p["slug"] for p in prods["productos"]))
 
 
-def elegir_cta(cfg: Config, hist: Historial) -> str:
+def elegir_cta(cfg: Config, hist: Historial, angulo: str | None = None) -> str:
+    if propio := cfg.perfil.get("cta_de_angulo", {}).get(angulo):
+        return propio
     rot = cfg.perfil["rotacion_ctas"]
     return rot[len(hist.reels) % len(rot)]
 
@@ -299,7 +301,7 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
     if formato and formato not in fmts:
         raise ValueError(f"Formato desconocido «{formato}». Opciones: " + ", ".join(fmts))
     f = fmts.get(formato) if formato else None
-    combo = None
+    combo = sv = None
     if producto:
         p = datos_producto(cfg, producto)
         precio = "$" + f"{p['precio']:,}".replace(",", ".") if p.get("precio") else "a consultar"
@@ -323,7 +325,7 @@ def escribir(cfg: Config, hist: Historial, tema: str | None = None, rubro: str |
                    + "\n".join(f"- {k}: {v['guion']}" for k, v in fmts.items()))
     if formato == "cliente-tipo":
         pedido += "\nContalo en segunda persona, como el día del que mira (sin nombre propio ni cifras), salvo lo que permita el brief."
-    cta = "producto" if producto else elegir_cta(cfg, hist)
+    cta = "producto" if producto else elegir_cta(cfg, hist, sv)
     pedido += f"\nLlamado final (última escena): {ctas(cfg)[cta]['voz']}."
     previos = hist.ganchos(30)
     if previos:

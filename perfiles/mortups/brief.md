@@ -18,7 +18,8 @@ talleres mecánicos, gimnasios, clínicas y distribuidoras. Lo ven en el celular
 - Planillas digitales por rubro (ventas y caja, stock, listas de precios, presupuestos, turnos, cuotas).
 
 ## Hechos que SÍ se pueden decir
-- Primero la demo funcionando con los productos del propio negocio, en 24 a 72 horas, sin pagar.
+- Primero la demo funcionando con los productos del propio negocio, en 24 a 72 horas, sin pagar (catálogo, menú y sistema; los anuncios NO tienen demo).
+- Anuncios: revisión gratis del Instagram del negocio, con 3 cambios concretos, antes de invertir.
 - Sin comisiones por venta. Sin contratos de permanencia. Los precios están publicados en la web.
 - El pedido llega al WhatsApp ya armado.
 - Te sincronizo catálogos enormes (unos 30.000 productos) desde el sistema de gestión del negocio.

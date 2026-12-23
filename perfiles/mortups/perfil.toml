@@ -17,6 +17,8 @@ rotacion_ctas = ["whatsapp", "comentario"]  # 2026-12-15: sin "guardar"; cada re
 # formatos = ["mito-verdad", "pregunta"]        # opcional: limitar formatos narrativos
 estilos_visuales = ["pop", "editorial", "neon", "planilla", "palitos"]  # 2026-12-08: los de más vistas en YouTube (minimal, cuaderno, pizarra y ticket rendían menos y el crítico los veía "escolares")
 
+demo_consulta = ["clinicas"]  # temas donde la escena «demo» muestra una consulta, no un pedido de productos
+
 # Temas: a quién o de qué trata cada reel (se combinan con un ángulo y rotan sin repetir).
 [temas]
 ferreterias = "ferreterías"
@@ -38,6 +40,10 @@ pos = "sistema de registro de ventas y panel de ventas"
 anuncios = "campañas de anuncios en Instagram, Facebook, Google y TikTok"
 planillas = "planillas digitales hechas para el rubro"
 demo = "la demo gratis con sus propios productos en 24 a 72 horas"
+
+# Ángulos con llamado propio, fuera de la rotación.
+[cta_de_angulo]
+anuncios = "anuncios"
 
 # Ángulos que solo tienen sentido con ciertos temas.
 [solo_en]
@@ -73,6 +79,13 @@ voz = "pedí que comenten la palabra DEMO y que Lautaro le escribe para armarle 
 placa = "Comentá DEMO y te escribo"
 pastilla = "Comentá DEMO y te la armo"
 caption = "Comentá DEMO y te escribo para armarte la tuya."
+
+# Los anuncios no tienen demo: se ofrece la revisión gratis (2026-12-23: dos reels de anuncios cerraban con "pedí la demo").
+[ctas.anuncios]
+voz = "pedí que comenten la palabra ANUNCIOS y que Lautaro les revisa gratis el Instagram y les dice 3 cambios; no nombres ninguna demo"
+placa = "Comentá ANUNCIOS y te lo reviso"
+pastilla = "Comentá ANUNCIOS · revisión gratis"
+caption = "Comentá ANUNCIOS y te reviso gratis el Instagram de tu negocio: te digo 3 cambios concretos."
 
 [ctas.guardar]
 voz = "pedí que lo guarden para tenerlo a mano y que sigan la cuenta para más consejos así"

@@ -19,3 +19,12 @@ with tempfile.TemporaryDirectory() as d:
     (Path(d) / "vistas_formato.json").write_text("{roto")
     assert guion.elegir_formato(cfg, hist) in guion.FORMATOS
     print("ok", c.most_common(3))
+
+# 2026-12-23: los reels de anuncios cerraban con "pedí la demo"; un anuncio no tiene demo.
+from mortline import config as _c, guion as _g
+_cfg = _c.cargar("mortups")
+class _H: reels = [1, 2, 3]
+assert _g.elegir_cta(_cfg, _H(), "anuncios") == "anuncios"
+assert "demo" not in " ".join(v for k, v in _g.ctas(_cfg)["anuncios"].items() if k != "voz").lower()
+assert _g.elegir_cta(_cfg, _H(), "catalogo") == _cfg.perfil["rotacion_ctas"][1] == _g.elegir_cta(_cfg, _H())
+print("llamado de anuncios OK")

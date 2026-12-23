@@ -433,11 +433,11 @@ demo(d,dur){
   const z=div("zona","",RA);
   const cel=div("cel demo","",z);
   const tx=d.textos||[];
-  const nombre=tx[0]||"Tu negocio";
+  const nombre=tx[0]||"Tu negocio",q=d.consulta;  // q: rubro que recibe consultas (clínicas), no pedidos de productos
   const prods=tx.slice(1,4).map(t=>{const [n,c]=String(t).split("|").map(x=>x.trim());return {n,c:Math.max(1,parseInt((c||"1").replace(/\D/g,""))||1)}});
   if(!prods.length)prods.push({n:"Producto",c:1});
   const cat=div("pant","",cel);
-  div("dcab",`<div class="av">${icono(d.icono,"store")}</div><div><div class="dnom"></div><div class="dsub">Catálogo · pedí online</div></div>`,cat);
+  div("dcab",`<div class="av">${icono(d.icono,"store")}</div><div><div class="dnom"></div><div class="dsub">${q?"Servicios · consultá online":"Catálogo · pedí online"}</div></div>`,cat);
   const dn=cat.querySelector(".dnom");const pals=palabras(dn,nombre,[]);ajustar(dn,420,90,36,24);
   const filas=prods.map((p,i)=>{
     const f=div("fila","",cat);
@@ -450,12 +450,12 @@ demo(d,dur){
   const bar=div("barra-wa","",cat);
   const dedo=div("dedo","",cel);
   const wa=div("pant wa","",cel);
-  div("dcab",`<div class="av">${icono("user")}</div><div><div class="dnom">Pedido nuevo</div><div class="dsub">te llegó a tu WhatsApp</div></div>`,wa);
+  div("dcab",`<div class="av">${icono("user")}</div><div><div class="dnom">${q?"Consulta nueva":"Pedido nuevo"}</div><div class="dsub">te llegó a tu WhatsApp</div></div>`,wa);
   const b=div("bwa","",wa);
-  div("",`¡Hola! Te hago este pedido:`,b);
-  prods.forEach(p=>{const l=div("","",b);palabras(l,`• ${p.c} x ${p.n}`,[])});
-  div("tot",`Total: ${tot} ${tot===1?"producto":"productos"}`,b);
-  const ok=div("ok","Pedido armado ✓",wa);
+  div("",q?"¡Hola! Quiero consultar por:":"¡Hola! Te hago este pedido:",b);
+  prods.forEach(p=>{const l=div("","",b);palabras(l,q?`• ${p.n}`:`• ${p.c} x ${p.n}`,[])});
+  if(!q)div("tot",`Total: ${tot} ${tot===1?"producto":"productos"}`,b);
+  const ok=div("ok",q?"Consulta armada ✓":"Pedido armado ✓",wa);
   // tiempos: toques repartidos en el 55 % del tramo, después el chat
   const tA=Math.max(1.6,.55*dur),paso=(tA-.5)/(prods.length+1);
   const pos=el=>{let x=0,y=0,e=el;while(e&&e!==cel){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return [x+el.offsetWidth/2-38,y+el.offsetHeight/2-38]};  // sin transformaciones de cámara
@@ -475,7 +475,7 @@ demo(d,dur){
       let n=0;
       filas.forEach((f,i)=>{const hecho=lt-.3>=i*paso+paso*.6;f.c.style.display=hecho?"flex":"none";f.c.textContent=f.p.c;if(hecho)n+=f.p.c;
         f.m.style.transform=`scale(${hecho&&lt-.3<i*paso+paso*.6+.2?1.18:1})`});
-      bar.innerHTML=`${icono("message-circle")} Pedir por WhatsApp${n?` (${n})`:""}`;
+      bar.innerHTML=`${icono("message-circle")} ${q?"Consultar":"Pedir"} por WhatsApp${n?` (${n})`:""}`;
       bar.querySelector("svg").style.cssText="width:40px;height:40px";
     }else{
       const lw=lt-tA;
