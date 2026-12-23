@@ -1821,6 +1821,22 @@
       "formato": "cliente-tipo",
       "carpeta": "/home/mortamc/Downloads/job/reels/Pedidos claros para tu cocina",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-23_1303_restaurantes-rotiserias-y-bares-el-pedido-que-te"
+    },
+    {
+      "fecha": "2026-12-23T13:13:10",
+      "combo": "barberias/pos/mito-verdad",
+      "tema": "Barberías y peluquerías: el mito de que sillón lleno es buen mes, y el sistema de registro de ventas con panel que te muestra qué vendiste",
+      "gancho": "Barberías y peluquerías: sillón lleno, ¿buen mes seguro?",
+      "titulo": "El mito de la barbería llena",
+      "cta": "whatsapp",
+      "voz": "",
+      "clips": [],
+      "duracion": 21.68,
+      "estilo": "animado",
+      "estilo_visual": "pop",
+      "formato": "mito-verdad",
+      "carpeta": "/home/mortamc/Downloads/job/reels/El mito de la barbería llena",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-23_1307_barberias-y-peluquerias-el-mito-de-que-sillon-ll"
     }
   ]
 }
