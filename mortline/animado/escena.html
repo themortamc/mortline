@@ -475,7 +475,7 @@ demo(d,dur){
       let n=0;
       filas.forEach((f,i)=>{const hecho=lt-.3>=i*paso+paso*.6;f.c.style.display=hecho?"flex":"none";f.c.textContent=f.p.c;if(hecho)n+=f.p.c;
         f.m.style.transform=`scale(${hecho&&lt-.3<i*paso+paso*.6+.2?1.18:1})`});
-      bar.innerHTML=`${icono("message-circle")} ${q?"Consultar":"Pedir"} por WhatsApp${n?` (${n})`:""}`;
+      bar.innerHTML=`${icono("message-circle")} ${q?"Consultar":"Pedir"} por WhatsApp${n&&!q?` (${n})`:""}`;
       bar.querySelector("svg").style.cssText="width:40px;height:40px";
     }else{
       const lw=lt-tA;

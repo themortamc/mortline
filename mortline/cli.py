@@ -222,6 +222,8 @@ def _armar(cfg, hist, datos, trabajo, voz_nombre, con_musica, producto, t0, reha
                 viejo.unlink()
         if estilo == "animado":
             def _render(visuales, tr_vis, salida):
+                consulta = (datos.get("combo") or "").split("/")[0] in cfg.perfil.get("demo_consulta", [])
+                visuales = [{**v, "consulta": consulta} for v in visuales]  # acá y no en escenas.generar: --rehacer usa las guardadas
                 # subtítulos por ronda: solo en escenas sin frase propia (si no, dos textos compiten)
                 subtitulos.escribir_ass(palabras, ass, hasta=inicio_placa, titulo="", estilo=estilo_visual,
                                         mudos=[t for t, v in zip(tr_vis, visuales) if v["plantilla"] not in escenas.CON_SUBTITULOS])
