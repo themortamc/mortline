@@ -1965,6 +1965,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/Anuncios para kioscos 3 errores",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-23_1503_kioscos-y-almacenes-tres-errores-al-promocionar-"
+    },
+    {
+      "fecha": "2026-12-23T15:14:14",
+      "combo": "kioscos/anuncios/top3-errores",
+      "tema": "Kioscos y almacenes: tres errores al hacer anuncios (horario, placa cargada y ubicación)",
+      "gancho": "Kiosco o almacén: ¿pagás anuncios con el local cerrado?",
+      "titulo": "3 errores en anuncios de kioscos",
+      "cta": "anuncios",
+      "voz": "",
+      "clips": [],
+      "duracion": 24.12,
+      "estilo": "animado",
+      "estilo_visual": "neon",
+      "formato": "top3-errores",
+      "carpeta": "/home/mortamc/Downloads/job/reels/3 errores en anuncios de kioscos",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-23_1511_kioscos-y-almacenes-tres-errores-al-hacer-anunci"
     }
   ]
 }
