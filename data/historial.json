@@ -1981,6 +1981,22 @@
       "formato": "top3-errores",
       "carpeta": "/home/mortamc/Downloads/job/reels/3 errores en anuncios de kioscos",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-23_1511_kioscos-y-almacenes-tres-errores-al-hacer-anunci"
+    },
+    {
+      "fecha": "2026-12-23T15:22:36",
+      "combo": "distribuidoras/anuncios/tutorial-3-pasos",
+      "tema": "Distribuidoras y mayoristas: tutorial de 3 pasos para llenar el recorrido de reparto más flojo con anuncios por zona",
+      "gancho": "Distribuidoras: ¿la camioneta sale a repartir medio vacía?",
+      "titulo": "Distribuidora: llená el reparto",
+      "cta": "anuncios",
+      "voz": "",
+      "clips": [],
+      "duracion": 21.34,
+      "estilo": "animado",
+      "estilo_visual": "pop",
+      "formato": "tutorial-3-pasos",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Distribuidora llená el reparto",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-23_1514_distribuidoras-y-mayoristas-tutorial-de-3-pasos-"
     }
   ]
 }
