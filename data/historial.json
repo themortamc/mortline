@@ -1805,6 +1805,22 @@
       "formato": "paradoja",
       "carpeta": "/home/mortamc/Downloads/job/reels/Ferretería precios que nadie encuentra",
       "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-21_1430_ferreterias-tenes-el-precio-de-cada-tornillo-per"
+    },
+    {
+      "fecha": "2026-12-23T13:07:20",
+      "combo": "gastronomia/catalogo/cliente-tipo",
+      "tema": "Restaurantes, rotiserías y bares: el pedido que te pasan por audio en plena cocina, y el catálogo web que te lo deja armado en tu WhatsApp",
+      "gancho": "Rotiserías y bares: ¿te pasan el pedido por audio?",
+      "titulo": "Pedidos claros para tu cocina",
+      "cta": "comentario",
+      "voz": "",
+      "clips": [],
+      "duracion": 22.22,
+      "estilo": "animado",
+      "estilo_visual": "neon",
+      "formato": "cliente-tipo",
+      "carpeta": "/home/mortamc/Downloads/job/reels/Pedidos claros para tu cocina",
+      "trabajo": "/home/mortamc/Downloads/job/mortline/data/trabajo/2026-12-23_1303_restaurantes-rotiserias-y-bares-el-pedido-que-te"
     }
   ]
 }
